@@ -698,7 +698,7 @@ body.need-net .sheet{display:none}
     </div>
   </div>
 
-  <footer class="foot"><span>Faire du camping avec un professeur de physique-chimie, c'est bien pratique !</span><span>Domstoolbox · Version du 28/11/2026 - 17h30</span></footer>
+  <footer class="foot"><span>Faire du camping avec un professeur de physique-chimie, c'est bien pratique !</span><span>Domstoolbox · Version du 28/11/2026 - 17h50</span></footer>
 </div>
 
 <script>
@@ -3823,6 +3823,10 @@ document.addEventListener('keydown', e => {
       ${TYPE === 'test' ? `<section class="pfc" style="--k:#2563eb"><h3>📄 Corrigé et essai</h3>
         <div class="pfb" style="margin-bottom:8px"><button class="b" data-code="#@">Corrigé PDF</button></div>
         <div class="pfb3"><button class="b l" data-essai="A" title="Essayer le test (mode enseignant) dans un nouvel onglet">Essai 10 ↗</button><button class="b l" data-essai="B" title="Essayer le test (mode enseignant) dans un nouvel onglet">Essai 20 ↗</button><button class="b l" data-essai="C" title="Essayer le test (mode enseignant) dans un nouvel onglet">Essai 30 ↗</button></div></section>` :
+      TYPE === 'ds' ? `<section class="pfc" style="--k:#2563eb"><h3>📄 Sujet et copies</h3>
+        <div class="pfb2" style="margin-bottom:8px"><button class="b l" data-essai="P" data-fiche="vierge" title="Ouvre le DS en mode enseignant dans un nouvel onglet et télécharge le sujet à imprimer, sans les réponses">Sujet vierge ↗</button><button class="b" data-essai="P" data-fiche="corr" title="Ouvre le DS en mode enseignant dans un nouvel onglet et télécharge le sujet avec les bonnes réponses">Sujet corrigé ↗</button></div>
+        <div class="pfb2" style="margin-bottom:8px"><button class="b" data-essai="P" data-fiche="papier" style="grid-column:1/-1" title="Version papier du DS (avec son n° de version) suivie de son corrigé, dans un nouvel onglet">Sujet papier + corrigé ↗</button></div>
+        <div class="pfb2"><button class="b l" data-essai="P" title="Faire le DS en mode enseignant (sécurités désactivées) dans un nouvel onglet">Essai ↗</button><button class="b" id="pfCopies" title="Ouvre le tableau de bord dans un nouvel onglet, sur les copies de ce DS : choisir la classe et la date, puis « Un seul PDF »">Copies des élèves ↗</button></div></section>` :
       `<section class="pfc" style="--k:#2563eb"><h3>📄 Fiches et essai</h3>
         <div class="pfb2" style="margin-bottom:8px"><button class="b" data-essai="P" data-fiche="corr" title="Ouvre la page en mode enseignant dans un nouvel onglet et télécharge la fiche corrigée">Fiche corrigée ↗</button><button class="b l" data-essai="P" data-fiche="vierge" title="Ouvre la page en mode enseignant dans un nouvel onglet et télécharge la fiche à compléter">Fiche vierge ↗</button></div>
         <div class="pfb2"><button class="b" data-essai="P" data-fiche="papier" title="Copie papier et son corrigé (sujet au choix), dans un nouvel onglet">Copie papier ↗</button>${TYPE === 'cert' ? '<button class="b l" data-essai="P" data-fiche="apercu" title="Aperçu du certificat délivré, dans un nouvel onglet">Aperçu ↗</button>' : ''}<button class="b l" data-essai="P" title="Mode enseignant (sécurités désactivées) dans un nouvel onglet">Essai ↗</button></div></section>`}
@@ -3837,12 +3841,13 @@ document.addEventListener('keydown', e => {
     // fermeture seulement par ✕ (un clic à côté, ou une sélection qui déborde, ne ferme plus rien)
     document.getElementById('pfX').onclick = fermer;
     document.getElementById('pfQr').onclick = qrTest;
+    { const bc = document.getElementById('pfCopies'); if (bc) bc.onclick = () => { journal('action', 'Copies des élèves (tableau de bord)'); window.open(new URL('TABLEAU_DE_BORD.html', location.href).href + '#copies=' + encodeURIComponent(NOM), '_blank'); }; }   // DS : copies des élèves dans le tableau de bord
     niveauMet('AW');
     p.querySelectorAll('.pfseg button').forEach(b => b.onclick = () => { b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('sel', x === b)); });
     p.querySelectorAll('[data-proj]').forEach(b => b.onclick = () => { projeter(grand(COURT, 0.22) + grand(PB + b.dataset.proj, 0.3)); journal('action', 'Code du jour projeté (' + b.dataset.proj + ')'); });
     p.querySelectorAll('[data-essai]').forEach(b => b.onclick = () => {
       try { localStorage.setItem('pf_essai', JSON.stringify({ n: b.dataset.essai, f: b.dataset.fiche || '', j: jeton, t: Date.now() })); } catch (e) {}
-      journal('action', b.dataset.fiche ? ({ corr: 'Fiche corrigée PDF', vierge: 'Fiche vierge PDF', papier: 'Copie papier + corrigé', apercu: 'Aperçu du certificat' })[b.dataset.fiche] : TYPE === 'test' ? 'Essai du test (' + NIV[b.dataset.essai] + ') dans un nouvel onglet' : 'Essai en mode enseignant dans un nouvel onglet');
+      journal('action', b.dataset.fiche ? (TYPE === 'ds' ? { corr: 'Sujet corrigé PDF', vierge: 'Sujet vierge PDF', papier: 'Sujet papier + corrigé' } : { corr: 'Fiche corrigée PDF', vierge: 'Fiche vierge PDF', papier: 'Copie papier + corrigé', apercu: 'Aperçu du certificat' })[b.dataset.fiche] : TYPE === 'test' ? 'Essai du test (' + NIV[b.dataset.essai] + ') dans un nouvel onglet' : 'Essai en mode enseignant dans un nouvel onglet');
       window.open(location.href.split('#')[0] + '#essai', '_blank');
     });
     p.querySelectorAll('[data-code]').forEach(b => b.onclick = () => lancer(b.dataset.code, b.closest('section').querySelector('h3').textContent.replace(/^\S+\s/, '') + ' : ' + b.textContent, !/^#@[ABC]$/.test(b.dataset.code)));

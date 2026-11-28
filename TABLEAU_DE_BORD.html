@@ -732,7 +732,7 @@ svg.poub{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;str
 <div class="ov" id="ovFind" hidden>
   <div class="win findwin" role="dialog" aria-modal="true" aria-label="Retrouver une copie">
     <div class="whead" style="background:linear-gradient(110deg,#0f766e,#0e7490)"><h3>Copies</h3><button type="button" class="x" data-close aria-label="Fermer">✕</button></div>
-    <div class="findbar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" id="findQ" placeholder="Nom, prénom, classe, test, date…" autocomplete="off"><span class="tag" id="findN"></span><button type="button" class="btn sec lotbtn" id="findLot" hidden title="Toutes les copies de tests de la liste (la meilleure de chaque élève) dans un seul PDF, avec une page de récapitulatif">📚 Un seul PDF</button></div>
+    <div class="findbar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" id="findQ" placeholder="Nom, prénom, classe, test, date…" autocomplete="off"><span class="tag" id="findN"></span><button type="button" class="btn sec lotbtn" id="findLot" hidden title="Toutes les copies de la liste (tests, certificats, DS) dans un seul PDF : une copie par élève (celle retenue dans le relevé de notes), dans l’ordre de la liste de classe, chaque copie sur une nouvelle feuille en recto-verso">📚 Un seul PDF</button></div>
     <div class="findfil" id="findFil"></div>
     <div class="wbody findbody"><div id="findList"></div></div>
   </div>
@@ -769,6 +769,8 @@ svg.poub{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;str
 const API = 'https://script.google.com/macros/s/AKfycbwxg9K8-EDTUVq2_KI4VOTDCJBAR2KaAxQzLOPMRFgpHfDwQHT6-aB-m7Kf6egNPojh2w/exec';
 const REFRESH_S = 20;                 // actualisation automatique (secondes)
 const PW_KEY = 'tdb_mdp';
+// Ouvert depuis l'espace enseignant d'un DS (« Copies des élèves ») : TABLEAU_DE_BORD.html#copies=DS%20COMBUSTION → recherche de ce DS dès la connexion
+let FIND_DEMANDE = (() => { try { const m = /[#&]copies=([^&]*)/.exec(location.hash); return m ? decodeURIComponent(m[1]) : ''; } catch (e) { return ''; } })();
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -826,6 +828,7 @@ async function call(action, extra) {
     if (o.liste) { setSync('ok', '' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })); return o; }   // recherche de copies
     const perime = lecture ? (MODIFS_EN_COURS > 0 || seq < DERNIERE_MODIF) : seq < DERNIERE_MODIF;
     if (!perime) { (o.classes || []).forEach(c => triEleves(c.eleves)); S = o; render(); }
+    if (S && FIND_DEMANDE) { const q = FIND_DEMANDE; FIND_DEMANDE = ''; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} setTimeout(() => ouvrirFind(q), 0); }
     if (window.apFusion && o.appels) window.apFusion(o.appels);
     if (!perime) try { jpRender(); } catch (e) {}   // appels faits sur un autre appareil
     if (!perime && !window._gfLu) { window._gfLu = true; setTimeout(() => call('importGF').then(r => { if (r && r.ajouts) refresh(); }).catch(() => {}), 2500); }   // tests Google : nouvelles réponses lues à l'ouverture
@@ -1160,7 +1163,7 @@ function confirmer(txt) {
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '28/11/2026 - 16h50';
+const VERSION_PAGE = '28/11/2026 - 17h50';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
@@ -1457,6 +1460,7 @@ async function cartePrint() {
 
 // ---------- Retrouver une copie : clé du test ou données du certificat → refaire la copie PDF ----------
 let FIND = null, FIND_VUE = [], LOT_EN_COURS = false;
+const lotOk = c => !!fichierDe(c.test) && !!(/^(CERTIFICAT|DS )/i.test(c.test) ? c.regen : c.cle);   // copie que l'on sait refaire
 const sansAccent = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '');
 // Fichier du test ou du certificat (même dossier que le tableau de bord sur GitHub)
 function fichierDe(test) {
@@ -1505,7 +1509,7 @@ function findRender() {
   const mots = sansAccent($('findQ').value).toLowerCase().split(/\s+/).filter(Boolean);
   const L = FIND.filter(c => !c.efface && filtreOk(c)).filter(c => { const t = sansAccent([c.nom, c.prenom, c.classe, c.test, c.date].join(' ')).toLowerCase(); return mots.every(m => t.includes(m)); });
   $('findN').textContent = L.length;
-  FIND_VUE = L; $('findLot').hidden = !L.some(c => !/^(CERTIFICAT|DS )/i.test(c.test) && fichierDe(c.test) && c.cle);   // impression groupée : tests seulement
+  FIND_VUE = L; $('findLot').hidden = !L.some(lotOk);   // impression groupée : tests, certificats et DS
   $('findList').innerHTML = L.slice(0, 300).map((c, i) => {
     const acts = actsCopie(c);
     return `<div class="frow"><div class="who"><b>${esc(c.nom)}</b><span>${esc(c.prenom)}</span></div><div class="tst">${esc(c.test)}</div><div class="cl">${esc(c.classe)}</div><div class="dt">${esc(c.date)}<br>${esc(c.fin)}</div><div class="nte nt">${esc(String(c.note).replace(/\s/g, ''))}</div><div class="acts">${acts}</div></div>`;
@@ -2143,7 +2147,7 @@ function ntCalcul(liste, carnet, c) {
         else ret = L.reduce((a, e) => e.v > a.v ? e : a);   // meilleure note ; à égalité, la 1re fois
       }
       if (man && /^@\d+$/.test(man.v)) { const e = L.find(y => y.ms === +man.v.slice(1)); if (e) { ret = e; ch = true; } }   // passage choisi à la main
-      if (man && !/^[@#]/.test(man.v)) { cells[x.k] = { v: man.v, mn: true, d: ret ? ret.d : '', L, n: L.length }; return; }   // note changée à la main : prioritaire
+      if (man && !/^[@#]/.test(man.v)) { cells[x.k] = { v: man.v, mn: true, d: ret ? ret.d : '', L, n: L.length, ms: ret ? ret.ms : 0 }; return; }   // note changée à la main : prioritaire
       if (!ret) { cells[x.k] = { v: '', d: '', L, n: 0 }; return; }
       cells[x.k] = { v: fmt1(Math.round(ret.v * 10) / 10), d: ret.d, bl: L.length > 1 && ret.v > L[0].v, ch, L, n: L.length, ms: ret.ms };   // refait et meilleure note : fond bleu
     });
@@ -2310,7 +2314,7 @@ $('clExport').onclick = async () => {   // exporte la note RETENUE dans le relev
 };
 
 
-// ---------- Devoir : toutes les copies de la liste affichée dans un seul PDF (meilleure copie de chaque élève) ----------
+// ---------- Devoir : toutes les copies de la liste affichée dans un seul PDF (copie retenue dans le relevé, ordre de la liste de classe, recto-verso) ----------
 function chargerScript(src, test) { return test() ? Promise.resolve() : new Promise((ok, ko) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = ko; document.head.appendChild(s); }); }
 // Refait une copie dans une page cachée et récupère le PDF au lieu de le télécharger
 function copiePdfOctets(url, cert) {
@@ -2324,10 +2328,10 @@ function copiePdfOctets(url, cert) {
       let d; try { d = fr.contentDocument; } catch (e) { d = null; }
       if (!d) return done(null);
       const w = fr.contentWindow, clic = w.HTMLAnchorElement.prototype.click;
-      w.HTMLAnchorElement.prototype.click = function () {
-        if (this.download && /^(blob|data):/.test(this.href)) { fetch(this.href).then(r => r.arrayBuffer()).then(done, () => done(null)); return; }
-        return clic.apply(this, arguments);
-      };
+      const prendre = a => a && a.tagName === 'A' && a.download && /^(blob|data):/.test(a.href) ? (fetch(a.href).then(r => r.arrayBuffer()).then(done, () => done(null)), true) : false;
+      w.HTMLAnchorElement.prototype.click = function () { if (prendre(this)) return; return clic.apply(this, arguments); };
+      const disp = w.EventTarget.prototype.dispatchEvent;   // jsPDF (pdf.save) télécharge avec dispatchEvent(click) : on le prend aussi
+      w.EventTarget.prototype.dispatchEvent = function (ev) { if (ev && ev.type === 'click' && prendre(this)) return true; return disp.apply(this, arguments); };
       const hook = () => { const J = w.jspdf && w.jspdf.jsPDF; if (J && !J.prototype.__lot) { J.prototype.save = function () { try { done(this.output('arraybuffer')); } catch (e) { done(null); } return this; }; J.prototype.__lot = 1; } };
       hook(); const iv = setInterval(hook, 50); setTimeout(() => clearInterval(iv), 44000);
       if (cert) {
@@ -2342,31 +2346,46 @@ function copiePdfOctets(url, cert) {
 $('findLot').onclick = async () => {
   if (LOT_EN_COURS) return;
   const bt = $('findLot');
-  // la meilleure copie (note sur 20) de chaque élève pour chaque test ; à égalité, la plus récente
-  const best = {};
-  FIND_VUE.filter(c => !/^(CERTIFICAT|DS )/i.test(c.test) && fichierDe(c.test) && c.cle).forEach(c => {
-    const k = cleNom(c.nom, c.prenom) + '#' + c.test.replace(/\s*\(.*\)\s*$/, '').toUpperCase(), v = sur20(c), o = best[k];
-    if (!o || (isNaN(sur20(o)) ? 0 : sur20(o)) < (isNaN(v) ? 0 : v) || (sur20(o) === v && dateNum(c) > dateNum(o))) best[k] = c;
-  });
-  const L = Object.values(best).sort((a, b) => (a.nom + ' ' + a.prenom).localeCompare(b.nom + ' ' + b.prenom, 'fr') || a.test.localeCompare(b.test, 'fr', { numeric: true }));
-  if (!L.length) return;
+  const cd = t => /^(CERTIFICAT|DS )/i.test(t);
+  const W = FIND_VUE.filter(lotOk); if (!W.length) return;
   LOT_EN_COURS = true; bt.disabled = true;
   try {
     bt.textContent = 'Préparation…';
+    // 1) Une copie par élève et par test : celle retenue dans le relevé de notes de sa classe (règle de la colonne, passage choisi à la main)
+    const RET = {}, clsDe = nom => S ? S.classes.find(k => k.nom === nom) : null;
+    for (const nom of [...new Set(W.map(c => c.classe))]) {
+      const k = clsDe(nom); if (!k) continue;
+      const o = await call('carnet', { classe: k.nom }).catch(() => null); if (!o || !o.carnet) continue;
+      o.carnet.fait = o.carnet.fait || {};
+      ntCalcul(o.liste || [], o.carnet, k).tests.forEach(T => Object.keys(T.cells).forEach(x => { const ms = T.cells[x].ms; if (ms > 0) RET[x + '#' + T.t] = ms; }));
+    }
+    const G = {};
+    W.forEach(c => { const k = cleNom(c.nom, c.prenom) + '#' + ntBase(c.test); (G[k] = G[k] || []).push(c); });
+    const L = Object.entries(G).map(([k, l]) => {
+      const ms = RET[k], ch = ms && l.find(c => ntMs(c) === ms);
+      if (ch) return ch;
+      // pas de note retenue (moyenne, élève hors liste, script ancien) : la meilleure note ; à égalité, la plus récente
+      return l.reduce((o, c) => { const v = sur20(c), w = sur20(o); return (isNaN(w) ? 0 : w) < (isNaN(v) ? 0 : v) || (w === v && dateNum(c) > dateNum(o)) ? c : o; });
+    });
+    // 2) Dans l'ordre de la liste de classe (comme le relevé de notes), puis par test
+    const rang = c => { const i = S ? S.classes.findIndex(k => k.nom === c.classe) : -1, k = i >= 0 ? S.classes[i] : null, j = k ? k.eleves.findIndex(e => cleNom(e.nom, e.prenom) === cleNom(c.nom, c.prenom)) : -1; return [i < 0 ? 1e4 : i, j < 0 ? 1e4 : j]; };
+    L.sort((a, b) => { const ra = rang(a), rb = rang(b); return ra[0] - rb[0] || String(a.classe).localeCompare(String(b.classe), 'fr') || ra[1] - rb[1] || cleNom(a.nom, a.prenom).localeCompare(cleNom(b.nom, b.prenom), 'fr') || a.test.localeCompare(b.test, 'fr', { numeric: true }); });
     await chargerScript('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js', () => window.PDFLib);
     const R = [];
     for (let i = 0; i < L.length; i++) {
       bt.textContent = `${i + 1} / ${L.length}`;
-      const c = L[i], cert = /^CERTIFICAT/i.test(c.test);
+      const c = L[i], cert = cd(c.test);
       const url = encodeURI(fichierDe(c.test)) + (cert ? '#regen=' + b64(c.regen) : '#cle=' + encodeURIComponent(c.cle));
       R.push({ c, b: await copiePdfOctets(url, cert) });
     }
     bt.textContent = 'Assemblage…';
     const { PDFDocument, StandardFonts, rgb } = PDFLib, out = await PDFDocument.create();
-    await pageDeGarde(out, R, StandardFonts, rgb);
+    // Recto-verso : chaque partie a un nombre pair de pages (page blanche ajoutée), donc chaque copie commence sur une nouvelle feuille
+    const pair = () => { if (out.getPageCount() % 2) { const d = out.getPage(out.getPageCount() - 1).getSize(); out.addPage([d.width, d.height]); } };
+    await pageDeGarde(out, R, StandardFonts, rgb); pair();
     for (const r of R) {
       if (!r.b) continue;
-      try { const src = await PDFDocument.load(r.b); (await out.copyPages(src, src.getPageIndices())).forEach(p => out.addPage(p)); } catch (e) { r.b = null; }
+      try { const src = await PDFDocument.load(r.b); (await out.copyPages(src, src.getPageIndices())).forEach(p => out.addPage(p)); pair(); } catch (e) { r.b = null; }
     }
     const tests = [...new Set(L.map(c => c.test.replace(/\s*\(.*\)\s*$/, '')))], classes = [...new Set(L.map(c => c.classe))], dates = [...new Set(L.map(c => c.date))];
     const nom = ('DEVOIR_' + tests.join('_') + '_' + classes.join('_') + '_' + dates.join('_')).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w-]+/g, '_').replace(/_+/g, '_').slice(0, 120) + '.pdf';
@@ -2409,6 +2428,8 @@ async function pageDeGarde(doc, R, StandardFonts, rgb) {
     y -= 18;
   });
   if (R.some(r => !r.b)) { y -= 8; p.drawText(T('En rouge : copie qui n’a pas pu être refaite (elle manque dans ce PDF).'), { x: M, y, size: 9, font: f, color: rgb(0.7, 0.1, 0.1) }); }
+  y -= 14; if (y < M) { p = doc.addPage([W, H]); y = H - M; }
+  p.drawText(T('Impression recto-verso possible : chaque copie commence sur une nouvelle feuille (pages blanches ajoutées).'), { x: M, y, size: 9, font: f, color: gris });
 }
 
 // ---------- Fenêtres : fermeture ----------
