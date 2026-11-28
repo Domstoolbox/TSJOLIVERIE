@@ -681,7 +681,7 @@ svg.poub{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;str
 <!-- Liste d'une classe -->
 <div class="ov" id="ovClass" hidden>
   <div class="win" role="dialog" aria-modal="true" aria-labelledby="clT">
-    <div class="whead" id="clHead"><h3 id="clT"></h3><button type="button" class="wact" id="clAppel" title="Faire l’appel avec les cartes"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.2"/><circle cx="8" cy="11" r="2.2"/><path d="M4.8 16.2c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M14 10h4.5M14 13.5h3"/></svg><span>Appel</span></button><button type="button" class="wact" id="clNotes" title="Carnet de notes"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M3.5 9h17M9 9v11.5M14.5 9v11.5"/></svg><span>Notes</span></button><button type="button" class="wact" id="clExport" title="Exporter les notes (meilleure note sur 20)"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg></button><button type="button" class="wact" id="clFs" title="Plein écran : toutes les tuiles visibles" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><button type="button" class="x" data-close aria-label="Fermer">✕</button></div>
+    <div class="whead" id="clHead"><h3 id="clT"></h3><button type="button" class="wact" id="clAppel" title="Faire l’appel avec les cartes"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.2"/><circle cx="8" cy="11" r="2.2"/><path d="M4.8 16.2c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M14 10h4.5M14 13.5h3"/></svg><span>Appel</span></button><button type="button" class="wact" id="clNotes" title="Carnet de notes"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M3.5 9h17M9 9v11.5M14.5 9v11.5"/></svg><span>Notes</span></button><button type="button" class="wact" id="clExport" title="Exporter les notes retenues dans le relevé (fichier pour Excel)"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg></button><button type="button" class="wact" id="clFs" title="Plein écran : toutes les tuiles visibles" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><button type="button" class="x" data-close aria-label="Fermer">✕</button></div>
     <div class="wbody">
       <div class="apchoix" id="apChoix" hidden></div>
       <div class="apbar" id="apBar" hidden><div class="apcam"><video id="apVideo" playsinline muted></video><button type="button" class="apsw" id="apSwitch" title="Changer de caméra" aria-label="Changer de caméra"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><path d="M9.5 13.5a2.8 2.8 0 0 1 5-1.6M14.5 13.5a2.8 2.8 0 0 1-5 1.6"/><path d="M14.8 10.6v1.6h-1.6M9.2 16.4v-1.6h1.6"/></svg></button><div class="viseur" aria-hidden="true"></div></div><div class="apinfo"><div class="apcnt" id="apCnt"></div><div class="apmsg" id="apMsg"></div><button type="button" class="btn pri" id="apFin">Terminer l’appel</button></div></div>
@@ -1160,7 +1160,7 @@ function confirmer(txt) {
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '28/11/2026 - 11h55';
+const VERSION_PAGE = '28/11/2026 - 16h50';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
@@ -2292,23 +2292,21 @@ $('ntWrap').addEventListener('click', async e => {
   inp.addEventListener('blur', () => setTimeout(() => valider(ntNorm(inp.value) !== null), 0));   // clic ailleurs : note gardée si elle est valable, sinon annulée
 });
 
-$('clExport').onclick = async () => {
+$('clExport').onclick = async () => {   // exporte la note RETENUE dans le relevé (règle de la colonne, passage choisi ou note à la main)
   const c = S && S.classes[curCls]; if (!c) return;
-  const o = await call('recherche'); if (!o) { toast('Export impossible'); return; }
-  const base = t => String(t).replace(/\s*\(.*\)\s*$/, '').trim();
-  const eleves = c.eleves.map(e => ({ e, k: cleNom(e.nom, e.prenom), best: {} }));
-  const parK = {}; eleves.forEach(x => parK[x.k] = x);
-  const tests = new Set();
-  (o.liste || []).forEach(cp => { const x = parK[cleNom(cp.nom, cp.prenom)], v = sur20(cp); if (!x || isNaN(v)) return; const t = base(cp.test); tests.add(t); if (!(t in x.best) || v > x.best[t]) x.best[t] = v; });
-  const T = [...tests].sort((a, b) => { const ca = /^CERT/i.test(a), cb = /^CERT/i.test(b); return ca !== cb ? (ca ? 1 : -1) : a.localeCompare(b, 'fr', { numeric: true }); });
-  if (!T.length) { toast('Aucune note pour cette classe'); return; }
+  const o = await call('carnet', { classe: c.nom });
+  if (!o || !o.carnet) { toast('Export impossible (script à redéployer ?)'); return; }
+  o.carnet.fait = o.carnet.fait || {};
+  const N = ntCalcul(o.liste || [], o.carnet, c);
+  if (!N.tests.length) { toast('Aucune note pour cette classe'); return; }
   const q = v => /[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
-  const lignes = [['NOM', 'Prénom'].concat(T).map(q).join(';')].concat(eleves.map(x => [x.e.nom, x.e.prenom].concat(T.map(t => t in x.best ? fmt1(x.best[t]) : '')).map(v => q(String(v))).join(';')));
-  const blob = new Blob(['﻿' + lignes.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const lignes = [['NOM', 'Prénom'].concat(N.tests.map(T => T.t)).map(q).join(';')]
+    .concat(N.eleves.map(x => [x.nom, x.prenom].concat(N.tests.map(T => (T.cells[x.k] || { v: '' }).v)).map(v => q(String(v))).join(';')));
+  const blob = new Blob(['\ufeff' + lignes.join('\r\n')], { type: 'text/csv;charset=utf-8' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
   a.download = `Notes_${c.nom}_${new Date().toISOString().slice(0, 10)}.csv`; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-  toast('Notes exportées');
+  toast('Notes exportées (notes retenues du relevé)');
 };
 
 
