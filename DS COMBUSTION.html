@@ -96,6 +96,13 @@ small.muted{white-space:nowrap}
 #certOv .dsxe.ok{color:#166534;background:#dcfce7}
 #certOv .dsxe.clig{color:#1e3a8a;background:#dbeafe;animation:dsxclig 1s ease-in-out infinite}
 @keyframes dsxclig{50%{opacity:.25}}
+
+/* DS COMBUSTION : masses molaires */
+input.mmbad{background:#fee2e2!important;border-color:#dc2626!important;animation:mmclig .9s ease-in-out infinite}
+@keyframes mmclig{50%{background:#fca5a5}}
+input.mmcorr{background:#fee2e2!important;color:#991b1b!important;text-decoration:line-through}
+.mmok{display:block;width:max-content;margin:4px auto 0;background:#dcfce7;color:#166534;font-weight:800;border-radius:6px;padding:1px 8px;white-space:nowrap}
+.mmnote{background:#dcfce7;color:#166534;font-weight:700;border-radius:10px;padding:8px 12px;margin:6px 0}
 </style>
 <style>
 /* Mise en page : une feuille d'exercice centrée, découpée en parties ; chaque question = une ligne compacte (énoncé à gauche, réponse à droite) */
@@ -579,7 +586,7 @@ body.need-net .sheet{display:none}
     </div>
   </div>
 
-  <footer class="foot"><span>* Fabriquer du CO<sub>2</sub>, ce n'est pas top pour la planète !</span><span>Domstoolbox · Version du 28/11/2026 - 12h15</span></footer>
+  <footer class="foot"><span>* Fabriquer du CO<sub>2</sub>, ce n'est pas top pour la planète !</span><span>Domstoolbox · Version du 28/11/2026 - 17h30</span></footer>
 </div>
 
 <script>
@@ -1735,15 +1742,44 @@ new MutationObserver(() => { if (document.body.classList.contains('locked')) { s
     const tot = items.reduce((t, i) => t + i.pts, 0), max = items.reduce((t, i) => t + i.max, 0);
     return {items, tot, max, note: max ? Math.round(tot / max * 200) / 10 : 0};
   };
+  // Masses molaires : un seul avertissement avant l'envoi de la partie 1 (les cases fausses clignotent) ;
+  // si c'est encore faux à l'envoi, les points sont perdus mais les bonnes valeurs s'affichent pour la partie 2.
+  // La copie et la note gardent les valeurs de l'élève (les bonnes valeurs ne sont qu'affichées à côté).
+  const MM = ['M-fuel', 'M-o2', 'M-co2', 'M-h2o'];
+  let mmAverti = false;
+  const mmFaux = () => { const q = CHECKS.find(c => c.key === 'masses'); if (!q) return []; const r = q.check(); if (r.st === 'ok') return [];
+    const f = new Set([...(r.bad || []), ...(r.empty || [])].filter(i => MM.includes(i))); if (!f.size) MM.forEach(i => f.add(i)); return [...f]; };
+  function mmAlerte(F) {
+    F.forEach(id => { const el = $(id); if (!el) return; el.classList.add('mmbad'); el.addEventListener('input', () => el.classList.remove('mmbad'), { once: true }); });
+    const ov = document.createElement('div'); ov.id = 'dsConf'; ov.setAttribute('role', 'alertdialog'); ov.setAttribute('aria-modal', 'true');
+    ov.innerHTML = `<div class="dsc"><div class="dst">⚠️ Attention ! Tu t’es trompé dans tes masses molaires</div>
+      <p>${F.length === 1 ? 'La case fausse clignote' : 'Les ' + F.length + ' cases fausses clignotent'} en rouge dans le tableau des masses molaires. Toute la suite en dépend : corrige-${F.length === 1 ? 'la' : 'les'}, puis renvoie tes réponses.</p>
+      <p class="dsv">Tu n’auras <b>pas d’autre avertissement</b> : au prochain envoi, ce qui est encore faux sera compté faux.</p>
+      <div class="dsb"><button type="button" class="dsok">Je corrige</button></div></div>`;
+    document.body.appendChild(ov);
+    const fermer = () => { ov.remove(); const el = $(F[0]); if (el) try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.focus(); } catch (x) {} };
+    ov.querySelector('.dsok').addEventListener('click', fermer);
+    try { ov.querySelector('.dsok').focus(); } catch (x) {}
+  }
+  function mmCorrige() {   // après l'envoi : bonnes valeurs affichées à côté des cases encore fausses
+    const F = mmFaux(), D = window.FICHE_DATA && window.FICHE_DATA.S; if (!F.length || !D) return;
+    const V = { 'M-fuel': D.MF, 'M-o2': D.MO, 'M-co2': D.MC, 'M-h2o': D.MH };
+    F.forEach(id => { const el = $(id); if (!el || el.parentNode.querySelector('.mmok')) return; el.classList.remove('mmbad'); el.classList.add('mmcorr');
+      const sp = document.createElement('span'); sp.className = 'mmok'; sp.textContent = '✓ ' + Number(V[id]).toFixed(1).replace('.', ','); el.parentNode.insertBefore(sp, el.nextSibling); });
+    const t = $(MM[0]) && $(MM[0]).closest('table');
+    if (t && !document.getElementById('mmNote')) t.insertAdjacentHTML('beforebegin', '<p id="mmNote" class="mmnote">Valeurs corrigées en vert : utilise-les pour la suite (tes valeurs fausses restent sur ta copie).</p>');
+  }
   // Fin de la 1re partie : aucune correction affichée, la 1re partie est verrouillée et la 2e apparaît
   $('content').addEventListener('click', e => {
-    if (!e.target.closest || !e.target.closest('#send1') || window.FICHE_DONE) return;
+    if (!e.target.closest || !e.target.closest('#send1') || window.FICHE_DONE || document.getElementById('dsConf')) return;
+    if (!mmAverti && !window.DS_REGEN) { const F = mmFaux(); if (F.length) { mmAverti = true; mmAlerte(F); return; } }
     window.dsConfirmer(1, envoi1);
   });
   function envoi1() {
     done1 = true;
     const p2 = $('part2');
     $('content').querySelectorAll('input,select,.calcbtn,.tts').forEach(x => { if (!p2.contains(x)) x.disabled = true; });
+    try { mmCorrige(); } catch (x) {}
     $('fuel').disabled = true;
     p2.hidden = false; $('submitAll').hidden = false; $('send1').hidden = true;
     try { p2.scrollIntoView({behavior:'smooth', block:'start'}); } catch (x) {}
@@ -3170,7 +3206,7 @@ body.cert-open{overflow:hidden}
 (function(){
 const TOTAL_URL = 'https://script.google.com/macros/s/AKfycbylGfrpfkK2-IAFQFzSny_gcsZO2hNjz4YljSS0dZXDo2RHdRhV0i-G8YIJcqkq4YVq/exec';   // script du fichier « SCANNER COPIE TOTAL »
 const TDB_URL = 'https://script.google.com/macros/s/AKfycbwxg9K8-EDTUVq2_KI4VOTDCJBAR2KaAxQzLOPMRFgpHfDwQHT6-aB-m7Kf6egNPojh2w/exec';     // script du fichier « Tableau de Bord - TESTS et CERTIFICATS »
-const ID_TEST = 'DS COMBUSTION'; window.ID_TEST = ID_TEST; window.idCall = idCall; window.idChargerJsQR = idChargerJsQR;   // pour l'espace enseignant window.DS_NOM = ID_TEST; window.DS_SUJET = 'Carburant';
+const ID_TEST = 'DS COMBUSTION'; window.ID_TEST = ID_TEST; window.idCall = idCall; window.idChargerJsQR = idChargerJsQR; window.DS_NOM = ID_TEST; window.DS_SUJET = 'Carburant';   // (ID_TEST, idCall, idChargerJsQR : aussi pour l'espace enseignant)
 const estProf = () => window.CERT_CODE === '#@';
 const enCours = () => { const c = document.body.classList; return !c.contains('need-code') && !c.contains('no-id') && !c.contains('locked') && !window.FICHE_DONE; };
 const logIncident = t => { try { console.info(t); } catch (e) {} };

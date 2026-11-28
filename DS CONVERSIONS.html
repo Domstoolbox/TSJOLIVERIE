@@ -714,7 +714,7 @@ body.need-net .sheet{display:none}
     </div>
   </div>
 
-  <footer class="foot"><span>Avant de calculer, convertis dans les unités légales !</span><span>Domstoolbox · Version du 28/11/2026 - 12h15</span></footer>
+  <footer class="foot"><span>Avant de calculer, convertis dans les unités légales !</span><span>Domstoolbox · Version du 28/11/2026 - 17h30</span></footer>
 </div>
 
 <script>
@@ -3731,7 +3731,7 @@ body.cert-open{overflow:hidden}
 (function(){
 const TOTAL_URL = 'https://script.google.com/macros/s/AKfycbylGfrpfkK2-IAFQFzSny_gcsZO2hNjz4YljSS0dZXDo2RHdRhV0i-G8YIJcqkq4YVq/exec';   // script du fichier « SCANNER COPIE TOTAL »
 const TDB_URL = 'https://script.google.com/macros/s/AKfycbwxg9K8-EDTUVq2_KI4VOTDCJBAR2KaAxQzLOPMRFgpHfDwQHT6-aB-m7Kf6egNPojh2w/exec';     // script du fichier « Tableau de Bord - TESTS et CERTIFICATS »
-const ID_TEST = 'DS CONVERSIONS'; window.ID_TEST = ID_TEST; window.idCall = idCall; window.idChargerJsQR = idChargerJsQR;   // pour l'espace enseignant window.DS_NOM = ID_TEST; window.DS_SUJET = 'Sujet';
+const ID_TEST = 'DS CONVERSIONS'; window.ID_TEST = ID_TEST; window.idCall = idCall; window.idChargerJsQR = idChargerJsQR; window.DS_NOM = ID_TEST; window.DS_SUJET = 'Sujet';
 const estProf = () => window.CERT_CODE === '#@';
 const enCours = () => { const c = document.body.classList; return !c.contains('need-code') && !c.contains('no-id') && !c.contains('locked') && !window.FICHE_DONE; };
 const logIncident = t => { try { console.info(t); } catch (e) {} };
