@@ -710,7 +710,7 @@ body.need-net .sheet{display:none}
     </div>
   </div>
 
-  <footer class="foot"><span>Sans molécules qui peuvent vibrer, pas de son !</span><span>Domstoolbox · Version du 28/11/2026 - 17h50</span></footer>
+  <footer class="foot"><span>Sans molécules qui peuvent vibrer, pas de son !</span><span>Domstoolbox · Version du 29/11/2026 - 12h00</span></footer>
 </div>
 
 <script>
@@ -3351,6 +3351,7 @@ window.certIdentStart = async function (code) {
     let o; try { o = await idCall({ action: 'debut', code }); } catch (e) { await new Promise(r => setTimeout(r, 800)); o = await idCall({ action: 'debut', code }); }   // 2e essai avant de passer à la saisie du nom
     if (!o || !o.ok) { idManuel(); return; }
     if (!o.ouvert) { idStop(ID_REFUS); return; }
+    if (o.mobile && window.pfTelephone && window.pfTelephone()) { idStop('Pas sur un téléphone : fais-le sur un ordinateur ou une tablette.'); return; }   // téléphones interdits pour cette page (espace enseignant)
     IDENT.classes = o.classes || []; IDENT.fermees = o.fermees || []; IDENT.autre = !!o.autre;
     idClasses();
   } catch (e) { idManuel(); }
@@ -3568,7 +3569,7 @@ document.addEventListener('keydown', e => {
 #pfOv .pfm{font-size:12.5px;font-weight:700;min-height:0;margin-top:4px}
 #pfOv .pfb3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 @media (min-width:960px){#pfOv .pfg{grid-template-columns:repeat(3,1fr)}}
-#pfOv .pfqrb{border:0;border-radius:12px;padding:9px 14px;font:800 14px inherit;font-family:inherit;cursor:pointer;background:rgba(255,255,255,.2);color:#fff;margin-right:10px}
+#pfOv .pfqrb{border:0;border-radius:12px;padding:9px 14px;font:800 14px inherit;font-family:inherit;cursor:pointer;background:rgba(255,255,255,.2);color:#fff;margin-right:10px}#pfOv .pfqrb.pftel.on{background:#dc2626}
 #pfOv [hidden]{display:none!important}
 #pfOv .pfa{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
 #pfOv .pfsw{position:relative;width:54px;height:30px;flex:none;cursor:pointer}#pfOv .pfsw input{opacity:0;width:0;height:0;position:absolute}
@@ -3647,6 +3648,7 @@ document.addEventListener('keydown', e => {
     const e = document.getElementById('pfSt'), sw = document.getElementById('pfOn'), c = document.getElementById('pfAcc'); if (!e) return;
     if (!o || !o.ok) { e.className = 'pfst'; e.textContent = 'Tableau de bord injoignable'; return; }
     if ('general' in o) GEN = !!o.general;
+    if ('mobile' in o) telAff(o.mobile);
     forceAff(o.force || (o.bloque ? 'bloque' : ''));
     sw.disabled = FORCE === 'bloque';
     if (FORCE === 'bloque') { sw.checked = false; c.classList.remove('on'); e.className = 'pfst ko'; e.textContent = '⛔ ' + MOT + ' sur OFF'; return; }
@@ -3660,7 +3662,8 @@ document.addEventListener('keydown', e => {
     if (actif) { document.getElementById('pfDeb').value = dl(o.debut); document.getElementById('pfFin').value = dl(o.fin); }
   }
   let SEQ = 0, JT = 0;
-  let FORCE = '', GEN = true;
+  let FORCE = '', GEN = true, TEL = false;
+  const telAff = v => { TEL = !!v; const b = document.getElementById('pfTel'); if (b) { b.classList.toggle('on', TEL); b.textContent = TEL ? '📵 Tél. interdits' : '📱 Tél. permis'; } };
   const forceAff = f => { FORCE = f === 'bloque' || f === 'ouvert' ? f : ''; const g = document.getElementById('pfForce'); if (!g) return;
     g.querySelectorAll('button').forEach(b => b.classList.toggle('sel', b.dataset.f === FORCE));
     g.querySelector('[data-f=""]').textContent = 'Auto · ' + (GEN ? 'ON' : 'OFF'); };
@@ -3718,7 +3721,7 @@ document.addEventListener('keydown', e => {
     fermer();
     const b1 = B1(), b2 = B2(), PB = TYPE === 'ds' ? b2 : b1, now = Date.now(), soir = new Date(); soir.setHours(18, 0, 0, 0);
     const p = document.createElement('div'); p.id = 'pfOv';
-    p.innerHTML = `<div class="pfw${TYPE === 'test' ? '' : ' w2'}"><div class="pfh"><h2>Espace enseignant<small>${esc(NOM)} · carte d’agent instructeur reconnue</small></h2><button class="pfqrb" id="pfQr" title="Ouvrir dans un nouvel onglet le QR code de cette page">📱 QR code</button><div class="pfforce" id="pfForce" title="OFF : bloqué même si le tableau de bord est sur ON · Auto : suit le tableau de bord · ON : autorisé même si le tableau de bord est sur OFF"><button data-f="bloque">⛔ OFF</button><button data-f="">Auto</button><button data-f="ouvert">✅ ON</button></div><button class="pfx" id="pfX" aria-label="Fermer">✕</button></div><div class="pfg${TYPE === 'test' ? '' : ' g2'}">
+    p.innerHTML = `<div class="pfw${TYPE === 'test' ? '' : ' w2'}"><div class="pfh"><h2>Espace enseignant<small>${esc(NOM)}</small></h2><button class="pfqrb" id="pfQr" title="Ouvrir dans un nouvel onglet le QR code de cette page">📱 QR code</button><button class="pfqrb pftel" id="pfTel" title="Interdire ou permettre les téléphones pour cette page (tablettes et ordinateurs toujours permis)">📱 Tél. permis</button><div class="pfforce" id="pfForce" title="OFF : bloqué même si le tableau de bord est sur ON · Auto : suit le tableau de bord · ON : autorisé même si le tableau de bord est sur OFF"><button data-f="bloque">⛔ OFF</button><button data-f="">Auto</button><button data-f="ouvert">✅ ON</button></div><button class="pfx" id="pfX" aria-label="Fermer">✕</button></div><div class="pfg${TYPE === 'test' ? '' : ' g2'}">
       <section class="pfc pfacc" id="pfAcc" style="--k:#16a34a"><div class="pfa"><h3>🔓 Sans code</h3><label class="pfsw" title="Ouvrir ou fermer l’accès sans code"><input type="checkbox" id="pfOn"><i></i></label></div>
         <div class="pfst" id="pfSt">…</div>
         ${TYPE === 'test' ? '<div class="pfrow"><span>Questions</span><div class="pfseg" id="pfNiv"><button data-n="A">10</button><button data-n="B">20</button><button data-n="C">30</button></div></div>' : ''}
@@ -3776,6 +3779,10 @@ document.addEventListener('keydown', e => {
     p.querySelectorAll('#pfNiv button, #pfNet button, #pfCx button').forEach(b => b.addEventListener('click', () => setTimeout(appliquer)));
     ['pfDeb', 'pfFin'].forEach(id => document.getElementById(id).addEventListener('change', appliquer));
     p.querySelectorAll('#pfForce button').forEach(b => b.onclick = () => { if (b.dataset.f !== FORCE) definir(0, 0, b.dataset.f); });
+    document.getElementById('pfTel').onclick = async () => {   // téléphones interdits / permis (réponse immédiate à l'écran, puis enregistrement)
+      const n = ++SEQ, v = !TEL; telAff(v); journal('action', MOT + (v ? ' : téléphones interdits' : ' : téléphones permis'));
+      try { const o = await idCall({ action: 'libreDefinir', jeton, test: NOM, mobile: v }); if (n === SEQ && o && o.ok) etatLibre(o); else if (n === SEQ) telAff(!v); } catch (x) { if (n === SEQ) telAff(!v); }
+    };
     forceAff(FORCE);
     if (document.getElementById('pfRef')) document.getElementById('pfRef').onclick = () => { const k = document.getElementById('pfCle').value.trim(); if (k) lancer(k, 'Copie d’un élève refaite', true); };
     if (document.getElementById('pfRam')) document.getElementById('pfRam').onclick = async e => {
@@ -3803,6 +3810,13 @@ document.addEventListener('keydown', e => {
       }, 300));
   }
   // Côté élève : « Valider » sans code → le tableau de bord dit si l'accès sans code est ouvert
+  // Téléphone ? Petit écran (plus petit côté < 600 px : une tablette en a toujours plus) ET signe de mobile (navigateur mobile, ou tactile sans souris
+  // même en « version pour ordinateur »). Un ordinateur n'a jamais un écran aussi petit, même avec une fenêtre réduite.
+  window.pfTelephone = () => { try {
+    if (Math.min(screen.width, screen.height) >= 600) return false;
+    const ua = navigator.userAgent || '', u = navigator.userAgentData;
+    return !!(u && u.mobile === true) || /iPhone|iPod|Android|Mobile|Windows Phone|IEMobile|BlackBerry|Opera Mini/i.test(ua) || (matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches);
+  } catch (e) { return false; } };
   window.libreTenter = async () => {
     MSG('Vérification…', true);
     let o = null; try { o = await idCall({ action: 'libreEtat', test: NOM }); } catch (e) {}

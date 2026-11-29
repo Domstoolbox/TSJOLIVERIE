@@ -117,7 +117,7 @@ tr.nonverif td{background:#fffbeb}
 
 .jwin{width:min(620px,96vw)}.jwin h4{margin:4px 0 8px;font:800 14px var(--f);color:#334155;display:flex;align-items:center;justify-content:space-between}.jwin .jh{margin-top:18px}
 .jwin #jpVid{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 10px;font:700 12px var(--f);cursor:pointer;color:#475569}
-.jwin .jb.on{background:#dcfce7;color:#166534}.jwin .jb{display:inline-block;background:#fee2e2;color:#b91c1c;font:800 14px var(--f);border-radius:999px;padding:6px 12px;margin:0 6px 6px 0}.jwin .jv{color:#64748b;font-size:13px}
+.jwin .jb.on{background:#dcfce7;color:#166534}.jwin .jb{display:inline-block;background:#fee2e2;color:#b91c1c;font:800 14px var(--f);border-radius:999px;padding:6px 12px;margin:0 6px 6px 0}.jwin .jv{color:#64748b;font-size:13px}.jwin .jb.tel{background:#e2e8f0;color:#334155}
 .jwin .jl div{padding:7px 4px;border-top:1px solid #f1f5f9;font-size:13.5px}.jwin .jl div.ko{color:#b91c1c;font-weight:700}.jwin .jl div.ouv{font-weight:700;color:#5b21b6}.jwin .jl small{color:#94a3b8}
 .pi.journal{background:#f5f3ff;border:2px solid #7c3aed;color:#3b0764;font:500 12.5px/1.4 var(--f);padding:8px 10px}.pi.journal[hidden]{display:none}
 .pi.journal small{display:flex;justify-content:space-between;align-items:center;font:800 11.5px var(--f);letter-spacing:.08em;text-transform:uppercase;color:#7c3aed;margin-bottom:3px}
@@ -1163,7 +1163,7 @@ function confirmer(txt) {
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '28/11/2026 - 17h50';
+const VERSION_PAGE = '29/11/2026 - 12h00';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
@@ -1984,7 +1984,7 @@ function jpRender() {
     if (T.length) { b.textContent = sym + ' ' + (T.length === 1 ? T[0] + ' ' + mot : T.length + ' tests ' + mot); b.title = T.join(', ') + ' — se règle dans l’espace enseignant du test'; b.hidden = false; } else b.hidden = true; };
   pil('btnBloq', 'bloque', '⛔', 'OFF'); pil('btnForceOn', 'ouvert', '✅', 'ON');
   $('btnJ').hidden = !!X.length || !L.length;
-  $('jBloq').innerHTML = X.length ? X.map(x => `<button type="button" class="jb${x.force === 'ouvert' ? ' on' : ''}" data-jt="${esc(x.test)}" title="Ouvrir son espace enseignant">${x.force === 'ouvert' ? '✅' : '⛔'} ${esc(jpCourt(x.test))} ${x.force === 'ouvert' ? 'ON' : 'OFF'}</button>`).join('') + '<div class="jv">Cliquer sur un nom ouvre son espace enseignant. Les autres pages suivent le bouton ON/OFF.</div>' : '<div class="jv">Aucune : tous les tests, certificats et DS suivent le bouton ON/OFF.</div>';
+  $('jBloq').innerHTML = X.length ? X.map(x => `<button type="button" class="jb${x.force === 'ouvert' ? ' on' : ''}${x.force ? '' : ' tel'}" data-jt="${esc(x.test)}" title="Ouvrir son espace enseignant${x.mobile ? ' (téléphones interdits)' : ''}">${x.force === 'ouvert' ? '✅ ' : x.force ? '⛔ ' : ''}${esc(jpCourt(x.test))}${x.force === 'ouvert' ? ' ON' : x.force ? ' OFF' : ''}${x.mobile ? ' 📵' : ''}</button>`).join('') + '<div class="jv">Cliquer sur un nom ouvre son espace enseignant. 📵 : téléphones interdits. Les autres pages suivent le bouton ON/OFF.</div>' : '<div class="jv">Aucune : tous les tests, certificats et DS suivent le bouton ON/OFF.</div>';
   $('jBloq').querySelectorAll('[data-jt]').forEach(b => b.onclick = () => jpOuvrirTest(b.dataset.jt));
   $('jList').className = 'jl';
   $('jList').innerHTML = L.length ? jpSansDoublons(L).map(j => `<div class="${j.type === 'echec' ? 'ko' : j.type === 'ouverture' ? 'ouv' : ''}">${esc(jpDate(j.ms))} · ${esc(jpTxt(j))}${j.type !== 'action' && j.appareil ? ' <small>(' + esc(j.appareil) + ')</small>' : ''}</div>`).join('') : '<div class="jv">Rien pour l’instant.</div>';
