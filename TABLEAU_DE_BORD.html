@@ -1165,7 +1165,7 @@ function confirmer(txt) {
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '30/11/2026 - 17h00';
+const VERSION_PAGE = '01/12/2026 - 18h20';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
@@ -1699,6 +1699,24 @@ function appelImage() {
   }
 }
 const sonOk = () => { try { window.tdbBipGrave && window.tdbBipGrave(2); } catch (e) {} }, sonKo = () => { try { window.tdbBipGrave && window.tdbBipGrave(4); } catch (e) {} };   // cartes : bip bip grave / 4 bips graves
+// Appel : une voix dit « Bonjour » + le prénom de l'élève (bip si la synthèse vocale n'existe pas sur l'appareil)
+// Prénoms mal lus par la voix : on écrit ce qu'elle doit dire (l'écran garde le vrai prénom). Clé : prénom en minuscules, sans accents.
+const PRONONCE = { adam: 'À dent', auxence: 'Oksance', mathis: 'Mathisse', manhec: 'Manèque', ezio: 'Ézyo', elias: 'Éliasse' };
+const sansAcc = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+// Fait dire un texte par la voix de l'appareil ; renvoie false si l'appareil ne sait pas parler
+const parler = t => {
+  try {
+    const sy = window.speechSynthesis; if (!sy || !window.SpeechSynthesisUtterance) return false;
+    if (sy.pending) sy.cancel();   // cartes passées très vite : on ne laisse pas une file d'attente de prénoms
+    const u = new SpeechSynthesisUtterance(t); u.lang = 'fr-FR'; u.rate = 1; u.volume = 1;
+    const V = sy.getVoices().filter(v => /^fr/i.test(v.lang)), v = V.find(v => /Denise|Amélie|Audrey|Marie|Julie|Hortense|Google français/i.test(v.name)) || V.find(v => /fr-FR/i.test(v.lang)) || V[0];
+    if (v) u.voice = v;
+    sy.speak(u); return true;
+  } catch (x) { return false; }
+};
+const sonBonjour = e => { const p = String((e && e.prenom) || '').trim(); if (!p || !parler('Bonjour ' + (PRONONCE[sansAcc(p)] || p))) sonOk(); };
+// Fin de l'appel : « Aujourd'hui, il y a 3 absents. »
+const direAbsents = n => parler(n ? `Aujourd'hui, il y a ${n === 1 ? 'un' : n} absent${n > 1 ? 's' : ''}.` : `Aujourd'hui, il n'y a aucun absent.`);
 function appelLu(t) {
   const now = Date.now();
   if (t === APPEL.last && now - APPEL.lastT < 2500) return;
@@ -2643,13 +2661,13 @@ async function pageDeGarde(doc, R, StandardFonts, rgb) {
     const e = eleves(A.rec).find(x => String(x.badge) === t);
     if (!e) { msg(S.classes.some(c => c.eleves.some(x => String(x.badge) === t)) ? 'Pas dans ce cours' : 'Carte inconnue', 'ko'); sonKo(); return; }
     const k = ck(e); if (!A.rec.presents.includes(k)) { A.rec.presents.push(k); ecrire(); }
-    msg(''); appelGeant(e); sonOk(); tuiles();
+    msg(''); appelGeant(e); sonBonjour(e); tuiles();
   }
   function fin() {
     const rec = A.rec, E = eleves(rec);
     rec.absents = E.map(ck).filter(k => !rec.presents.includes(k));
     rec.fini = true; ecrire(); stopCam(); postit(rec); majClasse();
-    toast(`Appel terminé : ${rec.absents.length} absent${rec.absents.length > 1 ? 's' : ''}`);
+    toast(`Appel terminé : ${rec.absents.length} absent${rec.absents.length > 1 ? 's' : ''}`); direAbsents(rec.absents.length);
     afficher();
   }
   let supT = 0;
@@ -2674,13 +2692,13 @@ async function pageDeGarde(doc, R, StandardFonts, rgb) {
     const enCours = Object.values(MEM).find(r => de(r) && !r.fini);
     if (enCours) {
       if (!enCours.presents.includes(k)) { enCours.presents.push(k); ecrire(); }
-      appelGeant(e); sonOk(); M('ok', '✓' + nomH); if (A && A.rec === enCours) tuiles(); return true;
+      appelGeant(e); sonBonjour(e); M('ok', '✓' + nomH); if (A && A.rec === enCours) tuiles(); return true;
     }
     const r = Object.values(MEM).find(x => de(x) && x.fini && x.absents.includes(k) && !x.retards[k]);
     if (!r) return false;
     const ret = m - r.debutCours;
     r.retards[k] = edtH(m) + (ret > 0 ? ', +' + ret + ' min' : ''); ecrire(); postit(r); majClasse();
-    appelGeant(e); sonOk(); M('ok', '✓ Retard ' + edtH(m).replace('h', ' h ') + nomH);
+    appelGeant(e); sonBonjour(e); M('ok', '✓ Retard ' + edtH(m).replace('h', ' h ') + nomH);
     if (A && A.rec === r && !$('ovAp').hidden) tuiles();
     return true;
   };
