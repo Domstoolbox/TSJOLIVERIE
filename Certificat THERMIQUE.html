@@ -478,7 +478,7 @@ body.no-fuel #sheetBody{filter:blur(7px);pointer-events:none;user-select:none}
 .choices.col input{margin-top:3px}
 .step{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;background:var(--red);color:#fff;font-size:.78rem;font-weight:700;vertical-align:middle;margin-right:2px;line-height:1}
 .muted{color:var(--muted);font-size:.8rem;font-weight:500}
-.blank{display:inline-block;min-width:6.5em;border-bottom:2px dotted var(--muted);color:var(--muted);font-size:.78rem;font-style:italic;text-align:center;line-height:1.2}
+.blank{display:inline-block;min-width:6.5em;border-bottom:2px dotted var(--muted);color:var(--muted);font-size:.78rem;font-style:italic;text-align:center;line-height:1.2}.blank.v{font-style:normal;font-weight:800;font-size:inherit;color:inherit}
 .gk{font-family:"Times New Roman",Georgia,serif;font-size:1.45rem;line-height:1}
 .trow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
 .trow .tl{font-weight:600;min-width:10em}
@@ -666,7 +666,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     </div>
   </div>
 
-  <footer class="foot"><span>Faire du camping avec un professeur de physique-chimie, c'est bien pratique !</span><span>Domstoolbox · Version du 29/11/2026 - 12h00</span></footer>
+  <footer class="foot"><span>Faire du camping avec un professeur de physique-chimie, c'est bien pratique !</span><span>Domstoolbox · Version du 01/12/2026 - 12h00</span></footer>
 </div>
 
 <script>
@@ -1405,7 +1405,7 @@ new MutationObserver(() => { if (document.body.classList.contains('locked')) { s
   // ---------- Banque de questions du mini-QCM (la 1re proposition est la bonne) ----------
   const QCM_BANK = [
     {t:'Avec E = m × PC, si on brûle deux fois plus de combustible, l’énergie libérée :', o:['double','reste la même','est divisée par deux','est multipliée par quatre']},
-    {t:'Le pouvoir calorifique du bois sec (14,0 MJ/kg) est plus petit que celui du butane (45,6 MJ/kg). Pour libérer la même énergie, il faut :', o:['une plus grande masse de bois','une plus petite masse de bois','la même masse de bois','autant de dioxygène que de bois']},
+    {t:'Le pouvoir calorifique du bois sec (14,0 MJ/kg) est plus petit que celui du butane (45,6 MJ/kg). Pour libérer la même énergie en brûlant du bois ou du butane, il faut :', o:['une plus grande masse de bois','une plus petite masse de bois','la même masse de bois','autant de dioxygène que de bois']},
     {t:'Le pouvoir calorifique d’un combustible correspond à l’énergie libérée par la combustion de :', o:['1 kg de ce combustible','1 L de dioxygène','1 mol de dioxyde de carbone','1 minute de chauffe']},
     {t:'Dans l’expérience de la bougie, le pouvoir calorifique « mesuré » est plus petit que la valeur des tables, car :', o:['une partie de l’énergie chauffe l’air et non la canette','la bougie ne contient pas de paraffine','la température de l’huile baisse','la masse de la bougie augmente']},
     {t:'Un glaçon à 0 °C refroidit davantage une boisson que la même masse d’eau liquide à 0 °C, car :', o:['il absorbe de l’énergie pour fondre','il est plus lourd','il contient plus de molécules','il dégage de l’énergie en fondant']},
@@ -1472,7 +1472,7 @@ new MutationObserver(() => { if (document.body.classList.contains('locked')) { s
     const radiosCol = (name, list) => '<div class="choices col">' + shuffle(list).map(([v, html]) => `<label><input type="radio" name="${name}" value="${v}"> <span>${html}</span></label>`).join('') + '</div>';
     const radiosFixed = (name, list) => '<div class="choices">' + list.map(([v, html]) => `<label><input type="radio" name="${name}" value="${v}"> <span>${html}</span></label>`).join('') + '</div>';
     const selectH = (id, list) => `<select id="${id}" class="unit" aria-label="choix"><option value=""> … </option>${list.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select>`;
-    const BL = '<span class="blank">ton résultat</span>';
+    const BL = '<span class="blank">…</span>';   // remplacé par la valeur trouvée par l'élève (voir blankSuivi)
     const sub = (a, b) => `${a}<sub>${b}</sub>`;
     const SG = '<small class="muted">(3 chiffres significatifs)</small>';
 
@@ -1543,11 +1543,11 @@ new MutationObserver(() => { if (document.body.classList.contains('locked')) { s
       <div class="situation"><span class="sit-ico" aria-hidden="true">${F.ico}</span> Le combustible qui brûle dans ${F.le} est ${F.cle}. On fait fonctionner ${F.le} pendant une durée <b>Δt<sub>1</sub> = ${T1} minutes</b> : une masse <b>m<sub>1</sub> = ${fx(M1)} kg</b> ${F.cdu.replace(/^de l'/, "d'")} est alors consommée.</div>
       <div class="dtab"><table><thead><tr><th>Combustible</th>${TAB.map(c => `<th${c[0] === F.comb ? ' class="me"' : ''}>${c[0].charAt(0).toUpperCase() + c[0].slice(1)}</th>`).join('')}</tr></thead>
         <tbody><tr><th>PC (MJ.kg<sup>−1</sup>)</th>${TAB.map(c => `<td data-l="${c[0].charAt(0).toUpperCase() + c[0].slice(1)}"${c[0] === F.comb ? ' class="me"' : ''}>${fx(c[1])}</td>`).join('')}</tr></tbody></table>
-        <p class="hint">On notera ${sub('PC', 1)} la valeur du pouvoir calorifique ${F.cdu}.</p></div>
+        <p class="hint"><b>On note ${sub('PC', 1)}</b> le pouvoir calorifique ${F.cdu} (valeur à lire dans le tableau ci-dessus).</p></div>
       <div class="qlist">
         <div class="q block" data-q="e1expr"><div class="stmt"><span class="step s1">1</span> Donne l'<b>expression littérale</b> de l'énergie thermique ${sub('E', 1)} (en MJ) libérée lors de la combustion (respecte les notations de l'énoncé !) :</div>${radios('e1expr', [
           ['ok', `${sub('E', 1)} (en MJ) = ${sub('m', 1)} (en kg) × ${sub('PC', 1)} (en MJ/kg)`], ['div', `${sub('E', 1)} (en MJ) = ${sub('m', 1)} (en kg) / ${sub('PC', 1)} (en MJ/kg)`],
-          ['not', 'E (en MJ) = m (en kg) × PC (en MJ/kg)'], ['t', `${sub('E', 1)} (en MJ) = ${sub('m', 1)} (en kg) × Δt<sub>1</sub> (en min)`]])}<p class="fb"></p></div>
+          ['inv', `${sub('E', 1)} (en MJ) = ${sub('PC', 1)} (en MJ/kg) / ${sub('m', 1)} (en kg)`], ['t', `${sub('E', 1)} (en MJ) = ${sub('m', 1)} (en kg) × Δt<sub>1</sub> (en min)`]])}<p class="fb"></p></div>
         <div class="q block" data-q="e1val"><div class="para"><span class="step s2">2</span> Fais l'<b>application numérique</b> : ${sub('E', 1)} = ${num('e1', 3)} MJ ${SG}</div><p class="fb"></p></div>
         <div class="q block" data-q="phr1"><div class="stmt"><span class="step s4">3</span> Choisis la <b>petite phrase</b> qui résume ce que tu as trouvé :</div><div class="choices col">${PHR1.map(([v, t]) => `<label><input type="radio" name="phr1" value="${v}"> <span>${t}</span></label>`).join('')}</div><p class="fb"></p></div>
         <div class="q block bonus" data-q="p1val"><div class="para"><span class="bonus-t">LA QUESTION BONUS !</span> Quelle est la <b>puissance de chauffe</b> ${sub('P', 1)} ${F.du} ? <span class="nw">${sub('P', 1)} = ${num('p1', 3, true)} W</span> ${SG}</div>
@@ -1593,7 +1593,7 @@ new MutationObserver(() => { if (document.body.classList.contains('locked')) { s
       </div></section>`;
 
     h += `<section><h2>Le problème bonus</h2>
-      <div class="situation">${F.Le} a perdu une masse <b>${sub('m', 'c')} = ${fx(MC)} g</b> ${F.cdu.replace(/^de l'/, "d'")} au cours de cette expérience. On suppose que ${sub('E', 3)} est aussi la valeur de l'énergie fournie par ${F.le} (on néglige donc les pertes). On note ${PCc} (en J/g) le pouvoir calorifique ${F.cdu}.</div>
+      <div class="situation">${F.Le} ${F.id === 'bougie' ? 'a brûlé' : 'a fonctionné'} pendant <b class="nw">Δt<sub>2</sub> = ${mmss(TS)}</b> et a perdu une masse <b>${sub('m', 'c')} = ${fx(MC)} g</b> ${F.cdu.replace(/^de l'/, "d'")} au cours de cette expérience. On suppose que ${sub('E', 3)} est aussi la valeur de l'énergie fournie par ${F.le} (on néglige donc les pertes). On note ${PCc} (en J/g) le pouvoir calorifique ${F.cdu}.</div>
       <div class="qlist">
         <div class="q block" data-q="bA"><div class="stmt"><span class="step s1">A</span> <b>Expression littérale</b> de ${sub('E', 3)} (en J) en fonction de ${mC} et de ${PCc} :</div>${radios('bA', [
           ['ok', `${sub('E', 3)} (en J) = ${mC} (en g) × ${PCc} (en J/g)`], ['div', `${sub('E', 3)} (en J) = ${mC} (en g) / ${PCc} (en J/g)`],
@@ -3690,6 +3690,11 @@ document.addEventListener('keydown', e => {
     else MSG(o && o.ok && o.acces === false ? (TYPE === 'ds' ? 'Ce DS' : TYPE === 'cert' ? 'Ce certificat' : 'Ce test') + ' n’est pas ouvert pour le moment.' : o ? 'Entre le code d’accès donné par ton professeur.' : 'Entre le code d’accès (ou vérifie ta connexion Internet).', false);
   };
 })();
+</script>
+<script>
+// Petite phrase de la question 3 : la case pointillée reprend la valeur que l'élève a trouvée pour E1
+(function blankSuivi(){ setInterval(() => { const e = document.getElementById('e1'); if (!e) return; const v = e.value.trim().replace('.', ',');
+  document.querySelectorAll('#content .blank, .sheet .blank').forEach(b => { const t = v || '…'; if (b.textContent !== t) { b.textContent = t; b.classList.toggle('v', !!v); } }); }, 300); })();
 </script>
 </body>
 </html>
