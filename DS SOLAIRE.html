@@ -229,7 +229,7 @@ select.word{font-weight:600;letter-spacing:.02em;width:auto;min-width:11em;max-w
 @media (max-width:640px){.q{grid-template-columns:minmax(0,1fr)}}
 
 .choices{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
-.choices label{display:inline-flex;align-items:center;gap:6px;cursor:pointer;padding:2px 0}
+.choices label{display:inline-flex;align-items:center;gap:6px;cursor:pointer;padding:2px 0}.choices label sup{line-height:0}
 
 /* Textes à trous */
 .para{line-height:2.35}
@@ -703,7 +703,7 @@ body.need-net .sheet{display:none}
     </div>
   </div>
 
-  <footer class="foot"><span>La lumière peut se propager dans le vide spatial !</span><span>Domstoolbox · Version du 29/11/2026 - 12h00</span></footer>
+  <footer class="foot"><span>La lumière peut se propager dans le vide spatial !</span><span>Domstoolbox · Version du 01/12/2026 - 11h15</span></footer>
 </div>
 
 <script>
@@ -1435,7 +1435,7 @@ new MutationObserver(() => { if (document.body.classList.contains('locked')) { s
     {t:'Une année-lumière est :', o:['une distance','une durée','une vitesse','une énergie']},
     {t:'La nuit, un panneau photovoltaïque produit :', o:['aucune énergie électrique','autant d’énergie que le jour','plus d’énergie que le jour','de l’énergie thermique utile']},
     {t:'Un panneau photovoltaïque est principalement composé de :', o:['silicium','plomb','cuivre','plastique']},
-    {t:'L’énergie solaire est une énergie :', o:['renouvelable','fossile','nucléaire','non renouvelable']},
+    {t:'L’énergie solaire est une énergie :', o:['renouvelable','fossile','mécanique','non renouvelable']},
     {t:'Un luxmètre mesure :', o:['l’éclairement lumineux perçu par l’œil (en lux)','la puissance électrique d’un panneau (en W)','la température d’un panneau (en °C)','la vitesse de la lumière (en m/s)']},
     {t:'En France, un même panneau reçoit chaque jour en moyenne plus d’énergie :', o:['en été qu’en hiver','en hiver qu’en été','autant en été qu’en hiver','la nuit que le jour']},
     {t:'Un panneau solaire THERMIQUE sert à produire :', o:['de l’eau chaude','de l’électricité','de la lumière','du dioxygène']},
@@ -1524,7 +1524,7 @@ new MutationObserver(() => { if (document.body.classList.contains('locked')) { s
 
     h += `<section><h2>L'éclairement énergétique</h2><div class="qlist">
       <div class="q block" data-q="nomI"><div class="stmt">La <b>puissance RAYONNANTE reçue par 1 m²</b> de surface s'appelle :</div>${radios('nomI', [['ok', 'l’éclairement énergétique (ou irradiance)'], ['lum', 'la luminosité'], ['rend', 'le rendement'], ['int', 'l’intensité électrique']])}<p class="fb"></p></div>
-      <div class="q block" data-q="unitI"><div class="stmt">Elle se note E ou I et s'exprime en (coche les deux bonnes réponses) :</div><div class="choices">${[['wm2', 'W/m²'], ['wmm', 'W.m<sup>−2</sup>'], ['w', 'W'], ['wxm', 'W.m²'], ['wh', 'Wh']].map(([v, t]) => `<label><input type="checkbox" id="ui-${v}"> ${t}</label>`).join('')}</div><p class="fb"></p></div>
+      <div class="q block" data-q="unitI"><div class="stmt">Elle se note E ou I et s'exprime en (coche les deux bonnes réponses) :</div><div class="choices">${[['wm2', 'W/m²'], ['wmm', 'W.m<sup>−2</sup>'], ['w', 'W'], ['wxm', 'W.m²'], ['wh', 'Wh']].map(([v, t]) => `<label><input type="checkbox" id="ui-${v}"> <span>${t}</span></label>`).join('')}</div><p class="fb"></p></div>
       <div class="q block" data-q="op"><div class="para">Trouve l'opérateur mathématique manquant : <span class="nw big-eq">P (en W) = I (en W/m²) ${selectH('op', [['x', '×'], ['/', '÷'], ['+', '+'], ['-', '−']]).replace('class="unit"', 'class="unit" data-paper="blank"')} S (en m²)</span></div><p class="fb"></p></div>
       <div class="q block" data-q="pyra"><div class="stmt">L'appareil qui mesure l'éclairement énergétique s'appelle :</div>${radios('pyra', [['ok', 'un pyranomètre (ou solarimètre)'], ['volt', 'un voltmètre'], ['ther', 'un thermomètre'], ['ane', 'un anémomètre']])}<p class="fb"></p></div>
       </div></section>`;
@@ -1555,7 +1555,7 @@ new MutationObserver(() => { if (document.body.classList.contains('locked')) { s
     h += `<div id="part2" hidden>`;
     h += `<section><h2>Dimensionner une installation solaire ${F.du}</h2>
       <div class="situation"><span class="sit-ico" aria-hidden="true">🗺️</span> D'après la carte de l'ensoleillement, ${F.du}, une surface de 1 m² orientée au sud reçoit du soleil, en moyenne sur l'année, une énergie rayonnante de <b>${dec(F.ej, 1)} kWh/m².jour</b>.
-        On installe <b>${NP} panneaux de <span class="nw">${PA} cm × ${PB} cm</span></b>, de rendement <b>${R} %</b>. 1 kWh d'électricité vaut <b>${dec(PRIX, 2)} €</b>.</div>
+        On installe <b>${NP} panneaux de <span class="nw">${PA} cm × ${PB} cm</span></b>, de rendement <b>${R} %</b>. 1 kWh d'électricité vaut <b>${dec(PRIX, 2)} €</b>. On prendra <b>365 jours</b> dans une année.</div>
       <div class="qlist">
         <div class="q block" data-q="ej"><div class="para"><span class="step s2">1</span> Chaque jour, 1 m² reçoit en moyenne une énergie rayonnante de <span class="nw">${num('ej', 3, true)} Wh</span> ${SG}</div><p class="fb"></p></div>
         <div class="q block" data-q="ea"><div class="para"><span class="step s2">2</span> Chaque année, 1 m² reçoit une énergie rayonnante de <span class="nw">${num('ea', 3, true)} Wh</span> ${SG}</div><p class="fb"></p></div>
@@ -1569,7 +1569,7 @@ new MutationObserver(() => { if (document.body.classList.contains('locked')) { s
       </div></section>`;
 
     h += `<section><h2>Le problème bonus</h2>
-      <div class="situation">Une installation solaire ${F.du} est composée de <b>${NC} cellules photovoltaïques de <span class="nw">${dec(CA, CA % 1 ? 1 : 0)} cm × ${CB} cm</span></b>, de rendement ${R} %. On revend l'énergie électrique produite au tarif de ${dec(PRIX, 2)} € le kWh.</div>
+      <div class="situation">Une installation solaire ${F.du} est composée de <b>${NC} cellules photovoltaïques de <span class="nw">${dec(CA, CA % 1 ? 1 : 0)} cm × ${CB} cm</span></b>, de rendement ${R} %. On revend l'énergie électrique produite au tarif de ${dec(PRIX, 2)} € le kWh. On prendra <b>365 jours</b> dans une année.</div>
       <div class="qlist">
         <div class="q block" data-q="bi"><div class="para"><span class="step s2">A</span> Énergie rayonnante reçue par l'installation en <b>une année</b> : <span class="nw">${num('bi', 3, true)} Wh</span> ${SG}</div><p class="fb"></p></div>
         <div class="q block" data-q="be"><div class="para"><span class="step s2">B</span> Énergie électrique produite en une année : <span class="nw">${num('be', 3, true)} kWh</span> ${SG}</div><p class="fb"></p></div>
