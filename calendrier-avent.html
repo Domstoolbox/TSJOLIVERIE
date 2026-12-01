@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendrier de l'Avent scientifique</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    background: radial-gradient(ellipse at top, #1b2a4e 0%, #0b1226 70%);
+    color: #f4f1ea;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-height: 100%; padding: 24px; overflow-x: hidden; text-align: center;
+  }
+  #neige { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  .carte {
+    position: relative; z-index: 1; max-width: 900px; width: 100%;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 24px; padding: clamp(24px, 5vw, 56px);
+    backdrop-filter: blur(4px);
+  }
+  .titre { font-size: clamp(14px, 2.5vw, 18px); letter-spacing: .2em; text-transform: uppercase; color: #e9c46a; }
+  .jour {
+    font-size: clamp(72px, 18vw, 160px); font-weight: 800; line-height: 1;
+    margin: 12px 0 4px; color: #e76f51; text-shadow: 0 4px 24px rgba(231,111,81,.4);
+  }
+  .date { font-size: clamp(14px, 2.5vw, 18px); color: #b8c1d9; margin-bottom: 28px; }
+  .intro { font-size: clamp(20px, 4vw, 32px); font-weight: 700; color: #e9c46a; margin-bottom: 14px; }
+  .texte { font-size: clamp(22px, 4.5vw, 40px); line-height: 1.35; font-weight: 500; text-wrap: balance; }
+  .nav { margin-top: 32px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .nav button {
+    font: inherit; font-size: 16px; padding: 10px 18px; border-radius: 999px; cursor: pointer;
+    background: rgba(255,255,255,0.1); color: #f4f1ea; border: 1px solid rgba(255,255,255,0.25);
+  }
+  .nav button:disabled { opacity: .3; cursor: default; }
+  .nav button:not(:disabled):hover { background: rgba(255,255,255,0.2); }
+</style>
+</head>
+<body>
+<canvas id="neige"></canvas>
+
+<main class="carte">
+  <div class="titre">Calendrier de l'Avent scientifique</div>
+  <div class="jour" id="jour"></div>
+  <div class="date" id="date"></div>
+  <div class="intro" id="intro"></div>
+  <div class="texte" id="texte"></div>
+  <div class="nav" id="nav">
+    <button id="prec">◀ Jour précédent</button>
+    <button id="suiv">Jour suivant ▶</button>
+  </div>
+</main>
+
+<script>
+const CURIOSITES = [
+  "Il y a autant d'atomes dans un grain de sable que de grains de sable sur la Terre !",
+  "La masse du Soleil représente 99,9 % de la masse totale du système solaire !",
+  "Le cœur de la crevette se trouve dans sa tête !",
+  "La pieuvre a trois cœurs et du sang bleu !",
+  "Sur Vénus, une journée (243 jours terrestres) dure plus longtemps qu'une année (225 jours terrestres) !",
+  "Les bananes sont légèrement radioactives, à cause du potassium qu'elles contiennent. Pas d'inquiétude, c'est sans danger !",
+  "Si l'on dépliait l'ADN d'une seule de nos cellules, il mesurerait environ 2 mètres de long !",
+  "Une cuillère à café d'étoile à neutrons pèserait environ un milliard de tonnes !",
+  "La tour Eiffel grandit de plus de 10 cm en été, car le métal se dilate avec la chaleur !",
+  "Le centre de la Terre est à peu près aussi chaud que la surface du Soleil, soit environ 5 500 °C !",
+  "Un nuage ordinaire (un cumulus) pèse environ 500 tonnes, autant qu'une centaine d'éléphants !",
+  "Il y a environ 3 000 milliards d'arbres sur Terre, c'est plus que d'étoiles dans notre galaxie !",
+  "L'ours polaire a la peau noire, et ses poils ne sont pas blancs mais transparents !",
+  "La Lune s'éloigne de la Terre d'environ 3,8 cm par an, à peu près la vitesse à laquelle poussent nos ongles !",
+  "Un éclair atteint environ 30 000 °C, soit cinq fois plus que la surface du Soleil !",
+  "Si l'on retirait tout le vide contenu dans les atomes, l'humanité entière tiendrait dans un morceau de sucre !",
+  "Le wombat, un marsupial australien, est le seul animal connu à faire des crottes en forme de cube !",
+  "Notre corps contient à peu près autant de bactéries que de cellules humaines !",
+  "Il y a 6 000 ans, le Sahara était vert, couvert de lacs et de prairies, et des hippopotames y vivaient !",
+  "La Terre n'est pas parfaitement ronde : son diamètre est environ 43 km plus grand à l'équateur que d'un pôle à l'autre !",
+  "Aujourd'hui, c'est le solstice d'hiver, le jour le plus court de l'année. Pourtant, c'est début janvier que la Terre est au plus près du Soleil !",
+  "Tous les flocons de neige ont six branches, à cause de la forme des molécules d'eau. Mais il n'existe pas deux flocons identiques !",
+  "Nous sommes environ 1 cm plus grands le matin que le soir, car les disques entre nos vertèbres se tassent pendant la journée !",
+  "Les yeux des rennes changent de couleur selon la saison : dorés en été, ils deviennent bleus en hiver pour mieux voir dans la nuit polaire !"
+];
+
+// Jour maximum débloqué selon la date du téléphone
+const maintenant = new Date();
+let jourMax; // 0 = pas encore commencé
+if (maintenant.getMonth() === 11) {
+  jourMax = Math.min(maintenant.getDate(), 24);
+} else if (maintenant.getMonth() === 0) {
+  jourMax = 24; // en janvier, tout reste visible
+} else {
+  jourMax = 0;
+}
+
+let jourAffiche = jourMax;
+
+// Typographie : espace insécable avant ! ? : ; % et entre les deux derniers mots,
+// pour ne jamais laisser un signe ou un mot seul sur la dernière ligne.
+function sansOrphelin(t) {
+  t = t.replace(/ ([!?:;%])/g, " $1");
+  t = t.replace(/(\d) (\d)/g, "$1 $2");
+  const i = t.lastIndexOf(" ");
+  return i > 0 ? t.slice(0, i) + " " + t.slice(i + 1) : t;
+}
+const el = id => document.getElementById(id);
+
+function afficher() {
+  if (jourMax === 0) {
+    el("jour").textContent = "⏳";
+    el("date").textContent = "";
+    el("intro").textContent = "Patience !";
+    el("texte").textContent = "Le calendrier ouvrira le 1er décembre. Revenez scanner le QR code ce jour-là !";
+    el("nav").style.display = "none";
+    return;
+  }
+  el("jour").textContent = jourAffiche;
+  el("date").textContent = jourAffiche + " décembre";
+  el("intro").textContent = "Le saviez-vous ?";
+  el("texte").textContent = sansOrphelin(CURIOSITES[jourAffiche - 1]);
+  el("prec").disabled = jourAffiche <= 1;
+  el("suiv").disabled = jourAffiche >= jourMax;
+  if (jourAffiche === 24 && jourMax === 24) {
+    el("date").textContent = "24 décembre · Joyeux Noël ! 🎄";
+  }
+}
+
+el("prec").onclick = () => { if (jourAffiche > 1) { jourAffiche--; afficher(); } };
+el("suiv").onclick = () => { if (jourAffiche < jourMax) { jourAffiche++; afficher(); } };
+afficher();
+
+// Neige qui tombe
+const c = el("neige"), ctx = c.getContext("2d");
+let flocons = [];
+function taille() {
+  c.width = innerWidth; c.height = innerHeight;
+  flocons = Array.from({ length: Math.round(innerWidth / 12) }, () => ({
+    x: Math.random() * c.width, y: Math.random() * c.height,
+    r: 1 + Math.random() * 2.5, v: 0.3 + Math.random() * 0.9, d: Math.random() * 6.28
+  }));
+}
+function animer() {
+  ctx.clearRect(0, 0, c.width, c.height);
+  ctx.fillStyle = "rgba(255,255,255,0.8)";
+  for (const f of flocons) {
+    f.y += f.v; f.d += 0.01; f.x += Math.sin(f.d) * 0.4;
+    if (f.y > c.height) { f.y = -5; f.x = Math.random() * c.width; }
+    ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.28); ctx.fill();
+  }
+  requestAnimationFrame(animer);
+}
+addEventListener("resize", taille);
+taille(); animer();
+</script>
+</body>
+</html>
