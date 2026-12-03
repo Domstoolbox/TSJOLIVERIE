@@ -478,7 +478,7 @@ body.no-fuel #sheetBody{filter:blur(7px);pointer-events:none;user-select:none}
 .choices.col input{margin-top:3px}
 .step{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;background:var(--red);color:#fff;font-size:.78rem;font-weight:700;vertical-align:middle;margin-right:2px;line-height:1}
 .muted{color:var(--muted);font-size:.8rem;font-weight:500}
-.blank{display:inline-block;min-width:6.5em;border-bottom:2px dotted var(--muted);color:var(--muted);font-size:.78rem;font-style:italic;text-align:center;line-height:1.2}
+.blank{display:inline-block;min-width:6.5em;border-bottom:2px dotted var(--muted);color:var(--muted);font-size:.78rem;font-style:italic;text-align:center;line-height:1.2}.blank.v{font-style:normal;font-weight:800;font-size:inherit;color:inherit}
 .gk{font-family:"Times New Roman",Georgia,serif;font-size:1.45rem;line-height:1}
 .trow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
 .trow .tl{font-weight:600;min-width:10em}
@@ -634,7 +634,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     </div>
   </div>
 
-  <footer class="foot"><span>Rien ne se perd, rien ne se crée, tout se transforme !</span><span>Domstoolbox · Version du 02/12/2026 - 11h40</span></footer>
+  <footer class="foot"><span>Rien ne se perd, rien ne se crée, tout se transforme !</span><span>Domstoolbox · Version du 03/12/2026 - 08h00</span></footer>
 </div>
 
 <script>
@@ -1537,7 +1537,7 @@ new MutationObserver(() => { if (document.body.classList.contains('locked')) { s
       </div></section>`;
 
     // --- Rédaction (comme le LEM de la fiche 000 et les véhicules de la fiche 003) ---
-    const BL = '<span class="blank">ton résultat</span>';
+    const BL = '<span class="blank">…</span>';   // remplacé par la valeur trouvée par l'élève juste au-dessus (voir blankSuivi)
     const PHR = shuffle([
       ['ok',  `L'énergie nécessaire à ${who[0]} pour rouler pendant ${TA} s vaut E<sub>1</sub> = ${BL} J.`],
       ['u',   `L'énergie nécessaire à ${who[0]} pour rouler pendant ${TA} s vaut E<sub>1</sub> = ${BL} W.`],
@@ -3748,6 +3748,12 @@ document.addEventListener('keydown', e => {
     else MSG(o && o.ok && o.acces === false ? (TYPE === 'ds' ? 'Ce DS' : TYPE === 'cert' ? 'Ce certificat' : 'Ce test') + ' n’est pas ouvert pour le moment.' : o ? 'Entre le code d’accès donné par ton professeur.' : 'Entre le code d’accès (ou vérifie ta connexion Internet).', false);
   };
 })();
+</script>
+<script>
+// Petites phrases : la case pointillée reprend la valeur que l'élève vient de trouver (phrA ← E1, phr2 ← rendement)
+(function blankSuivi(){ const SRC = { phrA: 'eA', phr2: 'eta' };
+  setInterval(() => { document.querySelectorAll('.blank').forEach(b => { const i = b.closest('label') && b.closest('label').querySelector('input'), e = i && document.getElementById(SRC[i.name]); if (!e) return;
+    const v = e.value.trim().replace('.', ','), t = v || '…'; if (b.textContent !== t) { b.textContent = t; b.classList.toggle('v', !!v); } }); }, 300); })();
 </script>
 </body>
 </html>
