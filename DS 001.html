@@ -715,7 +715,7 @@ body.need-net .sheet{display:none}
     </div>
   </div>
 
-  <footer class="foot"><span>Rien ne se perd, rien ne se crée, tout se transforme !</span><span>Domstoolbox · Version du 03/12/2026 - 12h35</span></footer>
+  <footer class="foot"><span>Rien ne se perd, rien ne se crée, tout se transforme !</span><span>Domstoolbox · Version du 03/12/2026 - 16h30</span></footer>
 </div>
 
 <script>
@@ -1990,7 +1990,7 @@ new MutationObserver(() => { if (document.body.classList.contains('locked')) { s
     h += `<div class="submit part"><button type="button" class="violet" id="send1">Envoyer la partie 1</button></div></div>`;
     h += `<div id="part2" hidden>` + banner('Partie 2 · La combustion ' + F.du) + B.h;
     h += `<div class="submit part"><button type="button" class="violet" id="send2">Envoyer la partie 2</button></div></div>`;
-    h += `<div id="part3" hidden>` + banner('Partie 3 · L’énergie solaire') + Cc.h;
+    h += `<div id="part3" hidden>` + banner('Partie 3 · L’énergie solaire ' + VC.du) + Cc.h;
     if (QQ.length) h += `<section><h2>Mini-QCM <span class="tag">${QCM_N} questions tirées au hasard</span></h2><div class="qlist">` +
       QQ.map((q, i) => `<div class="q block qcm" data-q="qcm${i}"><div class="stmt">${q.t}</div><div class="choices">` +
         q.o.map(o => `<label><input type="radio" name="qcm${i}" value="${o.ok ? 1 : 0}"> <span>${o.txt}</span></label>`).join('') +
@@ -2170,7 +2170,7 @@ new MutationObserver(() => { if (document.body.classList.contains('locked')) { s
     const items = CHECKS.map(q => {
       const max = BAREME[q.key] !== undefined ? BAREME[q.key] : /^qcm/.test(q.key) ? .5 : 1;
       const box = document.querySelector('.q[data-q="' + q.key + '"]');
-      if (box && partieDe(box) > (window.DS_PARTIE || 3)) return {key: q.key, name: q.name, max, pts: 0, ok: false, faux: new Set()};   // copie partielle : partie pas encore envoyée = 0
+      if (box && partieDe(box) > (window.DS_PARTIE || 3)) return {key: q.key, name: q.name, max, pts: 0, ok: false, faux: new Set(), part: partieDe(box)};   // copie partielle : partie pas encore envoyée = 0
       let r; try { r = q.check() || {}; } catch (e) { r = {st:'bad'}; }
       const faux = new Set([...(r.bad || []), ...(r.empty || [])]);
       let f = r.st === 'ok' ? 1 : 0;
@@ -2178,7 +2178,7 @@ new MutationObserver(() => { if (document.body.classList.contains('locked')) { s
         const ch = [...box.querySelectorAll('input:not([type=checkbox]):not([type=radio]),select')].filter(x => x.id);
         if (ch.length > (PARTIEL ? 0 : 1) && faux.size) f = Math.max(0, ch.filter(x => !faux.has(x.id)).length / ch.length);
       }
-      return {key: q.key, name: q.name, max, pts: Math.round(max * f * 100) / 100, ok: r.st === 'ok', faux};
+      return {key: q.key, name: q.name, max, pts: Math.round(max * f * 100) / 100, ok: r.st === 'ok', faux, part: box ? partieDe(box) : 3};
     });
     const tot = items.reduce((t, i) => t + i.pts, 0), max = items.reduce((t, i) => t + i.max, 0);
     return {items, tot, max, note: max ? Math.round(tot / max * 200) / 10 : 0};
@@ -2241,7 +2241,7 @@ new MutationObserver(() => { if (document.body.classList.contains('locked')) { s
     const F = FUELS.find(x => x.id === sel.value);
     slotMachine({ list: FUELS, target: F, titre: 'Tirage au sort du carburant', res: t => 'Ton carburant : <b>' + t.nom.toUpperCase() + '</b>',
       cell: x => `<span class="sn">${x.du.toUpperCase()}</span><span class="sf">${M(x.f)}</span>`,
-      fin: () => { document.body.classList.remove('ds-carb-cache'); $('part2').hidden = false; haut(); } });
+      fin: () => { $('part2').hidden = false; haut(); } });
   }
   function envoi2() {
     done2 = true; verrouiller(2);
@@ -3606,7 +3606,7 @@ body.cert-open{overflow:hidden}
     const R = window.DS_RES, t0 = window.FICHE_START, t1 = window.FICHE_END || new Date(), F = (window.FICHE_DATA || {}).F || {};
     return `<div class="pdsb"><div class="pdsi"><div class="pdsn">${esc(val('prenom'))} <b>${esc(val('nom').toLocaleUpperCase('fr-FR'))}</b></div>
       <div>${esc(val('classe'))} · ${esc(t1.toLocaleDateString('fr-FR'))}${t0 ? ' · de ' + t0.toLocaleTimeString('fr-FR').slice(0, 5) + ' à ' + t1.toLocaleTimeString('fr-FR').slice(0, 5) + ' (' + duree(t0, t1) + ')' : ''}</div>
-      <div>${esc(window.DS_SUJET || 'Sujet')} : <b>${esc(sujet())}</b> · Code : ${esc(window.CERT_CODE || '-')}</div>${window.DS_NPARTS && window.DS_PARTIE && window.DS_PARTIE < window.DS_NPARTS ? `<div style="color:#b42318;font-weight:700">Copie partielle : partie${window.DS_PARTIE > 1 ? 's 1 à ' + window.DS_PARTIE : ' 1'} sur ${window.DS_NPARTS}</div>` : ''}</div>
+      <div>${esc(window.DS_SUJET || 'Sujet')} : <b>${esc(sujet())}</b> · Code : ${esc(window.CERT_CODE || '-')}</div>${window.DS_NPARTS && window.DS_PARTIE && window.DS_PARTIE < window.DS_NPARTS ? `<div style="color:#b42318;font-weight:700">Copie partielle : partie${window.DS_PARTIE > 1 ? 's 1 à ' + window.DS_PARTIE : ' 1'} sur ${window.DS_NPARTS}</div>` : ''}${R && R.items && R.items.some(x => x.part) ? '<div>' + [1, 2, 3].filter(p => p <= (window.DS_PARTIE || 3)).map(p => { const L = R.items.filter(x => x.part === p), t = L.reduce((a, x) => a + x.pts, 0), m = L.reduce((a, x) => a + x.max, 0); return 'Partie ' + p + ' : <b>' + fr(Math.round(t * 100) / 100) + '</b> / ' + fr(m); }).join(' · ') + '</div>' : ''}</div>
       <div class="pdsnote">${fr(R.note)}<small>/ 20</small></div><div class="pdsqr">${qrSvg(window.DS_PAYLOAD)}</div></div>`;
   };
   window.dsPayload = payload;
