@@ -272,8 +272,14 @@ button{font:inherit;font-weight:600;border-radius:8px;padding:10px 20px;cursor:p
 .violet{background:#6f42c1;color:#fff;border:1px solid #6f42c1}
 .violet:hover{filter:brightness(1.1)}
 .submit.part{padding-top:0}
-#part2,#part3{display:flex;flex-direction:column;gap:22px}
-#part2[hidden],#part3[hidden],#submitAll[hidden]{display:none}
+#part1,#part2,#part3{display:flex;flex-direction:column;gap:22px}
+.idpap{text-align:center;background:#6f42c1;color:#fff;border-radius:22px;padding:clamp(22px,4vw,34px)}
+.idpap h2{margin:0 0 8px;font-size:clamp(1.15rem,3vw,1.5rem);color:#fff}
+.idpap p{margin:0 0 18px;opacity:.9}
+.idpapb{display:flex;gap:14px;justify-content:center}
+.idpapb button{font:inherit;font-weight:800;font-size:1.1rem;border:0;border-radius:12px;padding:12px 34px;cursor:pointer;background:#fff;color:#6f42c1}
+#part1[hidden],#part2[hidden],#part3[hidden],#submitAll[hidden]{display:none}
+body.ds-carb-cache h1 #fuel{display:none!important}
 /* DS 001 : bandeau de chaque partie */
 .dspartsec{padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
 h2.dspart{display:block!important;margin:6px 0 0!important;padding:10px 16px!important;border-radius:12px;background:#1f4e79;color:#fff!important;font-size:1.15rem!important;letter-spacing:.04em;text-transform:uppercase}
@@ -445,7 +451,7 @@ input.word.wide{width:14em;max-width:100%}
   body{padding-left:max(6px,env(safe-area-inset-left,0px));padding-right:max(6px,env(safe-area-inset-right,0px));padding-block:8px 20px}
   .head{padding:12px 12px 10px;gap:6px}
   .body{padding:12px 12px 16px;gap:16px}
-  .content,#part2,#part3{gap:16px}
+  .content,#part1,#part2,#part3{gap:16px}
   section{gap:8px}
   .q{padding:8px 10px}
   .q.block{row-gap:6px}
@@ -660,7 +666,7 @@ body.need-net .sheet{display:none}
 </div>
 
 <div id="codegate">
-  <h2>🔑 DS ÉNERGIE</h2>
+  <h2>🔑 DS 001</h2>
   <p>Saisis le code d’accès donné par ton professeur.</p>
   <div class="cg-row"><input type="password" id="certCode" placeholder="CODE D'ACCÈS" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Code d'accès"><button type="button" id="certCodeBtn">Valider</button></div>
   <p class="cg-ko" id="certCodeMsg" hidden>Code incorrect.</p>
@@ -709,7 +715,7 @@ body.need-net .sheet{display:none}
     </div>
   </div>
 
-  <footer class="foot"><span>Rien ne se perd, rien ne se crée, tout se transforme !</span><span>Domstoolbox · Version du 03/12/2026 - 08h15</span></footer>
+  <footer class="foot"><span>Rien ne se perd, rien ne se crée, tout se transforme !</span><span>Domstoolbox · Version du 03/12/2026 - 11h40</span></footer>
 </div>
 
 <script>
@@ -1473,7 +1479,7 @@ new MutationObserver(() => { if (document.body.classList.contains('locked')) { s
     {t:'Pour trouver la puissance UTILE d’un dispositif, on se pose la question :', o:['Pourquoi achète-t-on ce dispositif ?','Combien coûte ce dispositif ?','Quelle énergie perd-il ?','Combien pèse-t-il ?']},
     {t:'Un dispositif absorbe 200 W et a un rendement de 50 %. Sa puissance utile vaut :', o:['100 W','400 W','150 W','250 W']},
     {t:'Avec E = P × Δt, si la durée de fonctionnement double (même puissance), l’énergie :', o:['double','reste la même','est divisée par deux','est multipliée par quatre']},
-    {t:'1 kWh (kilowattheure) vaut :', o:['3,6 × 10<sup>6</sup> J','1 000 J','3 600 J','10<sup>3</sup> Wh']},
+    {t:'1 kWh (kilowattheure) vaut :', o:['3,6 × 10<sup>6</sup> J','1 000 J','3 600 J','10<sup>3</sup> W']},
     {t:'Un convertisseur d’énergie :', o:['transforme une forme d’énergie en une autre','crée de l’énergie à partir de rien','stocke l’énergie sans la transformer','détruit l’énergie qu’il reçoit']},
     {t:'Une pompe à chaleur a un COP de 3. Cela signifie qu’elle fournit :', o:['3 J de chaleur pour 1 J d’électricité consommé','1 J de chaleur pour 3 J d’électricité consommés','3 % de chaleur en plus','3 W de pertes']},
     {t:'Une lampe LED et une lampe à incandescence éclairent autant. La lampe LED :', o:['a un meilleur rendement','a un moins bon rendement','a le même rendement','a un rendement supérieur à 100 %']}
@@ -1485,8 +1491,6 @@ new MutationObserver(() => { if (document.body.classList.contains('locked')) { s
     {t:'Le dioxyde de carbone rejeté par les combustions pose problème car :', o:['c’est un gaz à effet de serre','il détruit la couche d’ozone','il est très toxique, même à faible dose','il rend l’air inflammable']},
     {t:'L’unité de la quantité de matière est :', o:['la mole (mol)','le gramme (g)','le litre (L)','le joule (J)']},
     {t:'L’air contient environ :', o:['21 % de dioxygène et 78 % de diazote','78 % de dioxygène et 21 % de diazote','50 % de dioxygène et 50 % de diazote','100 % de dioxygène']},
-    {t:'On met en évidence le dioxyde de carbone avec :', o:['l’eau de chaux, qui se trouble','le sulfate de cuivre anhydre, qui bleuit','une allumette, qui se rallume','du papier pH, qui devient bleu']},
-    {t:'On met en évidence l’eau formée avec :', o:['le sulfate de cuivre anhydre, qui bleuit','l’eau de chaux, qui se trouble','une allumette, qui s’éteint','une bougie, qui fond']},
     {t:'Si l’on double la quantité de carburant brûlée (avec assez de dioxygène), la quantité de ' + M('CO2') + ' formée :', o:['double','reste la même','est divisée par deux','est multipliée par quatre']},
   ];
   const QCM_S = [
@@ -1796,7 +1800,7 @@ new MutationObserver(() => { if (document.body.classList.contains('locked')) { s
           <span class="nw"><input type="text" class="word" id="hydro-mot" autocomplete="off" spellcheck="false" aria-label="mot à compléter">.</span><button type="button" class="help" id="hydro-help" title="Choisir le mot dans une liste">AIDE</button></div>
         <p class="fb"></p>
       </div>` : ''}
-      </div></div></section>`;
+      </div></section>`;   // (DS COMBUSTION : un </div> de trop, sans effet là-bas, mais qui fermait ici la partie 2)
 
     // --- La recette ---
     h += `<section><h2>La recette du chef</h2>
@@ -1980,23 +1984,24 @@ new MutationObserver(() => { if (document.body.classList.contains('locked')) { s
     const A = partE(), B = partC(F), Cc = partS(VC);
     const QCM = shuffle([...shuffle(QCM_E).slice(0, 2), ...shuffle(QCM_C).slice(0, 2), ...shuffle(QCM_S).slice(0, 2)])
       .map(q => ({t: q.t, o: shuffle(q.o.map((txt, i) => ({txt, ok: i === 0})))}));
+    const QQ = !paper && window.DS_PAP ? [] : QCM;   // PAP : DS plus court, sans le mini-QCM (aucune autre question retirée)
     const banner = t => `<section class="dspartsec"><h2 class="dspart">${t}</h2></section>`;
-    let h = banner('Partie 1 · Énergie') + A.h;
-    h += `<div class="submit part"><button type="button" class="violet" id="send1">Envoyer la partie 1</button></div>`;
+    let h = `<div id="part1">` + banner('Partie 1 · Énergie') + A.h;
+    h += `<div class="submit part"><button type="button" class="violet" id="send1">Envoyer la partie 1</button></div></div>`;
     h += `<div id="part2" hidden>` + banner('Partie 2 · La combustion ' + F.du) + B.h;
     h += `<div class="submit part"><button type="button" class="violet" id="send2">Envoyer la partie 2</button></div></div>`;
     h += `<div id="part3" hidden>` + banner('Partie 3 · L’énergie solaire') + Cc.h;
-    h += `<section><h2>Mini-QCM <span class="tag">${QCM_N} questions tirées au hasard</span></h2><div class="qlist">` +
-      QCM.map((q, i) => `<div class="q block qcm" data-q="qcm${i}"><div class="stmt">${q.t}</div><div class="choices">` +
+    if (QQ.length) h += `<section><h2>Mini-QCM <span class="tag">${QCM_N} questions tirées au hasard</span></h2><div class="qlist">` +
+      QQ.map((q, i) => `<div class="q block qcm" data-q="qcm${i}"><div class="stmt">${q.t}</div><div class="choices">` +
         q.o.map(o => `<label><input type="radio" name="qcm${i}" value="${o.ok ? 1 : 0}"> <span>${o.txt}</span></label>`).join('') +
         `</div><p class="fb"></p></div>`).join('') + `</div></section>`;
     h += `</div>`;
     const C = [...A.C, ...B.C, ...Cc.C];
-    QCM.forEach((q, i) => C.push({key:'qcm' + i, name:'Mini-QCM, question ' + (i + 1), check(){ const r = radio('qcm' + i); return {st: !r ? 'todo' : r === '1' ? 'ok' : 'bad'}; }}));
+    QQ.forEach((q, i) => C.push({key:'qcm' + i, name:'Mini-QCM, question ' + (i + 1), check(){ const r = radio('qcm' + i); return {st: !r ? 'todo' : r === '1' ? 'ok' : 'bad'}; }}));
     // Clé de correction : réunion des clés des trois parties
     const KEY = {num: {}, sel: {}, selv: {}, radio: {}, box: [], word: {}, hint: {}, blank: {}};
     [A.KEY, B.KEY, Cc.KEY].forEach(k => { ['num', 'sel', 'selv', 'radio', 'word', 'hint', 'blank'].forEach(p => Object.assign(KEY[p], k[p] || {})); KEY.box.push(...(k.box || [])); });
-    QCM.forEach((q, i) => KEY.radio['qcm' + i] = '1');
+    QQ.forEach((q, i) => KEY.radio['qcm' + i] = '1');
     if (paper) return {html: h, KEY};
     $('content').innerHTML = h; $('submitAll').hidden = true;
     // Bouton AIDE (partie 2) : le champ devient un menu de 10 mots (HYDROCARBURE + 9 mots de la combustion tirés au hasard)
@@ -2165,6 +2170,7 @@ new MutationObserver(() => { if (document.body.classList.contains('locked')) { s
     const items = CHECKS.map(q => {
       const max = BAREME[q.key] !== undefined ? BAREME[q.key] : /^qcm/.test(q.key) ? .5 : 1;
       const box = document.querySelector('.q[data-q="' + q.key + '"]');
+      if (box && partieDe(box) > (window.DS_PARTIE || 3)) return {key: q.key, name: q.name, max, pts: 0, ok: false, faux: new Set()};   // copie partielle : partie pas encore envoyée = 0
       let r; try { r = q.check() || {}; } catch (e) { r = {st:'bad'}; }
       const faux = new Set([...(r.bad || []), ...(r.empty || [])]);
       let f = r.st === 'ok' ? 1 : 0;
@@ -2217,17 +2223,35 @@ new MutationObserver(() => { if (document.body.classList.contains('locked')) { s
       window.dsConfirmer(2, envoi2);
     }
   });
+  // Copie cumulée envoyée en silence après chaque partie (même nom « DS 001 », n° propre à chaque envoi) : un élève qui ne finit pas a quand même une copie
+  function copiePartielle(n) {
+    if (window.DS_REGEN || typeof window.envoiCopie !== 'function') return;
+    window.DS_PARTIE = n; window.FICHE_END = new Date();
+    window.DS_RES = window.dsNoter(); const p = window.DS_PAYLOAD = window.dsPayload();
+    window.envoiCopie(p, { nom: $('nom').value.trim().toLocaleUpperCase('fr-FR'), prenom: $('prenom').value.trim(), classe: $('classe').value,
+      data: { seed: window.DS_SEED, fuel: sel.value, code: window.CERT_CODE || '-', rep: window.dsReponses(), parts: n, pap: !!window.DS_PAP }, start: window.FICHE_START ? +window.FICHE_START : 0, end: +window.FICHE_END, now: +window.FICHE_END });
+    if (!window.DS_NET && typeof window.envFlushMaintenant === 'function') window.envFlushMaintenant();   // Internet permis : la copie part tout de suite
+    window.FICHE_END = null;
+  }
+  const haut = () => { try { window.scrollTo({top: 0, behavior: 'smooth'}); } catch (x) {} };
   function envoi1() {
-    done1 = true; verrouiller(1);
+    done1 = true; verrouiller(1); copiePartielle(1);
     $('fuel').disabled = true;
-    $('part2').hidden = false; $('send1').hidden = true;
-    try { $('part2').scrollIntoView({behavior:'smooth', block:'start'}); } catch (x) {}
+    $('part1').hidden = true; haut();
+    const F = FUELS.find(x => x.id === sel.value);
+    slotMachine({ list: FUELS, target: F, titre: 'Tirage au sort du carburant', res: t => 'Ton carburant : <b>' + t.nom.toUpperCase() + '</b>',
+      cell: x => `<span class="sn">${x.du.toUpperCase()}</span><span class="sf">${M(x.f)}</span>`,
+      fin: () => { document.body.classList.remove('ds-carb-cache'); $('part2').hidden = false; haut(); } });
   }
   function envoi2() {
     done2 = true; verrouiller(2);
     try { mmCorrige(); } catch (x) {}
-    $('part3').hidden = false; $('submitAll').hidden = false; $('send2').hidden = true;
-    try { $('part3').scrollIntoView({behavior:'smooth', block:'start'}); } catch (x) {}
+    copiePartielle(2);
+    $('part2').hidden = true; haut();
+    const V = (window.FICHE_DATA || {}).VC || VILLES[0];
+    slotMachine({ list: VILLES, target: V, titre: 'Tirage au sort de la ville', res: t => 'Ta ville : <b>' + t.nom.toUpperCase() + '</b>',
+      cell: x => `<span class="sn">${x.nom.toUpperCase()}</span><span class="sf">☀️</span>`,
+      fin: () => { $('part3').hidden = false; $('submitAll').hidden = false; haut(); } });
   }
   // Réponses de l'élève (pour refaire la copie depuis le tableau de bord)
   window.dsReponses = () => { const o = {}; $('content').querySelectorAll('input,select').forEach(x => {
@@ -2235,18 +2259,20 @@ new MutationObserver(() => { if (document.body.classList.contains('locked')) { s
     if (x.type === 'checkbox' || x.type === 'radio') { if (x.checked) o[k] = 1; } else if (x.value) o[k] = x.value; }); return o; };
   window.dsRegen = R => {                                     // même carburant, mêmes tirages, mêmes réponses, puis la copie PDF
     const D = R.data || {};
+    window.DS_PAP = !!D.pap;
     window.DS_FORCE_SEED = D.seed; sel.value = D.fuel; applyFuel(); window.DS_FORCE_SEED = 0;
     Object.entries(D.rep || {}).forEach(([k, v]) => {
       const m = /^r:(.+)#(\d+)$/.exec(k), el = m ? $('content').querySelectorAll('input[type=radio][name="' + m[1] + '"]')[+m[2]] : document.getElementById(k);
       if (!el) return; if (el.type === 'checkbox' || el.type === 'radio') el.checked = true; else el.value = v; });
-    done1 = done2 = true; $('part2').hidden = false; $('part3').hidden = false;
+    done1 = done2 = true; $('part1').hidden = false; $('part2').hidden = false; $('part3').hidden = false; document.body.classList.remove('ds-carb-cache');
+    window.DS_PARTIE = D.parts || 3;
     window.CERT_CODE = D.code || '-';
     window.FICHE_START = R.start ? new Date(R.start) : null; window.FICHE_END = R.end ? new Date(R.end) : null;
     window.DS_RES = window.dsNoter(); window.DS_PAYLOAD = window.dsPayload();
     return window.dsCopie();
   };
   // Fin de la partie 3 : fin du DS (QR code, note, copie PDF)
-  $('send').addEventListener('click', () => { if (CHECKS.length && done1 && done2 && typeof window.dsFinir === 'function') window.dsConfirmer(3, window.dsFinir); });
+  $('send').addEventListener('click', () => { if (CHECKS.length && done1 && done2 && typeof window.dsFinir === 'function') window.dsConfirmer(3, () => { window.DS_PARTIE = 3; window.dsFinir(); }); });
   // Cases vides d'une partie : champs, listes, groupes de boutons ronds, questions à cocher sans aucune case cochée
   window.dsVides = part => {
     const dans = x => partieDe(x) === part && !x.disabled && x.id !== 'fuel';
@@ -2333,20 +2359,20 @@ new MutationObserver(() => { if (document.body.classList.contains('locked')) { s
     });
   }
 
-  function slotMachine() {
+  function slotMachine(o) {
     // Bande « virtuelle » : 4 cases seulement, dont le contenu change pendant la rotation.
     // (Une très longue bande de ~150 cases devenait parfois blanche pendant le défilement sur téléphone.)
     const ITEM = 76, LOOPS = 6;
-    const target = FUELS[Math.floor(RNG() * FUELS.length)];
-    const order = shuffle(FUELS), n = order.length;
+    const target = o.target;
+    const order = o.list.slice().sort(() => Math.random() - .5), n = order.length;
     const at = i => order[((i % n) + n) % n];
     const stopAt = LOOPS * n + order.indexOf(target);                     // case où s'arrête le carburant tiré
-    const cell = F => `<span class="sn">${F.du.toUpperCase()}</span><span class="sf">${M(F.f)}</span>`;
+    const cell = o.cell;
     const ov = document.createElement('div');
     ov.id = 'slotOv';
     ov.innerHTML = `<div class="slot">
       <div class="slot-lights"></div>
-      <div class="slot-title">Tirage au sort du carburant</div>
+      <div class="slot-title">${o.titre}</div>
       <div class="slot-win"><div class="slot-strip">${'<div class="slot-item"></div>'.repeat(4)}</div>
         <div class="slot-line l"></div><div class="slot-line r"></div></div>
       <div class="slot-res" aria-live="polite">&nbsp;</div></div>`;
@@ -2374,11 +2400,10 @@ new MutationObserver(() => { if (document.body.classList.contains('locked')) { s
       draw(end);
       cells[1].classList.add('win');
       ov.classList.add('done');
-      res.innerHTML = 'Ton carburant : <b>' + target.nom.toUpperCase() + '</b>';
+      res.innerHTML = o.res(target);
       jackpot();
       setTimeout(() => {
-        sel.value = target.id;
-        sel.dispatchEvent(new Event('change', { bubbles: true }));
+        o.fin();
         ov.classList.add('out');
         setTimeout(() => ov.remove(), 600);
       }, 1800);
@@ -2389,7 +2414,11 @@ new MutationObserver(() => { if (document.body.classList.contains('locked')) { s
   const waitStart = setInterval(() => {
     if (document.body.classList.contains('need-code') || document.body.classList.contains('need-fs') || document.body.classList.contains('locked') || document.body.classList.contains('no-id')) return;
     clearInterval(waitStart);
-    slotMachine();
+    // DS 001 : la partie 1 s'affiche tout de suite ; le carburant (partie 2) et la ville (partie 3) sont tirés en secret maintenant
+    // et dévoilés par une machine à sous à l'ouverture de leur partie
+    document.body.classList.add('ds-carb-cache');
+    sel.value = FUELS[Math.floor(Math.random() * FUELS.length)].id;
+    sel.dispatchEvent(new Event('change', { bubbles: true }));
   }, 200);
 })();
 
@@ -2758,7 +2787,7 @@ body.locked #npad{display:none!important}
     clone.querySelectorAll('[data-state]').forEach(e => e.removeAttribute('data-state'));
     clone.querySelectorAll('.f-bad,.f-todo').forEach(e => e.classList.remove('f-bad', 'f-todo'));
     clone.querySelectorAll('.tools,.fb,.help,.pw').forEach(e => e.remove());
-    clone.querySelectorAll('#part2[hidden],#part3[hidden]').forEach(e => e.removeAttribute('hidden'));
+    clone.querySelectorAll('#part1[hidden],#part2[hidden],#part3[hidden]').forEach(e => e.removeAttribute('hidden'));
         if (corr === 'copie') {                                   // DS : réponses de l'élève, juste / faux, bonne réponse, points
           const R = window.DS_RES || {items: []}, live = id => document.getElementById(id), faux = new Set();
           const e2 = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -3557,7 +3586,8 @@ body.cert-open{overflow:hidden}
     const R = window.DS_RES, t0 = window.FICHE_START || null, t1 = window.FICHE_END || new Date(), day = t0 || t1;
     const nom = val('nom').toLocaleUpperCase('fr-FR'), pre = val('prenom');
     let h = 5381; for (const ch of (pre.toLocaleUpperCase('fr-FR') + nom + (window.DS_NOM || 'DS') + (t0 ? t0.getTime() : day.toDateString()))) h = ((h * 33) ^ ch.charCodeAt(0)) >>> 0;
-    const num = 'DS-' + day.getFullYear() + String(day.getMonth() + 1).padStart(2, '0') + String(day.getDate()).padStart(2, '0') + '-' + h.toString(16).toUpperCase().slice(-5).padStart(5, '0');
+    const part = window.DS_NPARTS && window.DS_PARTIE && window.DS_PARTIE < window.DS_NPARTS ? '-P' + window.DS_PARTIE : '';   // DS 001 : copie partielle (n° différent, sinon refusée comme doublon)
+    const num = 'DS-' + day.getFullYear() + String(day.getMonth() + 1).padStart(2, '0') + String(day.getDate()).padStart(2, '0') + '-' + h.toString(16).toUpperCase().slice(-5).padStart(5, '0') + part;
     return [window.DS_NOM || 'DS', nom || 'ELEVE', pre || 'Inconnu', val('classe') || 'Sans-Classe', fr(R.note) + '/20',
       day.toLocaleDateString('fr-FR'), t0 ? t0.toLocaleTimeString('fr-FR') : '-', t1.toLocaleTimeString('fr-FR'), window.CERT_CODE || '-', num].join('\n');
   }
@@ -3576,7 +3606,7 @@ body.cert-open{overflow:hidden}
     const R = window.DS_RES, t0 = window.FICHE_START, t1 = window.FICHE_END || new Date(), F = (window.FICHE_DATA || {}).F || {};
     return `<div class="pdsb"><div class="pdsi"><div class="pdsn">${esc(val('prenom'))} <b>${esc(val('nom').toLocaleUpperCase('fr-FR'))}</b></div>
       <div>${esc(val('classe'))} · ${esc(t1.toLocaleDateString('fr-FR'))}${t0 ? ' · de ' + t0.toLocaleTimeString('fr-FR').slice(0, 5) + ' à ' + t1.toLocaleTimeString('fr-FR').slice(0, 5) + ' (' + duree(t0, t1) + ')' : ''}</div>
-      <div>${esc(window.DS_SUJET || 'Sujet')} : <b>${esc(sujet())}</b> · Code : ${esc(window.CERT_CODE || '-')}</div></div>
+      <div>${esc(window.DS_SUJET || 'Sujet')} : <b>${esc(sujet())}</b> · Code : ${esc(window.CERT_CODE || '-')}${window.DS_PAP ? ' · <b>PAP</b> (sans mini-QCM)' : ''}</div>${window.DS_NPARTS && window.DS_PARTIE && window.DS_PARTIE < window.DS_NPARTS ? `<div style="color:#b42318;font-weight:700">Copie partielle : partie${window.DS_PARTIE > 1 ? 's 1 à ' + window.DS_PARTIE : ' 1'} sur ${window.DS_NPARTS}</div>` : ''}</div>
       <div class="pdsnote">${fr(R.note)}<small>/ 20</small></div><div class="pdsqr">${qrSvg(window.DS_PAYLOAD)}</div></div>`;
   };
   window.dsPayload = payload;
@@ -3594,7 +3624,7 @@ body.cert-open{overflow:hidden}
     try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
     const p = window.DS_PAYLOAD = payload();
     if (typeof window.envoiCopie === 'function') window.envoiCopie(p, { nom: val('nom').toLocaleUpperCase('fr-FR'), prenom: val('prenom'), classe: val('classe'),
-      data: { seed: window.DS_SEED, fuel: ($('fuel') || {}).value, code: window.CERT_CODE || '-', rep: window.dsReponses() }, start: window.FICHE_START ? +window.FICHE_START : 0, end: +window.FICHE_END, now: +window.FICHE_END });   // copie envoyée en silence dès qu'Internet revient
+      data: { seed: window.DS_SEED, fuel: ($('fuel') || {}).value, code: window.CERT_CODE || '-', rep: window.dsReponses(), pap: !!window.DS_PAP }, start: window.FICHE_START ? +window.FICHE_START : 0, end: +window.FICHE_END, now: +window.FICHE_END });   // copie envoyée en silence dès qu'Internet revient
     const who = [val('prenom'), val('nom').toLocaleUpperCase('fr-FR')].filter(Boolean).join(' ');
     if (window.DS_SANS) {   // code « …X » : comme un vrai devoir, ni QR code, ni note, ni copie ; la copie part au professeur
       const ov = document.createElement('div'); ov.id = 'certOv';
@@ -3667,10 +3697,11 @@ window.envoiCopie = function (qr, regen) {
   });
   envFlush();
 };
-function envFlush() { ENV_DEST.forEach(envFlushUn); }
+function envFlush() { ENV_DEST.forEach(d => envFlushUn(d)); }
+window.envFlushMaintenant = () => ENV_DEST.forEach(d => envFlushUn(d, true));   // DS 001 : copie partielle envoyée pendant le DS
 window.dsEnvoyee = qr => ENV_DEST.every(d => !envLoad(d.key).some(c => c.qr === qr));   // DS « X » : copie bien arrivée ?
-async function envFlushUn(d) {
-  if (envBusy[d.key] || !d.url || !navigator.onLine || enCours()) return;
+async function envFlushUn(d, force) {
+  if (envBusy[d.key] || !d.url || !navigator.onLine || (!force && enCours())) return;
   const q = envLoad(d.key);
   if (!q.length) return;
   envBusy[d.key] = true;
@@ -3808,7 +3839,7 @@ async function idCheckScan(b) {
   if (!o.trouve) { IDENT.essais++; if (IDENT.essais >= 5) { idStop(ID_REFUS); return; } idScan('Carte inconnue'); return; }
   if (IDENT.fermees.includes(o.classe) || !o.autorise) { idStop(ID_REFUS); return; }
   IDENT.classe = o.classe; IDENT.parScan = true;
-  IDENT.who = { nom: o.nom, prenom: o.prenom, classe: o.classe };
+  IDENT.who = { nom: o.nom, prenom: o.prenom, classe: o.classe, pap: !!o.pap };   // pap : coché dans le tableau de bord
   idConfirm();
 }
 function idClasses() {
@@ -3869,7 +3900,7 @@ async function idCheckBadge() {
     idBadge(true); return;
   }
   if (!o.autorise) { logIncident(`Identité : ${o.nom} ${o.prenom} (${o.classe}) non autorisé`); idStop(ID_REFUS); return; }
-  IDENT.who = { nom: o.nom, prenom: o.prenom, classe: o.classe };
+  IDENT.who = { nom: o.nom, prenom: o.prenom, classe: o.classe, pap: !!o.pap };   // pap : coché dans le tableau de bord
   idConfirm();
 }
 // Signale au tableau de bord qu'un élève commence le certificat (« en cours ») ou que l'alarme s'est déclenchée
@@ -3881,7 +3912,17 @@ window.idActivite = function (etat) {
   } catch (e) {}
 };
 // Identité confirmée : champs NOM, PRÉNOM, CLASSE remplis et verrouillés, puis suite normale (plein écran, fiche)
+// DS 001 : question PAP posée aux élèves notés PAP dans le tableau de bord, et à ceux identifiés par AUTRE ou à la main (comme dans les tests)
 function idValide(nom, prenom, classe, mode) {
+  const papEleve = mode === 'badge' && !!(IDENT.who && IDENT.who.pap);
+  window.DS_PAP = false;
+  if (mode === 'badge' && !papEleve) { idValideFin(nom, prenom, classe, mode); return; }
+  $id('idwarning').hidden = false;
+  $id('idStep').innerHTML = `<div class="idpap"><h2>Si tu as un PAP, souhaites-tu un DS plus court ?</h2><p>DS plus court : sans le mini-QCM de la fin.</p>
+    <div class="idpapb"><button type="button" data-pap="1">Oui</button><button type="button" data-pap="0">Non</button></div></div>`;
+  $id('idStep').querySelectorAll('[data-pap]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); window.DS_PAP = b.dataset.pap === '1'; idValideFin(nom, prenom, classe, mode); }));
+}
+function idValideFin(nom, prenom, classe, mode) {
   IDENT.mode = mode; IDENT.who = { nom: nom.toLocaleUpperCase('fr-FR'), prenom, classe };
   IDENT.done = true; IDENT.step = 'done';
   logIncident(`Identité (${mode === 'badge' ? 'badge' : mode === 'autre' ? 'AUTRE' : 'non vérifiée'}) : ${IDENT.who.nom} ${prenom} — ${classe}`);
