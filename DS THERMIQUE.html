@@ -698,7 +698,7 @@ body.need-net .sheet{display:none}
     </div>
   </div>
 
-  <footer class="foot"><span>Faire du camping avec un professeur de physique-chimie, c'est bien pratique !</span><span>Domstoolbox · Version du 02/12/2026 - 11h40</span></footer>
+  <footer class="foot"><span>Faire du camping avec un professeur de physique-chimie, c'est bien pratique !</span><span>Domstoolbox · Version du 03/12/2026 - 08h20</span></footer>
 </div>
 
 <script>
@@ -3943,6 +3943,11 @@ document.addEventListener('keydown', e => {
     else MSG(o && o.ok && o.acces === false ? (TYPE === 'ds' ? 'Ce DS' : TYPE === 'cert' ? 'Ce certificat' : 'Ce test') + ' n’est pas ouvert pour le moment.' : o ? 'Entre le code d’accès donné par ton professeur.' : 'Entre le code d’accès (ou vérifie ta connexion Internet).', false);
   };
 })();
+</script>
+<script>
+// Petite phrase de la question 3 : la case pointillée reprend la valeur que l'élève a trouvée pour E1
+(function blankSuivi(){ setInterval(() => { const e = document.getElementById('e1'); if (!e) return; const v = e.value.trim().replace('.', ',');
+  document.querySelectorAll('#content .blank, .sheet .blank').forEach(b => { const t = v || '…'; if (b.textContent !== t) { b.textContent = t; b.classList.toggle('v', !!v); } }); }, 300); })();
 </script>
 </body>
 </html>

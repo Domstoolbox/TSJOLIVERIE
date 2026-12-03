@@ -671,7 +671,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     </div>
   </div>
 
-  <footer class="foot"><span>La lumière peut se propager dans le vide spatial !</span><span>Domstoolbox · Version du 02/12/2026 - 11h40</span></footer>
+  <footer class="foot"><span>La lumière peut se propager dans le vide spatial !</span><span>Domstoolbox · Version du 03/12/2026 - 08h15</span></footer>
 </div>
 
 <script>
@@ -1502,7 +1502,7 @@ new MutationObserver(() => { if (document.body.classList.contains('locked')) { s
         <div class="q block" data-q="mot"><div class="para">Un panneau photovoltaïque est un ${word('conv', 'mot à compléter')} d'énergie (mot de 13 lettres qui commence par « c »).</div><p class="fb"></p></div>
         <div class="q block" data-q="p1expr"><div class="stmt"><span class="step s1">1</span> Donne l'<b>expression littérale</b> de ${sub('P', 1)} (en W) (respecte les notations de l'énoncé !) :</div>${radios('p1expr', [
           ['ok', `${sub('P', 1)} (en W) = ${sub('I', 1)} (en W/m²) × ${sub('S', 'P')} (en m²)`], ['div', `${sub('P', 1)} (en W) = ${sub('I', 1)} (en W/m²) / ${sub('S', 'P')} (en m²)`],
-          ['not', 'P (en W) = I (en W/m²) × S (en m²)'], ['pe', `${sub('P', 1)} (en W) = ${sub('P', 'E')} (en W) × ${sub('S', 'P')} (en m²)`]])}<p class="fb"></p></div>
+          ['inv', `${sub('P', 1)} (en W) = ${sub('S', 'P')} (en m²) / ${sub('I', 1)} (en W/m²)`], ['pe', `${sub('P', 1)} (en W) = ${sub('P', 'E')} (en W) × ${sub('S', 'P')} (en m²)`]])}<p class="fb"></p></div>
         <div class="q block" data-q="spval"><div class="para"><span class="step s2">2</span> Fais l'<b>application numérique</b> de la surface : <span class="nw">${sub('S', 'P')} = ${num('sp', 3)} m²</span> ${SG}</div><p class="fb"></p></div>
         <div class="q block" data-q="p1val"><div class="para"><span class="step s2">3</span> Fais l'<b>application numérique</b> : <span class="nw">${sub('P', 1)} = ${num('p1', 3, true)} W</span> ${SG}</div><p class="fb"></p></div>
         <div class="q block" data-q="etaexpr"><div class="stmt"><span class="step s1">4</span> Donne l'<b>expression littérale</b> du rendement ${sub('η', 1)} (en %) du panneau :</div>${radios('etaexpr', [
