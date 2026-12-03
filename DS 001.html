@@ -715,7 +715,7 @@ body.need-net .sheet{display:none}
     </div>
   </div>
 
-  <footer class="foot"><span>Rien ne se perd, rien ne se crée, tout se transforme !</span><span>Domstoolbox · Version du 03/12/2026 - 11h40</span></footer>
+  <footer class="foot"><span>Rien ne se perd, rien ne se crée, tout se transforme !</span><span>Domstoolbox · Version du 03/12/2026 - 12h35</span></footer>
 </div>
 
 <script>
@@ -3606,7 +3606,7 @@ body.cert-open{overflow:hidden}
     const R = window.DS_RES, t0 = window.FICHE_START, t1 = window.FICHE_END || new Date(), F = (window.FICHE_DATA || {}).F || {};
     return `<div class="pdsb"><div class="pdsi"><div class="pdsn">${esc(val('prenom'))} <b>${esc(val('nom').toLocaleUpperCase('fr-FR'))}</b></div>
       <div>${esc(val('classe'))} · ${esc(t1.toLocaleDateString('fr-FR'))}${t0 ? ' · de ' + t0.toLocaleTimeString('fr-FR').slice(0, 5) + ' à ' + t1.toLocaleTimeString('fr-FR').slice(0, 5) + ' (' + duree(t0, t1) + ')' : ''}</div>
-      <div>${esc(window.DS_SUJET || 'Sujet')} : <b>${esc(sujet())}</b> · Code : ${esc(window.CERT_CODE || '-')}${window.DS_PAP ? ' · <b>PAP</b> (sans mini-QCM)' : ''}</div>${window.DS_NPARTS && window.DS_PARTIE && window.DS_PARTIE < window.DS_NPARTS ? `<div style="color:#b42318;font-weight:700">Copie partielle : partie${window.DS_PARTIE > 1 ? 's 1 à ' + window.DS_PARTIE : ' 1'} sur ${window.DS_NPARTS}</div>` : ''}</div>
+      <div>${esc(window.DS_SUJET || 'Sujet')} : <b>${esc(sujet())}</b> · Code : ${esc(window.CERT_CODE || '-')}</div>${window.DS_NPARTS && window.DS_PARTIE && window.DS_PARTIE < window.DS_NPARTS ? `<div style="color:#b42318;font-weight:700">Copie partielle : partie${window.DS_PARTIE > 1 ? 's 1 à ' + window.DS_PARTIE : ' 1'} sur ${window.DS_NPARTS}</div>` : ''}</div>
       <div class="pdsnote">${fr(R.note)}<small>/ 20</small></div><div class="pdsqr">${qrSvg(window.DS_PAYLOAD)}</div></div>`;
   };
   window.dsPayload = payload;
@@ -3918,7 +3918,7 @@ function idValide(nom, prenom, classe, mode) {
   window.DS_PAP = false;
   if (mode === 'badge' && !papEleve) { idValideFin(nom, prenom, classe, mode); return; }
   $id('idwarning').hidden = false;
-  $id('idStep').innerHTML = `<div class="idpap"><h2>Si tu as un PAP, souhaites-tu un DS plus court ?</h2><p>DS plus court : sans le mini-QCM de la fin.</p>
+  $id('idStep').innerHTML = `<div class="idpap"><h2>Si tu as un PAP, souhaites-tu un DS plus court ?</h2>
     <div class="idpapb"><button type="button" data-pap="1">Oui</button><button type="button" data-pap="0">Non</button></div></div>`;
   $id('idStep').querySelectorAll('[data-pap]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); window.DS_PAP = b.dataset.pap === '1'; idValideFin(nom, prenom, classe, mode); }));
 }
