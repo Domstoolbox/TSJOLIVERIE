@@ -591,7 +591,7 @@ td.n{font-family:var(--fm);color:var(--muted)}
   #ovNotes .whead .x{flex:none}
   .nt th.el,.nt td.el{min-width:0;width:auto;max-width:150px;white-space:normal;line-height:1.15;padding:4px 8px}
 }
-@media (max-width:760px){.mid{grid-template-columns:1fr}.card.vide{display:none}.livelist,.posts{max-height:320px}.set{grid-template-columns:1fr}}
+@media (max-width:760px){.mid{grid-template-columns:minmax(0,1fr)}.mid>.card,.copies{min-width:0;max-width:100%}html,body{overflow-x:hidden}.card.vide{display:none}.livelist,.posts{max-height:320px}.set{grid-template-columns:1fr}}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1b1b1f;color:#fff;border-radius:12px;padding:10px 16px;font-weight:600;z-index:80;box-shadow:0 10px 30px rgba(0,0,0,.3)}
 .toast[hidden]{display:none}
 #ovClass.fs{padding:0}
@@ -1226,7 +1226,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '04/12/2026 - 13h45';
+const VERSION_PAGE = '04/12/2026 - 14h00';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
