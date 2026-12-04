@@ -1167,7 +1167,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '04/12/2026 - 08h30';
+const VERSION_PAGE = '04/12/2026 - 11h45';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
@@ -2170,13 +2170,18 @@ function courbe(N) {
 // ---------- Carnet de notes d'une classe : élèves (ordre de la classe = ordre d'École Directe) × tests, meilleure note sur 20 ----------
 let NT = null;   // { classe, eleves, tests:[{t, cells:{k:{v, bl, mn}}}], carnet }
 const ntBase = t => String(t).replace(/\s*\(.*\)\s*$/, '').trim().toUpperCase();
+// DS en plusieurs parties : copie partielle (n° …-P1, …-P2…) → colonne à part « DS 001 - 1 », « DS 001 - 1 & 2 », « DS 001 - 1, 2 & 3 »…
+const ntPart = cp => { const m = /-P(\d+)$/.exec(String(cp.cle || '').trim()); return m ? +m[1] : 0; };
+const ntCol = cp => { const b = ntBase(cp.test), n = ntPart(cp); if (!n) return b; const L = Array.from({ length: n }, (_, i) => i + 1); return b + ' - ' + (n === 1 ? '1' : L.slice(0, -1).join(', ') + ' & ' + n); };
+// une copie partielle est oubliée si l'élève a aussi une copie complète du même DS
+const ntSansPartielles = l => { const comp = {}; l.forEach(c => { if (!ntPart(c)) comp[cleNom(c.nom, c.prenom) + '#' + ntBase(c.test)] = 1; }); return l.filter(c => !ntPart(c) || !comp[cleNom(c.nom, c.prenom) + '#' + ntBase(c.test)]); };
 const ntMs = c => { const m = /(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(c.date || ''), h = /(\d{1,2}):(\d{2})(?::(\d{2}))?/.exec(c.fin || '') || [0, 0, 0, 0]; return m ? new Date(+m[3], m[1 + 1] - 1, +m[1], +h[1], +h[2], +(h[3] || 0)).getTime() : 0; };
 function ntCalcul(liste, carnet, c) {
   const eleves = c.eleves.map(e => ({ nom: e.nom, prenom: e.prenom, k: cleNom(e.nom, e.prenom) })), parK = {};
   eleves.forEach(x => parK[x.k] = x);
   const T = {};
-  liste.forEach(cp => {
-    const x = parK[cleNom(cp.nom, cp.prenom)], v = sur20(cp), t = ntBase(cp.test), ms = ntMs(cp);
+  ntSansPartielles(liste).forEach(cp => {
+    const x = parK[cleNom(cp.nom, cp.prenom)], v = sur20(cp), t = ntCol(cp), ms = ntMs(cp);
     if (!x || isNaN(v) || ms <= (carnet.suppr[t] || 0)) return;   // copie d'avant la suppression de la colonne : oubliée
     const col = T[t] = T[t] || { t, prem: ms, essais: {} };
     col.prem = Math.min(col.prem, ms); col.dern = Math.max(col.dern || 0, ms);
@@ -2407,7 +2412,7 @@ $('findLot').onclick = async () => {
       ntCalcul(o.liste || [], o.carnet, k).tests.forEach(T => Object.keys(T.cells).forEach(x => { const ms = T.cells[x].ms; if (ms > 0) RET[x + '#' + T.t] = ms; }));
     }
     const G = {};
-    W.forEach(c => { const k = cleNom(c.nom, c.prenom) + '#' + ntBase(c.test); (G[k] = G[k] || []).push(c); });
+    ntSansPartielles(W).forEach(c => { const k = cleNom(c.nom, c.prenom) + '#' + ntCol(c); (G[k] = G[k] || []).push(c); });
     const L = Object.entries(G).map(([k, l]) => {
       const ms = RET[k], ch = ms && l.find(c => ntMs(c) === ms);
       if (ch) return ch;

@@ -715,7 +715,7 @@ body.need-net .sheet{display:none}
     </div>
   </div>
 
-  <footer class="foot"><span>Rien ne se perd, rien ne se crée, tout se transforme !</span><span>Domstoolbox · Version du 04/12/2026 - 10h45</span></footer>
+  <footer class="foot"><span>Rien ne se perd, rien ne se crée, tout se transforme !</span><span>Domstoolbox · Version du 04/12/2026 - 11h45</span></footer>
 </div>
 
 <script>
@@ -2175,7 +2175,8 @@ new MutationObserver(() => { if (document.body.classList.contains('locked')) { s
       }
       return {key: q.key, name: q.name, max, pts: Math.round(max * f * 100) / 100, ok: r.st === 'ok', faux, part: box ? partieDe(box) : 3};
     });
-    const tot = items.reduce((t, i) => t + i.pts, 0), max = items.reduce((t, i) => t + i.max, 0);
+    const P = window.DS_PARTIE || 99, fait = items.filter(i => (i.part || 1) <= P);   // copie partielle : note sur 20 calculée sur les seules parties envoyées
+    const tot = fait.reduce((t, i) => t + i.pts, 0), max = fait.reduce((t, i) => t + i.max, 0);
     return {items, tot, max, note: max ? Math.round(tot / max * 200) / 10 : 0};
   };
   // Masses molaires : un seul avertissement avant l'envoi de la partie 1 (les cases fausses clignotent) ;
@@ -3630,7 +3631,7 @@ body.cert-open{overflow:hidden}
     const R = window.DS_RES, t0 = window.FICHE_START, t1 = window.FICHE_END || new Date(), F = (window.FICHE_DATA || {}).F || {};
     return `<div class="pdsb"><div class="pdsi"><div class="pdsn">${esc(val('prenom'))} <b>${esc(val('nom').toLocaleUpperCase('fr-FR'))}</b></div>
       <div>${esc(val('classe'))} · ${esc(t1.toLocaleDateString('fr-FR'))}${t0 ? ' · de ' + t0.toLocaleTimeString('fr-FR').slice(0, 5) + ' à ' + t1.toLocaleTimeString('fr-FR').slice(0, 5) + ' (' + duree(t0, t1) + ')' : ''}</div>
-      <div>${esc(window.DS_SUJET || 'Sujet')} : <b>${esc(sujet())}</b> · Code : ${esc(window.CERT_CODE || '-')}</div>${window.DS_NPARTS && window.DS_PARTIE && window.DS_PARTIE < window.DS_NPARTS ? `<div style="color:#b42318;font-weight:700">Copie partielle : partie${window.DS_PARTIE > 1 ? 's 1 à ' + window.DS_PARTIE : ' 1'} sur ${window.DS_NPARTS}</div>` : ''}${R && R.items && R.items.some(x => x.part) ? '<div>' + [1, 2, 3].filter(p => p <= (window.DS_PARTIE || 3)).map(p => { const L = R.items.filter(x => x.part === p), t = L.reduce((a, x) => a + x.pts, 0), m = L.reduce((a, x) => a + x.max, 0); return 'Partie ' + p + ' : <b>' + fr(Math.round(t * 100) / 100) + '</b> / ' + fr(m); }).join(' · ') + '</div>' : ''}</div>
+      <div>${esc(window.DS_SUJET || 'Sujet')} : <b>${esc(sujet())}</b> · Code : ${esc(window.CERT_CODE || '-')}</div>${window.DS_NPARTS && window.DS_PARTIE && window.DS_PARTIE < window.DS_NPARTS ? `<div style="color:#b42318;font-weight:700">Copie partielle : partie${window.DS_PARTIE > 1 ? 's 1 à ' + window.DS_PARTIE : ' 1'} sur ${window.DS_NPARTS} (note calculée sur ${window.DS_PARTIE > 1 ? 'ces parties' : 'cette partie'})</div>` : ''}${R && R.items && R.items.some(x => x.part) ? '<div>' + [1, 2, 3].filter(p => p <= (window.DS_PARTIE || 3)).map(p => { const L = R.items.filter(x => x.part === p), t = L.reduce((a, x) => a + x.pts, 0), m = L.reduce((a, x) => a + x.max, 0); return 'Partie ' + p + ' : <b>' + fr(Math.round(t * 100) / 100) + '</b> / ' + fr(m); }).join(' · ') + '</div>' : ''}</div>
       <div class="pdsnote">${fr(R.note)}<small>/ 20</small></div><div class="pdsqr">${qrSvg(window.DS_PAYLOAD)}</div></div>`;
   };
   window.dsPayload = payload;
