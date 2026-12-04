@@ -447,13 +447,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   <div id="codewarning" hidden>
     <h2>🔑 TEST n°007</h2>
         <div class="code-input-group">
-      <input type="password" id="accessCodeInput" placeholder="CODE D'ACCÈS" autocomplete="off">
+      <input type="text" id="accessCodeInput" placeholder="CODE D'ACCÈS" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" style="-webkit-text-security:disc">
       <button type="button" id="accessCodeBtn">Valider</button>
     </div>
     <div class="res ko" id="codeMsg" hidden style="background:#fde8e6;color:#b42318;margin-top:10px;max-width:300px;margin-left:auto;margin-right:auto;">Code incorrect.</div>
   </div>
 
-  <div id="codeCredit">By Domstoolbox pour La Joliverie<br><small>Version du 04/12/2026 - 08h30</small></div>
+  <div id="codeCredit">By Domstoolbox pour La Joliverie<br><small>Version du 04/12/2026 - 10h30</small></div>
 
   <div id="idwarning" hidden>
     <div id="idStep"></div>
@@ -3715,7 +3715,7 @@ function generatePDF() {
   function mdpProf() {
     if (document.getElementById('pfMdp') || document.getElementById('pfOv')) return;
     const m = document.createElement('div'); m.id = 'pfMdp';
-    m.innerHTML = '<form autocomplete="off"><b>🔒 Mot de passe du tableau de bord</b><input type="password" autocomplete="off"><p></p><div><button type="button">Annuler</button><button type="submit">Valider</button></div></form>';
+    m.innerHTML = '<form autocomplete="off"><b>🔒 Mot de passe du tableau de bord</b><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" style="-webkit-text-security:disc"><p></p><div><button type="button">Annuler</button><button type="submit">Valider</button></div></form>';
     document.body.appendChild(m);
     const f = m.querySelector('form'), i = m.querySelector('input'), msg = m.querySelector('p'), ok = m.querySelector('[type=submit]');
     m.querySelector('[type=button]').onclick = () => m.remove();
@@ -3824,7 +3824,7 @@ function generatePDF() {
       <section class="pfc" style="--k:#0891b2"><h3>📊 En direct</h3><div id="pfSv"><div class="pfst">Lecture…</div></div>
         ${TYPE === 'test' ? '<div class="pfb" style="margin-top:8px"><button class="b r" id="pfRam" disabled>⏹ Tout ramasser</button></div><div class="pfm" id="pfM2"></div>' : ''}</section>
       <section class="pfc" style="--k:#475569"><h3>🔑 Codes du jour</h3>
-        <div class="pfk">${TYPE === 'ds' ? '' : `<div><span>Base 1</span><b>${b1}</b></div>`}<div><span>Base 2${TYPE === 'ds' ? ' (seule valable pour un DS)' : ''}</span><b>${b2}</b></div></div>
+        <div class="pfk">${TYPE === 'ds' ? '' : `<div><span>Base 1</span><b>${b1}</b></div>`}<div><span>Base 2${TYPE === 'ds' ? ' (seule valable pour un DS)' : ''}</span><b>${b2}</b></div></div>${TYPE === 'ds' && window.DS_NPARTS ? `<div class="pft" style="margin-top:8px">🔁 <b>Reprise après une alarme</b> (à donner à l’élève seul) : <code>${b2}AWR</code> · réseau coupé : <code>${b2}AR</code></div>` : ''}
         <div class="pft" style="margin:8px 0 6px">📽️ Projeter en grand :</div>
         <div class="${TYPE === 'test' ? 'pfb3' : 'pfb2'}">${(TYPE === 'test' ? ['A', 'B', 'C', 'AW', 'BW', 'CW'] : TYPE === 'ds' ? ['A', 'AW', 'AX', 'AWX'] : ['A', 'AW']).map(x => `<button class="b${/W/.test(x) ? ' l' : ''}" data-proj="${x}" title="${nivTxt(x)}">${x}</button>`).join('')}</div></section>
       ${TYPE === 'test' ? `<section class="pfc" style="--k:#2563eb"><h3>📄 Corrigé et essai</h3>
