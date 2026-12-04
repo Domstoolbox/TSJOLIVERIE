@@ -611,6 +611,12 @@ td.n{font-family:var(--fm);color:var(--muted)}
 #cfOv button:hover{filter:brightness(.95)}
 #cfOv.enr .cfw>svg{stroke:#1d4ed8;background:#dbeafe}#cfOv.enr .cfo{background:#1d4ed8}#cfOv ul{text-align:left;margin:-8px 0 16px;padding-left:20px;font:500 14px var(--f);color:#334155;max-height:40vh;overflow:auto}#cfOv li{margin:3px 0}@keyframes cfin{from{opacity:0}}
 svg.poub{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
+
+/* Encart d'attente moderne : carte blanche, anneau qui tourne, fond flouté (lisible sur toutes les tuiles) */
+#att4{position:fixed;inset:0;z-index:2147482000;display:flex;align-items:center;justify-content:center;background:rgba(15,23,42,.28);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);animation:att4in .18s ease-out}
+#att4 div{display:flex;align-items:center;gap:16px;background:#fff;color:#0f172a;font:700 clamp(1.05rem,3.4vw,1.35rem) system-ui,-apple-system,"Segoe UI",sans-serif;padding:20px 28px 20px 22px;border-radius:20px;box-shadow:0 24px 60px rgba(15,23,42,.28),0 0 0 1px rgba(15,23,42,.06);animation:att4pop .22s cubic-bezier(.2,.9,.3,1.3)}
+#att4 div::before{content:"";flex:none;width:30px;height:30px;border-radius:50%;background:conic-gradient(from 0deg,rgba(99,102,241,0),#6366f1 70%,#a855f7);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));animation:att4rot .8s linear infinite}
+@keyframes att4rot{to{transform:rotate(360deg)}}@keyframes att4in{from{opacity:0}}@keyframes att4pop{from{transform:scale(.92);opacity:0}}
 </style>
 </head>
 <body>
@@ -833,7 +839,11 @@ function setSync(cls, txt) { $('sync').className = 'sync ' + cls; if (txt !== un
 // Une réponse ne repeint l'écran que si elle est plus récente que la dernière modification faite ici
 // (sinon une mise à jour automatique partie juste avant un appui remettait l'ancien état quelques secondes)
 let SEQ = 0, DERNIERE_MODIF = 0, MODIFS_EN_COURS = 0;
+// Encart d'attente (même style que les tests) pour les opérations que le professeur attend ; jamais pour l'actualisation automatique ni l'appel
+const ATT_TXT = { carnet: 'Chargement du relevé de notes…', recherche: 'Recherche des copies…', classes: 'Enregistrement des classes…', raz: 'Remise à zéro…', effacer: 'Suppression…', carnetSuppr: 'Suppression…', ramasser: 'Ramassage des copies…', retirer: 'Suppression…', eleve: 'Enregistrement…' };
 async function call(action, extra) {
+  const attT = ATT_TXT[action] || (action === 'admin' && !S ? 'Connexion…' : '');
+  let attEl = null; const attTm = attT ? setTimeout(() => { attEl = document.createElement('div'); attEl.id = 'att4'; attEl.innerHTML = '<div></div>'; attEl.firstChild.textContent = attT; document.body.appendChild(attEl); }, 300) : 0;
   busy++; setSync('busy');
   const seq = ++SEQ, lecture = action === 'admin' || action === 'recherche';
   if (!lecture) { DERNIERE_MODIF = seq; MODIFS_EN_COURS++; }
@@ -859,7 +869,7 @@ async function call(action, extra) {
   } catch (e) {
     setSync('ko', 'Hors ligne');
     return null;
-  } finally { busy--; if (!lecture) MODIFS_EN_COURS--; }
+  } finally { busy--; if (!lecture) MODIFS_EN_COURS--; clearTimeout(attTm); if (attEl) attEl.remove(); }
 }
 const refresh = () => { if (mdp && !busy) call('admin'); };
 setInterval(() => { if (!document.hidden && $('ovSet').hidden) refresh(); }, REFRESH_S * 1000);
@@ -1226,7 +1236,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '04/12/2026 - 14h00';
+const VERSION_PAGE = '04/12/2026 - 17h30';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');

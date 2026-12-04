@@ -642,6 +642,31 @@ body.need-net .sheet{display:none}
 </style>
 </head>
 <body class="no-id need-code">
+<style>/* Encart d'attente moderne : carte blanche, anneau qui tourne, fond flouté (lisible sur toutes les tuiles) */
+#att4{position:fixed;inset:0;z-index:2147482000;display:flex;align-items:center;justify-content:center;background:rgba(15,23,42,.28);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);animation:att4in .18s ease-out}
+#att4 div{display:flex;align-items:center;gap:16px;background:#fff;color:#0f172a;font:700 clamp(1.05rem,3.4vw,1.35rem) system-ui,-apple-system,"Segoe UI",sans-serif;padding:20px 28px 20px 22px;border-radius:20px;box-shadow:0 24px 60px rgba(15,23,42,.28),0 0 0 1px rgba(15,23,42,.06);animation:att4pop .22s cubic-bezier(.2,.9,.3,1.3)}
+#att4 div::before{content:"";flex:none;width:30px;height:30px;border-radius:50%;background:conic-gradient(from 0deg,rgba(99,102,241,0),#6366f1 70%,#a855f7);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));animation:att4rot .8s linear infinite}
+@keyframes att4rot{to{transform:rotate(360deg)}}@keyframes att4in{from{opacity:0}}@keyframes att4pop{from{transform:scale(.92);opacity:0}}</style>
+<script>
+// Encart d'attente de 4 s (lancement et identification par carte) : l'élève voit que quelque chose se passe
+// L'encart reste exactement le temps de la réponse de Google Sheets
+function attenteReelle(txt, pr) {
+  const o = document.createElement('div'); o.id = 'att4'; o.innerHTML = '<div></div>'; o.firstChild.textContent = txt; document.body.appendChild(o);
+  return Promise.resolve(pr).finally(() => o.remove());
+}
+function attente4(txt) {
+  return new Promise(ok => {
+    const o = document.createElement('div'); o.id = 'att4'; o.innerHTML = '<div></div>'; o.firstChild.textContent = txt;
+    document.body.appendChild(o); setTimeout(() => { o.remove(); ok(); }, 4000);
+  });
+}
+// Lancement : l'encart reste exactement le temps de la réponse de Google Sheets (mode sans code ou non), 10 s au plus
+(() => {
+  const o = document.createElement('div'); o.id = 'att4'; o.innerHTML = '<div>Initialisation en cours…</div>'; document.body.appendChild(o);
+  const fin = () => o.remove();
+  if (window.pfInitOk) fin(); else { window.addEventListener('pf-init', fin, { once: true }); setTimeout(fin, 10000); }
+})();
+</script>
 <div id="fraud" hidden>
   <h2>⚠️ Tentative de fraude</h2>
   <div class="timer" id="fraudTimer">10</div>
@@ -698,7 +723,7 @@ body.need-net .sheet{display:none}
     </div>
   </div>
 
-  <footer class="foot"><span>Faire du camping avec un professeur de physique-chimie, c'est bien pratique !</span><span>Domstoolbox · Version du 04/12/2026 - 12h30</span></footer>
+  <footer class="foot"><span>Faire du camping avec un professeur de physique-chimie, c'est bien pratique !</span><span>Domstoolbox · Version du 04/12/2026 - 17h15</span></footer>
 </div>
 
 <script>
@@ -3445,7 +3470,8 @@ window.certIdentStart = async function (code) {
   idShow('load', '<div class="idload" aria-label="Chargement"></div>');
   if (!navigator.onLine) { idManuel(); return; }
   try {
-    let o; try { o = await idCall({ action: 'debut', code }); } catch (e) { await new Promise(r => setTimeout(r, 800)); o = await idCall({ action: 'debut', code }); }   // 2e essai avant de passer à la saisie du nom
+    const txt = window.__libre ? 'Ouverture du DS…' : 'Vérification du code…';
+    let o; try { o = await attenteReelle(txt, idCall({ action: 'debut', code })); } catch (e) { await new Promise(r => setTimeout(r, 800)); o = await idCall({ action: 'debut', code }); }   // 2e essai avant de passer à la saisie du nom
     if (!o || !o.ok) { idManuel(); return; }
     if (!o.ouvert) { idStop(ID_REFUS); return; }
     if (o.mobile && window.pfTelephone && window.pfTelephone()) { idStop('Pas sur un téléphone : fais-le sur un ordinateur ou une tablette.'); return; }   // téléphones interdits pour cette page (espace enseignant)
@@ -3510,7 +3536,7 @@ async function idScan(msg) {
 async function idCheckScan(b) {
   IDENT.step = 'wait';
   let o;
-  try { o = await idCall({ action: 'badge', code: IDENT.code, classe: '', badge: b }); } catch (e) { idManuel(); return; }
+  try { o = await attenteReelle('Identification en cours…', idCall({ action: 'badge', code: IDENT.code, classe: '', badge: b })); } catch (e) { idManuel(); return; }
   if (!o || !o.ok) { idManuel(); return; }
   if (!o.ouvert) { idStop(ID_REFUS); return; }
   if (!o.trouve) { IDENT.essais++; if (IDENT.essais >= 5) { idStop(ID_REFUS); return; } idScan('Carte inconnue'); return; }
@@ -3567,7 +3593,7 @@ async function idCheckBadge() {
   IDENT.step = 'wait';
   $id('idPin').classList.add('busy');
   let o;
-  try { o = await idCall({ action: 'badge', code: IDENT.code, classe: IDENT.classe, badge: b }); }
+  try { o = await attenteReelle('Identification en cours…', idCall({ action: 'badge', code: IDENT.code, classe: IDENT.classe, badge: b })); }
   catch (e) { idManuel(); return; }
   if (!o || !o.ok) { idManuel(); return; }
   if (!o.ouvert) { idStop(ID_REFUS); return; }
@@ -3815,7 +3841,7 @@ window.pfAvert = (raison, relancer) => {
     m.onclick = ev => { if (ev.target === m) m.remove(); };
     f.onsubmit = async ev => {
       ev.preventDefault(); if (!i.value) return; ok.disabled = true; msg.style.color = '#475569'; msg.textContent = 'Vérification…';
-      let r = null; try { r = await idCall({ action: 'jetonProf', mdp: i.value }); } catch (e) {}
+      let r = null; try { r = await (window.attenteReelle ? window.attenteReelle('Vérification du mot de passe…', idCall({ action: 'jetonProf', mdp: i.value })) : idCall({ action: 'jetonProf', mdp: i.value })); } catch (e) {}
       if (r && r.ok && r.jeton) { jeton = r.jeton; m.remove(); journal('ouverture', 'mot de passe'); panneau(); return; }
       ok.disabled = false; msg.style.color = ''; msg.textContent = r && r.err === 'mdp' ? 'Mot de passe incorrect.' : 'Tableau de bord injoignable.'; i.select();
       if (r && r.err === 'mdp') journal('echec', 'mot de passe');
@@ -4012,12 +4038,16 @@ window.pfAvert = (raison, relancer) => {
     if (TYPE === 'test') { const cr = document.getElementById('codeCredit'); if (cr && cr.parentNode !== G) G.appendChild(cr); }
     const visible = () => TYPE === 'test' ? !G.hidden && !(typeof codeValidated !== 'undefined' && codeValidated) : document.body.classList.contains('need-code');
     const aff = v => { G.classList.toggle('pf-libre', v); if (v) sous.innerHTML = T_LIBRE; else sous.textContent = T_CODE; };
-    const verif = async () => { if (!visible() || navigator.onLine === false) return; try { const o = await idCall({ action: 'libreEtat', test: NOM }); if (o && o.ok) aff(!!o.ouvert); } catch (e) {} };
+    const verif = async () => {
+      try { if (!visible() || navigator.onLine === false) return; const o = await idCall({ action: 'libreEtat', test: NOM }); if (o && o.ok) aff(!!o.ouvert); } catch (e) {}
+      finally { if (!window.pfInitOk) { window.pfInitOk = true; window.dispatchEvent(new Event('pf-init')); } }   // 1re réponse reçue : fin de « Initialisation en cours… »
+    };
     setTimeout(verif, 300); setInterval(verif, 30000);
   })();
   window.libreTenter = async () => {
     MSG('Vérification…', true);
-    let o = null; try { o = await idCall({ action: 'libreEtat', test: NOM }); } catch (e) {}
+    const att = (t, pr) => window.attenteReelle ? window.attenteReelle(t, pr) : pr;   // encart d'attente (si la page l'a)
+    let o = null; try { o = await att(TYPE === 'ds' ? 'Ouverture du DS…' : TYPE === 'cert' ? 'Ouverture du certificat…' : 'Ouverture du test…', idCall({ action: 'libreEtat', test: NOM })); } catch (e) {}
     if (o && o.ok && o.ouvert) { MSGOFF(); window.__libre = true; window.__codeInterne = B2() + (/^[ABC]W?X?$/.test(o.niveau || '') ? (TYPE === 'ds' ? o.niveau : o.niveau.replace('X', '')) : 'AW'); BTN().click(); }
     else MSG(o && o.ok && o.acces === false ? (TYPE === 'ds' ? 'Ce DS' : TYPE === 'cert' ? 'Ce certificat' : 'Ce test') + ' n’est pas ouvert pour le moment.' : o ? 'Entre le code d’accès donné par ton professeur.' : 'Entre le code d’accès (ou vérifie ta connexion Internet).', false);
   };
