@@ -455,7 +455,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     <div class="res ko" id="codeMsg" hidden style="background:#fde8e6;color:#b42318;margin-top:10px;max-width:300px;margin-left:auto;margin-right:auto;">Code incorrect.</div>
   </div>
 
-  <div id="codeCredit">By Domstoolbox pour La Joliverie<br><small>Version du 04/12/2026 - 10h30</small></div>
+  <div id="codeCredit">By Domstoolbox pour La Joliverie<br><small>Version du 04/12/2026 - 10h45</small></div>
 
   <div id="idwarning" hidden>
     <div id="idStep"></div>
@@ -3645,8 +3645,8 @@ function generatePDF() {
 #codewarning #codeCredit small{font-size:.7rem;opacity:.85}
 #codewarning.pf-libre,#codegate.pf-libre{background:#16a34a!important}
 .pfsous .pfnw{white-space:nowrap}
-.pf-libre #accessCodeInput,.pf-libre #certCode{display:none!important}
-.pf-libre #accessCodeBtn,.pf-libre #certCodeBtn{color:#15803d!important;font-size:1.2rem!important;padding:0 40px!important;animation:pfClig 1.1s ease-in-out infinite}
+/* tuile verte = tuile bleue (même case de code, même bouton) : seules la couleur et la phrase changent */
+.pf-libre #accessCodeBtn,.pf-libre #certCodeBtn{color:#15803d!important;animation:pfClig 1.1s ease-in-out infinite}
 @keyframes pfClig{0%,100%{background:#fff;box-shadow:0 0 0 0 rgba(187,247,208,0)}50%{background:#bbf7d0;box-shadow:0 0 0 8px rgba(187,247,208,.55)}}
 @media (prefers-reduced-motion:reduce){.pf-libre #accessCodeBtn,.pf-libre #certCodeBtn{animation-duration:2.4s}}
 </style>
@@ -3970,7 +3970,7 @@ function generatePDF() {
     sous.classList.add('pfsous'); sous.textContent = T_CODE;
     if (TYPE === 'test') { const cr = document.getElementById('codeCredit'); if (cr && cr.parentNode !== G) G.appendChild(cr); }
     const visible = () => TYPE === 'test' ? !G.hidden && !(typeof codeValidated !== 'undefined' && codeValidated) : document.body.classList.contains('need-code');
-    const aff = v => { G.classList.toggle('pf-libre', v); if (v) sous.innerHTML = T_LIBRE; else sous.textContent = T_CODE; if (v) { const i = document.getElementById(TYPE === 'test' ? 'accessCodeInput' : 'certCode'); if (i) i.value = ''; } };
+    const aff = v => { G.classList.toggle('pf-libre', v); if (v) sous.innerHTML = T_LIBRE; else sous.textContent = T_CODE; };
     const verif = async () => { if (!visible() || navigator.onLine === false) return; try { const o = await idCall({ action: 'libreEtat', test: NOM }); if (o && o.ok) aff(!!o.ouvert); } catch (e) {} };
     setTimeout(verif, 300); setInterval(verif, 30000);
   })();
