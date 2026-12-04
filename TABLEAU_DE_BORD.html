@@ -1047,10 +1047,19 @@ document.querySelector('.hcard').addEventListener('click', e => { const g = e.ta
 // Encart en grand : clic sur son intitulé ; fermeture par la croix, Échap ou clic sur le fond. Jamais pendant la projection (encarts floutés).
 const grandOuvert = () => document.querySelector('.grand');
 function grand(card, v) {
-  const g = grandOuvert(); if (g && g !== card) g.classList.remove('grand');
+  const g = grandOuvert(); if (g && g !== card) { g.classList.remove('grand'); g.style.cssText = ''; }
   if (v && document.body.classList.contains('proj')) return;
-  card.classList.toggle('grand', v); document.body.classList.toggle('cardg', !!grandOuvert());
+  card.classList.toggle('grand', v); if (!v) card.style.cssText = '';
+  document.body.classList.toggle('cardg', !!grandOuvert()); grandPlace();
 }
+// Téléphone : l'encart en grand suit la partie VISIBLE de l'écran (zoom, page plus large que l'écran, clavier ouvert)
+function grandPlace() {
+  const g = grandOuvert(), vv = window.visualViewport; if (!g || !vv) return;
+  const m = vv.width < 600 ? 6 : 12;
+  g.style.cssText = `inset:auto;left:${vv.offsetLeft + m}px;top:${vv.offsetTop + m}px;width:${vv.width - 2 * m}px;height:${vv.height - 2 * m}px`;
+}
+if (window.visualViewport) { visualViewport.addEventListener('resize', grandPlace); visualViewport.addEventListener('scroll', grandPlace); }
+window.addEventListener('resize', grandPlace);
 document.querySelectorAll('h2 .hgo').forEach(h => {
   const card = h.closest('.card');
   h.onclick = () => grand(card, !card.classList.contains('grand'));
@@ -1217,7 +1226,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '04/12/2026 - 13h30';
+const VERSION_PAGE = '04/12/2026 - 13h45';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
