@@ -485,7 +485,7 @@ function attente4(txt) {
     <div class="res ko" id="codeMsg" hidden style="background:#fde8e6;color:#b42318;margin-top:10px;max-width:300px;margin-left:auto;margin-right:auto;">Code incorrect.</div>
   </div>
 
-  <div id="codeCredit">By Domstoolbox pour La Joliverie<br><small>Version du 04/12/2026 - 17h30</small></div>
+  <div id="codeCredit">By Domstoolbox pour La Joliverie<br><small>Version du 04/12/2026 - 17h45</small></div>
 
   <div id="idwarning" hidden>
     <div id="idStep"></div>
@@ -4010,9 +4010,11 @@ function generatePDF() {
 #pfMdp form{background:#fff;border-radius:18px;padding:18px;width:min(340px,90vw);box-shadow:0 30px 80px rgba(0,0,0,.4)}#pfMdp b{display:block;font-size:17px;color:#1e3a8a;margin-bottom:10px}
 #pfMdp input{width:100%;box-sizing:border-box;font:16px system-ui,sans-serif;padding:9px 10px;border:1.5px solid #cbd5e1;border-radius:10px}#pfMdp p{min-height:18px;margin:6px 0;font-size:13px;font-weight:700;color:#dc2626}
 #pfMdp div{display:flex;gap:8px;justify-content:flex-end}#pfMdp button{border:0;border-radius:10px;padding:8px 14px;font:700 14px system-ui,sans-serif;cursor:pointer;background:#e2e8f0;color:#334155}#pfMdp button[type=submit]{background:#1e3a8a;color:#fff}
-#pfOv{position:fixed;inset:0;z-index:100001;background:rgba(15,23,42,.6);display:flex;align-items:center;justify-content:center;overflow:auto;padding:12px;font-family:inherit}
-#pfOv .pfw{background:#f8fafc;border-radius:22px;width:min(1240px,100%);box-shadow:0 30px 80px rgba(0,0,0,.4);overflow:hidden}
+#pfOv{position:fixed;inset:0;z-index:100001;background:rgba(15,23,42,.6);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:12px;font-family:inherit}
+#pfOv .pfw{margin:auto 0;background:#f8fafc;border-radius:22px;width:min(1240px,100%);box-shadow:0 30px 80px rgba(0,0,0,.4);overflow:hidden}
 #pfOv .pfh{background:linear-gradient(120deg,#1e3a8a,#7c3aed);color:#fff;padding:10px 18px;display:flex;align-items:center;gap:14px}
+/* Téléphone : titre + croix sur la 1re ligne, boutons sur une 2e ligne (rien de coupé) */
+@media (max-width:640px){#pfOv .pfh{flex-wrap:wrap;gap:8px;padding:10px 12px}#pfOv .pfh h2{flex:0 0 calc(100% - 52px)!important;order:0;font-size:18px!important}#pfOv .pfh .pfx{order:1}#pfOv .pfh .pfqrb,#pfOv .pfh .pfforce{order:2;white-space:nowrap}#pfOv .pfh .pfqrb{flex:1 1 auto;padding:6px 10px;font-size:13px}#pfOv .pfh .pfforce{flex:1 1 100%;justify-content:center}#pfOv .pfh .pfforce button{flex:1;font-size:13px;padding:6px 4px}}
 #pfOv .pfh h2{margin:0;font-size:20px;flex:1;color:#fff!important;text-transform:none!important;letter-spacing:0!important;font-family:inherit!important;background:none!important;-webkit-text-fill-color:#fff}#pfOv .pfh h2 small{display:block;margin-top:2px;color:#fff;text-transform:none;letter-spacing:0;-webkit-text-fill-color:#fff}
 #pfOv h3{text-transform:none;letter-spacing:0;font-family:inherit}#pfOv .pfh small{display:block;font-size:13px;opacity:.85;font-weight:500}
 #pfOv .pfforce{display:flex;gap:3px;background:rgba(255,255,255,.16);border-radius:12px;padding:3px;margin-right:10px}
