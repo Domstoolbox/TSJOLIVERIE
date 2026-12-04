@@ -93,7 +93,7 @@ tr.nonverif td{background:#fffbeb}
 #liveTag .nb.b{background:#dbeafe;color:#1d4ed8} #liveTag .nb.g{background:var(--green-bg);color:var(--green-ink)}
 .lv.encours{border-left-color:#2563eb} .lv.avert{background:#fff7ed;border-left-color:#ea580c} .lv.alarme{border-left-color:#dc2626;background:#fef2f2} .lv.fini{border-left-color:#16a34a}
 .lv em{font-style:normal;font-weight:700;white-space:nowrap}
-.lv.encours em{color:#1d4ed8} .lv.alarme em{color:#b91c1c} .lv.fini em{color:#15803d}
+.lv em .lval{color:#c2410c;font-weight:800;cursor:help;white-space:nowrap} .lv.encours em{color:#1d4ed8} .lv.alarme em{color:#b91c1c} .lv.fini em{color:#15803d}
 /* Activité sous le nom, dans la fenêtre d'une classe */
 .stu small{display:block;margin-top:4px;font-size:11.5px;font-weight:700;background:#fff;color:#1d4ed8;border-radius:6px;padding:2px 6px;align-self:flex-start;box-shadow:0 1px 3px rgba(0,0,0,.18)}
 .stu small.fini{color:#15803d} .stu small.alarme{color:#b91c1c} .stu small.avert{color:#c2410c}
@@ -1005,15 +1005,16 @@ const depuis = h => { const m = /^(\d{1,2}):(\d{2})/.exec(h || ''); if (!m) retu
 // ⏳ 3 min · ⚠2 : en cours, après 2 alarmes ; ⚠ Alarme ×2 : deuxième alarme
 function etatTxt(a) {
   const n = a.alarmes || 0;
-  if (a.etat === 'fini') return a.note ? '✓ <span class="nt">' + esc(String(a.note).replace(/\s/g, '')) + '</span>' : '✓ fini';
-  if (a.etat === 'alarme') return '⚠ Alarme' + (n > 1 ? ' ×' + n : '');
+  const al = (a.alertes || []).length, alT = al ? ' <span class="lval" title="' + esc(al + ' alerte' + (al > 1 ? 's' : '') + ' (relance libre) :\n' + a.alertes.join('\n')) + '">⚠️' + al + '</span>' : '';   // avertissements (relance libre)
+  if (a.etat === 'fini') return (a.note ? '✓ <span class="nt">' + esc(String(a.note).replace(/\s/g, '')) + '</span>' : '✓ fini') + alT;
+  if (a.etat === 'alarme') return '⚠ Alarme' + (n > 1 ? ' ×' + n : '') + alT;
   if (a.etat === 'ramassage') return '⏹ Ramassage…';
-  return '⏳ ' + esc(depuis(a.debut)) + (n ? ' · ⚠' + n : '');
+  return '⏳ ' + esc(depuis(a.debut)) + (n ? ' · ⚠' + n : '') + alT;
 }
-const etatCls = a => a.etat === 'encours' && a.alarmes ? 'encours avert' : a.etat;
+const etatCls = a => a.etat === 'encours' && (a.alarmes || (a.alertes || []).length) ? 'encours avert' : a.etat;
 function renderLive() {
   const l = S && S.activite ? S.activite.slice() : [];
-  const ordre = a => a.etat === 'alarme' ? 0 : a.etat === 'encours' && a.alarmes ? 1 : a.etat === 'encours' ? 2 : 3;
+  const ordre = a => a.etat === 'alarme' ? 0 : a.etat === 'encours' && (a.alarmes || (a.alertes || []).length) ? 1 : a.etat === 'encours' ? 2 : 3;
   l.sort((a, b) => ordre(a) - ordre(b) || String(b.heure || b.fin || '').localeCompare(String(a.heure || a.fin || '')));
   const nb = k => l.filter(a => a.etat === k).length;
   $('liveTag').innerHTML = S ? `<span class="nb b" title="En cours">⏳ ${nb('encours') + nb('alarme')}</span><span class="nb g" title="Finis">✓ ${nb('fini')}</span>` : '';
@@ -1167,7 +1168,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '04/12/2026 - 11h45';
+const VERSION_PAGE = '04/12/2026 - 12h30';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');

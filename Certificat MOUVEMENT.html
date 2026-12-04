@@ -674,7 +674,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     </div>
   </div>
 
-  <footer class="foot"><span>Aïe ! Pas cool ! Mes freins ont lâché, je vais de plus en plus vite !</span><span>Domstoolbox · Version du 04/12/2026 - 10h45</span></footer>
+  <footer class="foot"><span>Aïe ! Pas cool ! Mes freins ont lâché, je vais de plus en plus vite !</span><span>Domstoolbox · Version du 04/12/2026 - 12h30</span></footer>
 </div>
 
 <script>
@@ -700,7 +700,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   // Plein écran OBLIGATOIRE (comme dans les tests) : la fiche n'apparaît qu'en plein écran.
   // Plein écran refusé ou impossible sur l'appareil (ex. iPhone) : l'étape est ignorée au lieu de bloquer l'élève.
-  let fsAsked = false;
+  let fsAsked = false, fsVu = false;   // fsVu : le plein écran a bien été obtenu après le clic
   const fsNeed = () => !document.body.classList.contains('need-code') && fsAvailable() && !adminMode && !fraudTriggered && !window.FICHE_DONE && !inFullscreen();
   function updateFsGate(){
     const need = fsNeed();
@@ -708,18 +708,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     document.getElementById('fswarning').hidden = !need;
   }
   document.getElementById('fsBtn').addEventListener('click', () => {
-    fsAsked = true;
+    fsAsked = true; fsVu = false;
     const req = FS_ROOT.requestFullscreen || FS_ROOT.webkitRequestFullscreen;
     const skip = () => { if (inFullscreen() || fsSkipped) return; fsSkipped = true; updateFsGate(); };
     try { const pr = req.call(FS_ROOT); if (pr && pr.catch) pr.catch(skip); } catch(e) { skip(); return; }
-    setTimeout(() => { if (!inFullscreen()) skip(); }, 1500);       // le navigateur n'a pas réagi
+    setTimeout(() => { if (!inFullscreen() && !fsVu) skip(); }, 1500);       // le navigateur n'a pas réagi (une sortie rapide du plein écran n'est pas un refus)
   });
   updateFsGate();
   setInterval(updateFsGate, 700);
   window.setCertAdmin = () => { adminMode = true; updateFsGate(); };   // code professeur #@ : sécurités désactivées
   function onFsChange(){
     updateFsGate();
-    if (inFullscreen()) { fsRebase(); return; }
+    if (inFullscreen()) { fsVu = true; fsRebase(); return; }
     if (fsRequired()) triggerFraud('Sortie du mode plein écran');
   }
   document.addEventListener('fullscreenchange', onFsChange);
@@ -750,9 +750,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       osc.connect(g); g.connect(ctx.destination); osc.start(t0); osc.stop(t0+dur);
     } catch(e) {}
   }
+  // Bouton « Relancer » après un avertissement (clic de l'élève : le plein écran peut être redemandé)
+  function fsRelancer(){
+    fsRebase();
+    if (fsAvailable() && fsAsked && !inFullscreen()) { try { const pr = (FS_ROOT.requestFullscreen || FS_ROOT.webkitRequestFullscreen).call(FS_ROOT); if (pr && pr.catch) pr.catch(() => {}); } catch(e) {} }
+    updateFsGate();
+  }
   function triggerFraud(reason){
     if (!armed()) return;
     fraudTriggered = true;
+    if (window.pfAvert && window.pfAvert(reason, () => { if (window.DS_NET && navigator.onLine) return 'Coupe d’abord Internet (Wi-Fi), puis clique à nouveau.'; fraudTriggered = false; fsRelancer(); return ''; })) return;   // 3 premières alarmes : avertissement, rien n'est effacé
     if (typeof window.idActivite === 'function') window.idActivite('alarme');   // le tableau de bord affiche l'alarme en direct
     console.warn('Alarme : ' + reason);
     // Efface toutes les réponses
@@ -2629,7 +2636,7 @@ body.cert-open{overflow:hidden}
         <div class="cqrw"><div class="cqr">${qrSvg}</div><div class="cqrl">QR CODE DE SÉCURITÉ<br>à scanner par le professeur</div></div>
         <div class="cside">
           <div class="cdate">Délivré le<b>${date}</b></div>
-          <div class="cnum">N° ${num}</div>
+          <div class="cnum">N° ${num}</div>${(window.pfAlertes || []).length ? `<div class="cnum" style="color:#b42318;font-weight:700">⚠ ${window.pfAlertes.length} alerte${window.pfAlertes.length > 1 ? 's' : ''} pendant le certificat</div>` : ''}
           <div class="csign">Le professeur de physique-chimie</div>
           <div class="cbrand">DOMSTOOLBOX · LA JOLIVERIE</div>
         </div>
@@ -3078,6 +3085,7 @@ const envMem = {}, envBusy = {};
 function envLoad(k) { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch (e) { return envMem[k] || []; } }
 function envSave(k, q) { envMem[k] = q; try { localStorage.setItem(k, JSON.stringify(q)); } catch (e) {} }
 window.envoiCopie = function (qr, regen) {
+  if (regen && typeof regen === 'object' && !regen.al && (window.pfAlertes || []).length) regen.al = window.pfAlertes.slice();   // alertes notées sur la copie
   if (estProf()) return;
   const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   ENV_DEST.forEach(d => {
@@ -3112,6 +3120,7 @@ let REGEN = null;
   const m = /^#regen=([A-Za-z0-9_-]+)$/.exec(location.hash); if (!m) return;
   history.replaceState(null, '', location.pathname + location.search);
   try { REGEN = JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g, '+').replace(/_/g, '/'))))); } catch (e) { REGEN = null; }
+  if (REGEN && Array.isArray(REGEN.al)) window.pfAlertes = REGEN.al;   // copie refaite : mêmes alertes
 })();
 window.certRegen = function () {
   if (!REGEN || !estProf() || typeof window.showCertificate !== 'function') return false;
@@ -3296,11 +3305,11 @@ async function idCheckBadge() {
   idConfirm();
 }
 // Signale au tableau de bord qu'un élève commence le certificat (« en cours ») ou que l'alarme s'est déclenchée
-window.idActivite = function (etat) {
+window.idActivite = function (etat, plus) {
   if (estProf() || !IDENT.who || !IDENT.code || !navigator.onLine) return;
   try {
     fetch(TDB_URL, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action: 'activite', code: IDENT.code, test: ID_TEST, classe: IDENT.who.classe, nom: IDENT.who.nom, prenom: IDENT.who.prenom, etat, identite: IDENT.mode }) }).catch(() => {});
+      body: JSON.stringify({ action: 'activite', code: IDENT.code, test: ID_TEST, classe: IDENT.who.classe, nom: IDENT.who.nom, prenom: IDENT.who.prenom, etat, identite: IDENT.mode, ...(plus || {}) }) }).catch(() => {});
   } catch (e) {}
 };
 // Identité confirmée : champs NOM, PRÉNOM, CLASSE remplis et verrouillés, puis suite normale (plein écran, fiche)
@@ -3362,6 +3371,16 @@ document.addEventListener('keydown', e => {
 .pf-libre #accessCodeBtn,.pf-libre #certCodeBtn{color:#15803d!important;animation:pfClig 1.1s ease-in-out infinite}
 @keyframes pfClig{0%,100%{background:#fff;box-shadow:0 0 0 0 rgba(187,247,208,0)}50%{background:#bbf7d0;box-shadow:0 0 0 8px rgba(187,247,208,.55)}}
 @media (prefers-reduced-motion:reduce){.pf-libre #accessCodeBtn,.pf-libre #certCodeBtn{animation-duration:2.4s}}
+
+/* ===== Alarme en 3 avertissements : encart rouge plein écran, relance libre ===== */
+#pfAv{position:fixed;inset:0;z-index:2147483000;background:#b91c1c;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+#pfAv h1,#pfAv p{color:#fff!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important;border:0!important;text-transform:none!important}#pfAv h1{background:none!important}#pfAv .pfav-n{background:rgba(0,0,0,.18)!important}#pfAv h1::before,#pfAv h1::after{content:none!important;display:none!important}
+#pfAv h1{margin:0;font-size:clamp(1.8rem,6vw,3.6rem);font-weight:900;letter-spacing:.02em;line-height:1.15}
+#pfAv .pfav-r{margin:0;font-size:clamp(1rem,2.6vw,1.3rem);opacity:.92}
+#pfAv .pfav-i{margin:0;font-size:clamp(1.1rem,3vw,1.5rem);font-weight:800}
+#pfAv .pfav-n{margin:0;max-width:720px;font-size:clamp(.95rem,2.4vw,1.15rem);background:rgba(0,0,0,.18);border-radius:12px;padding:10px 16px}
+#pfAv button{margin-top:10px;border:0;border-radius:14px;background:#fff;color:#b91c1c;font:800 clamp(1.1rem,3vw,1.4rem) system-ui,sans-serif;padding:16px 36px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#pfAv .pfav-m{min-height:1.3em;margin:0;font-weight:800;color:#fde68a!important}
 </style>
 <style>
 #dtbX,.dtbX{cursor:default}
@@ -3427,6 +3446,39 @@ document.addEventListener('keydown', e => {
 #pfBig .pfqr{width:min(66vh,86vw)}#pfBig .pfqr svg{width:100%;height:auto;display:block}#pfBig .pfbs{font-size:clamp(16px,3vh,32px);font-weight:700;color:#475569;margin:0}#pfBig .pfbq{position:absolute;bottom:12px;font-size:13px;color:#94a3b8;margin:0}
 </style>
 <script>
+// ===== Alarme en 3 avertissements (tests, certificats, DS) =====
+// Aux 3 premières alarmes : encart rouge + bouton « Relancer » (rien n'est effacé). À la 4e : l'alarme d'origine (tout est effacé).
+// Chaque alerte est envoyée au tableau de bord (« En direct ») et notée sur la copie (window.pfAlertes).
+window.pfAlertes = window.pfAlertes || [];
+window.pfAlertesTxt = () => (window.pfAlertes || []).map(a => a.r + (a.h ? ' (' + a.h + ')' : '')).join(' ; ');
+window.pfAvert = (raison, relancer) => {
+  const L = window.pfAlertes;
+  if (L.filter(a => !a.av).length >= 3 || typeof relancer !== 'function') return false;   // av : alertes d'avant une reprise (DS 001), notées mais non comptées
+  L.push({ r: String(raison || 'Alarme'), h: new Date().toLocaleTimeString('fr-FR').slice(0, 5) });
+  const n = L.filter(a => !a.av).length, NOMP = typeof ID_TEST !== 'undefined' ? ID_TEST : window.ID_TEST || '';
+  const quoi = /^DS /i.test(NOMP) ? 'le DS' : /^CERTIFICAT/i.test(NOMP) ? 'le certificat' : 'le test';
+  const envoye = navigator.onLine;
+  try { if (typeof window.idActivite === 'function') window.idActivite('alerte', { n, raison: String(raison || '') }); } catch (e) {}
+  try {   // deux notes brèves (pas de sirène)
+    const A = new (window.AudioContext || window.webkitAudioContext)(), t = A.currentTime;
+    [[880, 0], [660, .28]].forEach(([f, d]) => { const o = A.createOscillator(), g = A.createGain(); o.frequency.value = f; g.gain.setValueAtTime(.25, t + d); g.gain.exponentialRampToValueAtTime(.001, t + d + .25); o.connect(g); g.connect(A.destination); o.start(t + d); o.stop(t + d + .26); });
+  } catch (e) {}
+  const old = document.getElementById('pfAv'); if (old) old.remove();
+  const o = document.createElement('div'); o.id = 'pfAv'; o.setAttribute('role', 'alertdialog'); o.setAttribute('aria-modal', 'true');
+  o.innerHTML = `<h1>⚠️ TENTATIVE DE FRAUDE DÉTECTÉE</h1><p class="pfav-r"></p>
+    <p class="pfav-i">${envoye ? 'Ton enseignant a été informé de cette alerte.' : 'Cette alerte est notée sur ta copie : ton enseignant la verra.'}</p>
+    <p class="pfav-n">${n < 3 ? `Alerte ${n} sur 3. Tu peux reprendre là où tu en étais. Après 3 alertes, la suivante annulera ${quoi} et effacera toutes tes réponses.` : `Alerte 3 sur 3 : dernier avertissement ! À la prochaine alerte, ${quoi} sera annulé et toutes tes réponses seront effacées.`}</p>
+    <button type="button">Relancer ${quoi}</button><p class="pfav-m"></p>`;
+  o.querySelector('.pfav-r').textContent = String(raison || '');
+  o.querySelector('button').onclick = () => {
+    let m = ''; try { m = relancer() || ''; } catch (e) {}
+    if (m) { o.querySelector('.pfav-m').textContent = m; return; }
+    o.remove();
+  };
+  document.body.appendChild(o);
+  try { o.querySelector('button').focus(); } catch (e) {}
+  return true;
+};
 // ---------- Espace enseignant : clic sur le « x » de Domstoolbox → carte d'AGENT INSTRUCTEUR → panneau ----------
 (() => {
   const CARTE_H = '6d87fce4114d46747d68e4f1d4c8476fd8098d93549a78b00266c8ed1a07132b';   // empreinte du QR du verso de la carte
