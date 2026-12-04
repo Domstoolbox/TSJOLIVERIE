@@ -427,15 +427,22 @@ body.proj #btnProj{background:var(--violet);border-color:var(--violet);color:#ff
 /* ----- Bas : copies (hauteur fixe, 4 lignes visibles) ----- */
 .copies{padding-bottom:12px}
 .tbox{height:calc(36px + 4 * 33px);overflow:auto;border:1px solid var(--line);border-radius:12px;scrollbar-gutter:stable}
-/* Clic sur « Historique » : le tableau en grand (toute la largeur, toutes les lignes que l'écran peut montrer) */
-.copies h2 .hgo{cursor:pointer;border-radius:8px;padding:0 4px;margin-left:-4px}.copies h2 .hgo:hover{background:var(--line)}
-.copies .hx{display:none}
-body.histg::before{content:"";position:fixed;inset:0;z-index:900;background:rgba(15,23,42,.55)}
-body.histg .copies{position:fixed;inset:12px;z-index:901;display:flex;flex-direction:column;margin:0;max-width:none;filter:none!important;pointer-events:auto!important}
-body.histg .copies .tbox{flex:1;height:auto;min-height:0}
-body.histg .copies .hx{display:inline-flex}
+/* Clic sur l'intitulé d'un encart (Historique, En direct, Post-it, Copies reçues) : l'encart en grand ; croix, Échap ou fond pour fermer */
+h2 .hgo{cursor:pointer;border-radius:8px;padding:0 4px;margin-left:-4px;display:inline-flex;align-items:center;gap:5px}h2 .hgo:hover{background:var(--line)}
+h2 .hgo .hgi{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:.45}h2 .hgo:hover .hgi{opacity:.9}
+.hx{display:none!important}
+body.cardg::before{content:"";position:fixed;inset:0;z-index:900;background:rgba(15,23,42,.55)}
+.grand{position:fixed!important;inset:12px;z-index:901;display:flex!important;flex-direction:column;margin:0;max-width:none;filter:none!important;pointer-events:auto!important}
+.grand .hx{display:inline-flex!important}.grand h2{font-size:1.35rem}.grand h2 .hgi{display:none}
+.copies.grand .tbox{flex:1;height:auto;min-height:0}
+.live.grand .livelist{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));align-content:start;align-items:start;gap:10px}
+.live.grand .lv b,.live.grand .lv b span{white-space:normal;overflow:visible;text-overflow:clip}
+.lvdet{display:none}.live.grand .lvdet{display:block;margin-top:6px;font-size:12.5px;color:#9a3412;line-height:1.45}.live.grand .lvdet span{font-weight:800;margin-right:6px}
+.post.grand .posts{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));align-content:start;align-items:start;gap:12px}.post.grand .pi{font-size:1.08em}
+.hcard.grand .hist{flex:1}.hcard.grand .today .cnt{font-size:16px}
+.cnt.go,.hrow .tests>span.go{cursor:pointer}.cnt.go:hover,.hrow .tests>span.go:hover{filter:brightness(.94);text-decoration:underline}
 /* Détail des alertes d'un élève (clic sur ⚠️ dans « En direct ») */
-.lval{cursor:pointer}
+.lval{cursor:pointer}.lvn{cursor:pointer}.lvn:hover{text-decoration:underline}
 #alPop{position:fixed;z-index:950;max-width:340px;background:#fff;border:1px solid #fdba74;border-left:5px solid #ea580c;border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:10px 12px;font-size:13px;color:#1e293b}
 #alPop b{display:block;margin-bottom:6px;color:#c2410c}#alPop div{padding:3px 0;border-top:1px solid #fde7d3}#alPop div:first-of-type{border-top:0}#alPop span{font-weight:800;color:#9a3412;margin-right:6px}
 table{border-collapse:separate;border-spacing:0;width:100%;min-width:1100px;font-size:13px}
@@ -639,8 +646,8 @@ svg.poub{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;str
       <h2>Mes classes <span class="tag" id="nbEleves"></span></h2>
       <div class="classes" id="classes"><div class="empty">Chargement…</div></div>
     </div>
-    <div class="card">
-      <h2>Copies reçues</h2>
+    <div class="card hcard">
+      <h2><span class="hgo" title="Afficher en grand" role="button" tabindex="0">Copies reçues<svg class="hgi" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></span><span class="grow"></span><button type="button" class="ib hx" title="Fermer (Échap)" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></h2>
       <div class="today"><div class="day" id="todayLbl">—</div><div id="todayCnt"></div></div>
       <div class="hist" id="hist"></div>
     </div>
@@ -657,17 +664,17 @@ svg.poub{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;str
       </div>
     </div>
     <div class="card live">
-      <h2>En direct <span class="tag" id="liveTag"></span></h2>
+      <h2><span class="hgo" title="Afficher en grand" role="button" tabindex="0">En direct<svg class="hgi" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></span> <span class="tag" id="liveTag"></span><span class="grow"></span><button type="button" class="ib hx" title="Fermer (Échap)" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></h2>
       <div class="livelist" id="live"></div>
     </div>
     <div class="card post">
-      <h2>Post-it <span class="grow"></span><button type="button" class="mini" id="postAdd" title="Nouveau post-it" aria-label="Nouveau post-it"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></h2>
+      <h2><span class="hgo" title="Afficher en grand" role="button" tabindex="0">Post-it<svg class="hgi" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></span><span class="grow"></span><button type="button" class="ib hx" title="Fermer (Échap)" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button type="button" class="mini" id="postAdd" title="Nouveau post-it" aria-label="Nouveau post-it"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></h2>
       <div class="posts" id="posts"><div class="pi prochain" id="nextCours" hidden></div></div>
     </div>
   </section>
 
   <section class="card copies">
-    <h2><span class="hgo" id="histGo" title="Afficher l’historique en grand" role="button" tabindex="0">Historique</span> <span class="tag" id="nbCopies"></span><span class="grow"></span><button type="button" class="ib find" id="btnFind" title="Retrouver une copie" aria-label="Retrouver une copie" hidden><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button><button type="button" class="ib hx" id="histX" title="Fermer (Échap)" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></h2>
+    <h2><span class="hgo" title="Afficher en grand" role="button" tabindex="0">Historique<svg class="hgi" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></span> <span class="tag" id="nbCopies"></span><span class="grow"></span><button type="button" class="ib find" id="btnFind" title="Retrouver une copie" aria-label="Retrouver une copie" hidden><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button><button type="button" class="ib hx" title="Fermer (Échap)" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></h2>
     <div class="tbox" id="tbox">
       <table><thead><tr><th>N°</th><th>Source</th><th>Test</th><th>Nom</th><th>Prénom</th><th>Classe</th><th>Note</th><th>Ramenée (PAP)</th><th>Sur 20</th><th>Date</th><th>Début</th><th>Fin</th><th>Durée</th><th>Code</th><th>Identité</th></tr></thead>
       <tbody id="tbody"></tbody></table>
@@ -987,7 +994,7 @@ function render() {
   $('todayLbl').textContent = jourLong(today);
   const tj = (jours.find(j => j.date === today) || { tests: {} }).tests;
   const noms = Object.keys(tj).sort();   // seulement les tests et certificats qui ont reçu au moins une copie aujourd'hui
-  $('todayCnt').innerHTML = '<div style="display:flex;flex-direction:column;gap:6px">' + (noms.length ? noms.map(t => `<div class="cnt"><span>${esc(t)}</span><span>${tj[t] || 0}</span></div>`).join('') : '<div class="cnt vide"><span>Aucune copie</span><span>0</span></div>') + '</div>';
+  $('todayCnt').innerHTML = '<div style="display:flex;flex-direction:column;gap:6px">' + (noms.length ? noms.map(t => `<div class="cnt go" data-ft="${esc(t)}" data-fd="${esc(today)}" title="Voir ces copies"><span>${esc(t)}</span><span>${tj[t] || 0}</span></div>`).join('') : '<div class="cnt vide"><span>Aucune copie</span><span>0</span></div>') + '</div>';
   // Intitulé toujours sur une ligne : la taille du texte se réduit si l'intitulé est long
   // (même taille pour tous les intitulés : celle qui convient au plus long)
   const lbs = [...$('todayCnt').querySelectorAll('.cnt span:first-child')];
@@ -995,7 +1002,7 @@ function render() {
   lbs.forEach(el => el.style.fontSize = fs + 'px');
   while (trop() && fs > 10) { fs -= 0.5; lbs.forEach(el => el.style.fontSize = fs + 'px'); }
   const old = jours.filter(j => j.date !== today);
-  $('hist').innerHTML = old.length ? old.map(j => `<div class="hrow"><b>${esc(jourLong(j.date))}</b><span class="tests">${Object.keys(j.tests).map(t => `<span>${esc(t)} <em>${j.tests[t]}</em></span>`).join('')}</span></div>`).join('')
+  $('hist').innerHTML = old.length ? old.map(j => `<div class="hrow"><b>${esc(jourLong(j.date))}</b><span class="tests">${Object.keys(j.tests).map(t => `<span class="go" data-ft="${esc(t)}" data-fd="${esc(j.date)}" title="Voir ces copies">${esc(t)} <em>${j.tests[t]}</em></span>`).join('')}</span></div>`).join('')
     : '<div class="empty">' + (S ? 'Pas encore d’historique.' : '') + '</div>';
   // Copies : la plus récente en haut ; si on a fait défiler vers le bas, la position est gardée
   const box = $('tbox'), enHaut = box.scrollTop <= 4;
@@ -1030,19 +1037,28 @@ function renderLive() {
   const nb = k => l.filter(a => a.etat === k).length;
   $('liveTag').innerHTML = S ? `<span class="nb b" title="En cours">⏳ ${nb('encours') + nb('alarme')}</span><span class="nb g" title="Finis">✓ ${nb('fini')}</span>` : '';
   LIVE = l; l.forEach((a, i) => { a._i = i; });
-  $('live').innerHTML = l.map((a, i) => `<div class="lv ${etatCls(a)}"><div><b>${esc(a.nom)} <span>${esc(a.prenom)}</span></b><em>${etatTxt(a)}</em>${a.etat === 'encours' || a.etat === 'alarme' ? `<button type="button" class="lvr" data-lr="${i}" title="Ramasser la copie" aria-label="Ramasser la copie"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>` : ''}<button type="button" class="lvx" data-lx="${i}" title="Retirer" aria-label="Retirer">✕</button></div><small>${esc(a.classe)} · ${esc(a.test)}</small></div>`).join('')
+  $('live').innerHTML = l.map((a, i) => `<div class="lv ${etatCls(a)}"><div><b class="lvn" data-ln="${i}" title="Voir ses copies">${esc(a.nom)} <span>${esc(a.prenom)}</span></b><em>${etatTxt(a)}</em>${a.etat === 'encours' || a.etat === 'alarme' ? `<button type="button" class="lvr" data-lr="${i}" title="Ramasser la copie" aria-label="Ramasser la copie"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>` : ''}<button type="button" class="lvx" data-lx="${i}" title="Retirer" aria-label="Retirer">✕</button></div><small>${esc(a.classe)} · ${esc(a.test)}</small>${(a.alertes || []).length ? `<div class="lvdet">${a.alertes.map(t => { const m = /^(\S+)\s+(.*)$/.exec(t) || ['', '', t]; return `<div><span>⚠️ ${esc(m[1])}</span>${esc(m[2])}</div>`; }).join('')}</div>` : ''}</div>`).join('')
     || (S ? '<div class="empty">Aucun élève en test aujourd’hui.</div>' : '');
 }
 
 // Croix : la ligne disparaît tout de suite, et pour tous les appareils (elle revient si l'élève relance ce test)
 let LIVE = [];
-// Historique en grand : clic sur le mot « Historique » ; fermeture par la croix, Échap ou clic sur le fond
-const histGrand = v => { document.body.classList.toggle('histg', v); };
-$('histGo').onclick = () => histGrand(!document.body.classList.contains('histg'));
-$('histGo').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('histGo').click(); } };
-$('histX').onclick = () => histGrand(false);
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('alPop')) $('alPop').remove(); else if (document.body.classList.contains('histg')) histGrand(false); } });
-document.addEventListener('click', e => { if (document.body.classList.contains('histg') && !e.target.closest('.copies') && !e.target.closest('.ov,.wov,#cfOv')) histGrand(false); if ($('alPop') && !e.target.closest('#alPop,.lval')) $('alPop').remove(); });
+document.querySelector('.hcard').addEventListener('click', e => { const g = e.target.closest('[data-ft]'); if (!g || !S) return; if (grandOuvert()) grand(grandOuvert(), false); ouvrirFind(g.dataset.ft, g.dataset.fd); });
+// Encart en grand : clic sur son intitulé ; fermeture par la croix, Échap ou clic sur le fond. Jamais pendant la projection (encarts floutés).
+const grandOuvert = () => document.querySelector('.grand');
+function grand(card, v) {
+  const g = grandOuvert(); if (g && g !== card) g.classList.remove('grand');
+  if (v && document.body.classList.contains('proj')) return;
+  card.classList.toggle('grand', v); document.body.classList.toggle('cardg', !!grandOuvert());
+}
+document.querySelectorAll('h2 .hgo').forEach(h => {
+  const card = h.closest('.card');
+  h.onclick = () => grand(card, !card.classList.contains('grand'));
+  h.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); h.click(); } };
+  const x = card.querySelector('h2 .hx'); if (x) x.onclick = () => grand(card, false);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('alPop')) $('alPop').remove(); else if (grandOuvert() && !document.querySelector('.ov:not([hidden]),#cfOv')) grand(grandOuvert(), false); } });
+document.addEventListener('click', e => { if (grandOuvert() && !e.target.closest('.card,.ov,.wov,#cfOv,#alPop') && e.target.isConnected) grand(grandOuvert(), false); if ($('alPop') && !e.target.closest('#alPop,.lval')) $('alPop').remove(); });
 // Clic sur ⚠️ d'un élève : la liste de ses alertes (heure et raison)
 function alertesPop(el, a) {
   const old = $('alPop'); if (old) { old.remove(); if (old.dataset.k === a.nom + a.prenom + a.test) return; }
@@ -1056,7 +1072,9 @@ function alertesPop(el, a) {
 }
 $('live').addEventListener('click', e => {
   const al = e.target.closest('.lval');
-  if (al) { const a = LIVE[+al.dataset.li]; if (a) alertesPop(al, a); return; }
+  if (al) { const a = LIVE[+al.dataset.li]; if (a) { if ($('live').closest('.grand')) return; alertesPop(al, a); } return; }
+  const nm = e.target.closest('.lvn');
+  if (nm && S) { const a = LIVE[+nm.dataset.ln]; if (a) { if (grandOuvert()) grand(grandOuvert(), false); ouvrirFind(a.nom + ' ' + a.prenom); } return; }
   const r = e.target.closest('[data-lr]');
   if (r && S) {   // 1er clic : « Ramasser ? » (3 s) ; 2e clic : le test de l'élève se valide tel quel dans les 10 s
     const a = LIVE[+r.dataset.lr]; if (!a) return;
@@ -1199,7 +1217,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '04/12/2026 - 12h45';
+const VERSION_PAGE = '04/12/2026 - 13h30';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
@@ -1532,12 +1550,12 @@ function fichierDe(test) {
   return '';
 }
 const b64 = t => btoa(unescape(encodeURIComponent(t))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-async function ouvrirFind(q) {
+async function ouvrirFind(q, date) {
   $('ovFind').hidden = false; $('findQ').value = q || ''; $('findList').innerHTML = '<div class="empty">Chargement…</div>'; $('findN').textContent = '';
   setTimeout(() => $('findQ').focus(), 30);
   const o = await call('recherche');
   if (!o) { $('findList').innerHTML = '<div class="empty">Impossible de charger les copies.</div>'; return; }
-  FIND = o.liste || []; FILTRE = { cl: new Set(), date: '' }; filtresRender(); findRender();
+  FIND = o.liste || []; FILTRE = { cl: new Set(), date: date || '' }; filtresRender(); findRender();
 }
 // Filtres : classes et groupes (un toucher = coché / décoché), date (liste des jours où il y a des copies)
 let FILTRE = { cl: new Set(), date: '' };
