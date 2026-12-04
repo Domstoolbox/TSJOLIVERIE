@@ -590,7 +590,8 @@ td.n{font-family:var(--fm);color:var(--muted)}
 #cfOv .cfw>svg{width:44px;height:44px;fill:none;stroke:#dc2626;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;background:#fee2e2;border-radius:50%;padding:10px;box-sizing:content-box}
 #cfOv p{font:700 17px var(--f);color:#0f172a;margin:12px 0 18px}#cfOv .cfw div{display:flex;gap:10px}
 #cfOv button{flex:1;border:0;border-radius:12px;padding:12px;font:800 15px var(--f);cursor:pointer}#cfOv .cfn{background:#f1f5f9;color:#334155}#cfOv .cfo{background:#dc2626;color:#fff}
-#cfOv button:hover{filter:brightness(.95)}@keyframes cfin{from{opacity:0}}
+#cfOv button:hover{filter:brightness(.95)}
+#cfOv.enr .cfw>svg{stroke:#1d4ed8;background:#dbeafe}#cfOv.enr .cfo{background:#1d4ed8}#cfOv ul{text-align:left;margin:-8px 0 16px;padding-left:20px;font:500 14px var(--f);color:#334155;max-height:40vh;overflow:auto}#cfOv li{margin:3px 0}@keyframes cfin{from{opacity:0}}
 svg.poub{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
 </style>
 </head>
@@ -1153,10 +1154,11 @@ $('setPane').addEventListener('click', e => {
 });
 // Confirmation commune à toutes les corbeilles : « Confirmer la suppression ? » OUI / NON (Entrée = OUI, Échap = NON)
 const POUB = '<svg class="poub" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/></svg>';
-function confirmer(txt) {
+const DISQ = '<svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/></svg>';
+function confirmer(txt, liste) {   // liste (facultative) : détail des changements → fenêtre « Enregistrer » en bleu
   return new Promise(ok => {
-    const o = document.createElement('div'); o.id = 'cfOv';
-    o.innerHTML = `<div class="cfw" role="alertdialog" aria-modal="true">${POUB}<p>${esc(txt || 'Confirmer la suppression ?')}</p><div><button type="button" class="cfn">NON</button><button type="button" class="cfo">OUI</button></div></div>`;
+    const o = document.createElement('div'); o.id = 'cfOv'; if (liste) o.className = 'enr';
+    o.innerHTML = `<div class="cfw" role="alertdialog" aria-modal="true">${liste ? DISQ : POUB}<p>${esc(txt || 'Confirmer la suppression ?')}</p>${liste ? '<ul>' + liste.map(l => '<li>' + esc(l) + '</li>').join('') + '</ul>' : ''}<div><button type="button" class="cfn">NON</button><button type="button" class="cfo">OUI</button></div></div>`;
     const fin = v => { removeEventListener('keydown', kd, true); o.remove(); ok(v); };
     const kd = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fin(false); } else if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); fin(true); } };
     o.querySelector('.cfo').onclick = () => fin(true); o.querySelector('.cfn').onclick = () => fin(false); o.onclick = e => { if (e.target === o) fin(false); };
@@ -1165,7 +1167,7 @@ function confirmer(txt) {
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '01/12/2026 - 18h20';
+const VERSION_PAGE = '04/12/2026 - 08h30';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
@@ -1179,7 +1181,27 @@ $('btnRaz').onclick = async () => {
     $('ovSet').hidden = true;
   }
 };
-async function enregistrerClasses(fermer) {
+// Roue dentée → « Enregistrer » : liste des changements par rapport au tableau de bord
+function changementsClasses(clean) {
+  const L = [], av = S.classes || [], cle = e => (e.nom + ' ' + (e.prenom || '')).trim().toUpperCase(), nomE = e => ((e.prenom || '') + ' ' + e.nom).trim();
+  clean.forEach(c => {
+    const a = av.find(x => String(x.nom || '').trim().toUpperCase() === c.nom.toUpperCase());
+    if (!a) { L.push('Nouvelle classe ' + c.nom + ' (' + c.eleves.length + ' élève' + (c.eleves.length > 1 ? 's' : '') + ')'); return; }
+    if (a.nom !== c.nom) L.push('Classe ' + a.nom + ' renommée ' + c.nom);
+    const ancien = {}; (a.eleves || []).forEach(e => { ancien[cle(e)] = e; });
+    const vu = {}, aj = [], mo = [];
+    c.eleves.forEach(e => { const k = cle(e), o = ancien[k]; vu[k] = 1; if (!o) aj.push(e); else if (Object.keys(Object.assign({}, o, e)).some(x => String(o[x] == null ? '' : o[x]) !== String(e[x] == null ? '' : e[x]))) mo.push(nomE(e)); });
+    const reste = (a.eleves || []).filter(e => !vu[cle(e)]);   // prénom ou nom corrigé : même badge ou même nom → modification
+    for (let j = aj.length - 1; j >= 0; j--) { const e = aj[j], k = reste.findIndex(o => (e.badge && o.badge === e.badge) || o.nom === e.nom); if (k >= 0) { reste.splice(k, 1); aj.splice(j, 1); mo.unshift(nomE(e)); } }
+    const su = reste.map(nomE);
+    if (aj.length) L.push(c.nom + ' : ajout de ' + aj.map(nomE).join(', '));
+    if (su.length) L.push(c.nom + ' : suppression de ' + su.join(', '));
+    if (mo.length) L.push(c.nom + ' : modification de ' + mo.join(', '));
+  });
+  av.forEach(a => { if (!clean.some(c => c.nom.toUpperCase() === String(a.nom || '').trim().toUpperCase())) L.push('Classe ' + a.nom + ' supprimée'); });
+  return L;
+}
+async function enregistrerClasses(fermer, demander) {
   const clean = draft.map(c => ({ nom: String(c.nom || '').trim(), eleves: triEleves(c.eleves.filter(e => String(e.nom || '').trim()).map(e => Object.assign({}, e, { nom: String(e.nom).trim().toLocaleUpperCase('fr-FR'), prenom: String(e.prenom || '').trim() }))) })).filter(c => c.nom);
   const dbl = clean.map(c => c.nom.toUpperCase()).filter((n, i, a) => a.indexOf(n) !== i);
   if (dbl.length) { const t = 'Deux classes portent le même nom : ' + dbl[0] + '.'; $('setInfo').innerHTML = '<b style="color:var(--red)">' + esc(t) + '</b>'; return t; }
@@ -1193,16 +1215,21 @@ async function enregistrerClasses(fermer) {
       if (b) vus[b] = e.nom;
     }
   }
-  $('setSave').disabled = true;
+  if (demander) {
+    const L = changementsClasses(clean);
+    if (!L.length) { $('ovSet').hidden = true; toast('Aucune modification'); return true; }
+    if (!(await confirmer('Enregistrer ces modifications ?', L))) return false;
+  }
+  const sb = $('setSave'); sb.disabled = true; sb.textContent = 'Enregistrement…'; $('setInfo').textContent = 'Enregistrement en cours, patiente quelques secondes…';
   const o = await call('classes', { classes: clean });
-  $('setSave').disabled = false;
-  if (!o) return 'Enregistrement impossible';
+  sb.disabled = false; sb.textContent = 'Enregistrer';
+  if (!o) { $('setInfo').innerHTML = '<b style="color:var(--red)">Enregistrement impossible : réessaie.</b>'; return 'Enregistrement impossible'; }
   $('setInfo').textContent = '';
   if (fermer) $('ovSet').hidden = true;
   toast('Classes et élèves enregistrés');
   return true;
 }
-$('setSave').onclick = () => enregistrerClasses(true);
+$('setSave').onclick = () => enregistrerClasses(true, true);
 
 // ---------- Fabrique de carte d'agent scientifique (roue dentée → icône carte d'un élève) ----------
 // La photo (webcam ou fichier) reste dans le navigateur : elle n'est enregistrée nulle part.
