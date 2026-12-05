@@ -610,6 +610,18 @@ td.n{font-family:var(--fm);color:var(--muted)}
 #cfOv p{font:700 17px var(--f);color:#0f172a;margin:12px 0 18px}#cfOv .cfw div{display:flex;gap:10px}
 #cfOv button{flex:1;border:0;border-radius:12px;padding:12px;font:800 15px var(--f);cursor:pointer}#cfOv .cfn{background:#f1f5f9;color:#334155}#cfOv .cfo{background:#dc2626;color:#fff}
 #cfOv button:hover{filter:brightness(.95)}
+table.nt .acts button.ntmail{width:auto!important;padding:0 8px!important;background:#1d4ed8!important;color:#fff!important;border-color:#1d4ed8!important;font:700 12px var(--f)!important;white-space:nowrap}table.nt .acts button.ntmail:hover{background:#1e40af!important}
+#mlOv{position:fixed;inset:0;z-index:960;background:rgba(15,23,42,.55);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:14px}
+#mlOv .mlw{margin:auto 0;background:#fff;border-radius:18px;width:min(640px,100%);padding:18px;box-shadow:0 30px 80px rgba(0,0,0,.35);font-family:var(--f)}
+#mlOv h3{margin:0 0 10px;font:800 18px var(--fh);color:#1e3a8a}
+#mlOv .mll{max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:12px}
+#mlOv label{display:grid;grid-template-columns:24px minmax(0,1fr) minmax(0,1.3fr);gap:8px;align-items:center;padding:7px 10px;border-top:1px solid #eef0f4;font-size:13.5px;cursor:pointer}#mlOv label:first-child{border-top:0}
+#mlOv label span{color:#475569;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#mlOv label.off{opacity:.6;cursor:default}
+#mlOv i.ko{color:#b91c1c;font-style:normal;font-weight:700}#mlOv i.dj{color:#c2410c;font-style:normal;font-size:12px}
+#mlOv label.sent{background:#f0fdf4}#mlOv label.sent span::after{content:" ✅"}#mlOv label.err{background:#fef2f2}#mlOv label.err span::after{content:" ❌"}
+#mlOv details{margin-top:10px;font-size:13px}#mlOv pre{white-space:pre-wrap;background:#f8fafc;border-radius:10px;padding:10px;font:13px var(--f)}
+#mlOv .mlm{min-height:18px;margin:10px 0;font-size:13.5px;color:#334155}
+#mlOv .mlb{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}#mlOv .mlb button{border:0;border-radius:10px;padding:9px 14px;font:700 14px var(--f);cursor:pointer;background:#e2e8f0;color:#334155}#mlOv .mlb .go{background:#1d4ed8;color:#fff}#mlOv button:disabled{opacity:.5;cursor:default}
 #cfOv.enr .cfw>svg{stroke:#1d4ed8;background:#dbeafe}#cfOv.enr .cfo{background:#1d4ed8}#cfOv ul{text-align:left;margin:-8px 0 16px;padding-left:20px;font:500 14px var(--f);color:#334155;max-height:40vh;overflow:auto}#cfOv li{margin:3px 0}@keyframes cfin{from{opacity:0}}
 svg.poub{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
 
@@ -1240,7 +1252,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '05/12/2026 - 15h15';
+const VERSION_PAGE = '05/12/2026 - 16h10';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
@@ -2283,7 +2295,7 @@ function ntCalcul(liste, carnet, c) {
   });
   return { classe: c.nom, eleves, tests, carnet };
 }
-const ntIco = { copy: '<svg viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/></svg>', del: '<svg viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/></svg>' };
+const ntIco = { mail: '<svg viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>', copy: '<svg viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/></svg>', del: '<svg viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/></svg>' };
 // Case « recopié sur École Directe » : verte quand cochée ; « à revoir » si une note a changé depuis
 function ntFaitHtml(T, j) {
   const h = NT.carnet.fait && NT.carnet.fait[T.t], revoir = h && T.dern > h;
@@ -2293,7 +2305,7 @@ function ntRender() {
   const N = NT, w = $('ntWrap'); if (!N) return;
   $('ntT').textContent = 'Notes · ' + N.classe;
   if (!N.tests.length) { w.innerHTML = '<div class="ntvide">Aucune note pour cette classe.</div>'; return; }
-  w.innerHTML = `<table class="nt"><thead><tr><th class="el">Élève</th>${N.tests.map((T, j) => `<th colspan="2"><span class="ttl">${esc(T.t)}</span>${ntFaitHtml(T, j)}<select class="ntrg" data-rg="${j}" title="Note retenue quand l’élève a fait le test plusieurs fois" aria-label="Note retenue">${[['meilleure', 'Meilleure'], ['derniere', 'Dernière'], ['premiere', 'Première'], ['moyenne', 'Moyenne']].map(([v, t]) => `<option value="${v}"${T.regle === v ? ' selected' : ''}>${t}</option>`).join('')}</select><span class="acts"><button type="button" data-cp="${j}" title="Copier la colonne pour École Directe" aria-label="Copier la colonne">${ntIco.copy}</button><button type="button" data-sp="${j}" title="Supprimer la colonne" aria-label="Supprimer la colonne">${ntIco.del}</button></span></th>`).join('')}</tr></thead><tbody>` +
+  w.innerHTML = `<table class="nt"><thead><tr><th class="el">Élève</th>${N.tests.map((T, j) => `<th colspan="2"><span class="ttl">${esc(T.t)}</span>${ntFaitHtml(T, j)}<select class="ntrg" data-rg="${j}" title="Note retenue quand l’élève a fait le test plusieurs fois" aria-label="Note retenue">${[['meilleure', 'Meilleure'], ['derniere', 'Dernière'], ['premiere', 'Première'], ['moyenne', 'Moyenne']].map(([v, t]) => `<option value="${v}"${T.regle === v ? ' selected' : ''}>${t}</option>`).join('')}</select><span class="acts"><button type="button" class="ntmail" data-ml="${j}" title="Envoyer à chaque élève sa copie par e-mail" aria-label="Envoyer par e-mail">✉️ Mail</button><button type="button" data-cp="${j}" title="Copier la colonne pour École Directe" aria-label="Copier la colonne">${ntIco.copy}</button><button type="button" data-sp="${j}" title="Supprimer la colonne" aria-label="Supprimer la colonne">${ntIco.del}</button></span></th>`).join('')}</tr></thead><tbody>` +
     N.eleves.map((x, i) => `<tr><td class="el"><b>${esc(String(x.nom).toUpperCase())}</b> ${esc(x.prenom)}</td>${N.tests.map((T, j) => { const c = T.cells[x.k] || { v: '' }; return `<td class="v${c.bl ? ' bl' : ''}${c.mn ? ' mn' : ''}${c.ch ? ' ch' : ''}${/^abs$/i.test(c.v) ? ' abs' : ''}" data-i="${i}" data-j="${j}">${esc(c.v)}${c.n > 1 ? `<sup class="ntx">×${c.n}</sup>` : ''}</td><td class="dt">${esc(c.d || '')}</td>`; }).join('')}</tr>`).join('') + '</tbody></table>';
 }
 async function ntOuvrir() {
@@ -2391,6 +2403,8 @@ $('ntWrap').addEventListener('click', async e => {
     ntCopier(j, 0, N.eleves.length - 1);
     return;
   }
+  const ml = e.target.closest('[data-ml]');
+  if (ml) { mailColonne(N.tests[+ml.dataset.ml]); return; }
   const sp = e.target.closest('[data-sp]');
   if (sp) {   // 1er clic : « Supprimer ? » (3 s) ; 2e clic : la colonne disparaît
     const T = N.tests[+sp.dataset.sp];
@@ -2524,6 +2538,69 @@ $('findLot').onclick = async () => {
   } catch (e) { toast('Le PDF n’a pas pu être créé'); }
   LOT_EN_COURS = false; bt.disabled = false; bt.textContent = '📚 Un seul PDF';
 };
+// ---------- ✉️ Envoyer à chaque élève sa copie par e-mail (copie retenue dans le relevé ; mail sobre, objet = intitulé de la colonne) ----------
+const octetsB64 = b => { let s = ''; const u = new Uint8Array(b); for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+function mailTexte(t, cp) {
+  const m = / - (.+)$/.exec(t), base = m ? t.slice(0, m.index) : t, part = m ? ' (partie' + (/[&,]/.test(m[1]) ? 's ' : ' ') + m[1] + ')' : '';
+  const quoi = /^CERTIFICAT/i.test(base) ? 'votre ' + base.replace(/^CERTIFICAT\s*/i, 'certificat ') : 'votre copie du ' + base + part;
+  return `Bonjour,\n\nEn pièce jointe, vous trouverez ${quoi} du ${cp.date}.\n\nL’adresse {ADRESSE} n’accepte pas de réponse : elle sert uniquement à l’envoi automatique des copies.\n`;
+}
+async function mailColonne(T) {
+  const N = NT, k = S && S.classes.find(x => x.nom === N.classe); if (!k || LOT_EN_COURS) return;
+  const f = await call('recherche'); if (!f) { toast('Copies introuvables'); return; }
+  const J = await call('mailJournal', { classe: N.classe, objet: T.t }); if (!J) { toast('Script à redéployer pour envoyer les mails'); return; }
+  const W = ntSansPartielles(f.liste || []).filter(c => c.classe === N.classe && ntCol(c) === T.t);
+  const L = N.eleves.map(x => {
+    const e = k.eleves.find(y => cleNom(y.nom, y.prenom) === x.k) || {}, l = W.filter(c => cleNom(c.nom, c.prenom) === x.k), ms = (T.cells[x.k] || {}).ms;
+    let cp = ms > 0 ? l.find(c => ntMs(c) === ms) : null;
+    if (!cp && l.length) cp = l.reduce((o, c) => (sur20(c) || 0) > (sur20(o) || 0) ? c : o);
+    const email = String(e.email || '').trim(), deja = (J.deja || {})[cleNom(x.nom, x.prenom)] || '';
+    return { x, email, cp, deja, ok: !!(email && cp && !mailBad(email)) };
+  });
+  const o = document.createElement('div'); o.id = 'mlOv';
+  const etat = r => !r.cp ? '<i class="ko">pas de copie</i>' : !r.email ? '<i class="ko">pas d’adresse</i>' : mailBad(r.email) ? '<i class="ko">adresse mal écrite</i>' : esc(r.email) + (r.deja ? ` <i class="dj">déjà envoyé le ${esc(r.deja)}</i>` : '');
+  o.innerHTML = `<div class="mlw" role="dialog" aria-modal="true"><h3>✉️ Envoyer « ${esc(T.t)} » · ${esc(N.classe)}</h3>
+    <div class="mll">${L.map((r, i) => `<label class="${r.ok ? '' : 'off'}"><input type="checkbox" data-mi="${i}" ${r.ok && !r.deja ? 'checked' : ''} ${r.ok ? '' : 'disabled'}><b>${esc(r.x.nom)} ${esc(r.x.prenom)}</b><span>${etat(r)}</span></label>`).join('')}</div>
+    <details><summary>Voir le message</summary><pre>${esc('Objet : ' + T.t + '\n\n' + mailTexte(T.t, { date: 'JJ/MM/AAAA' }).replace('{ADRESSE}', 'de ce Google Sheet'))}</pre></details>
+    <p class="mlm">${J.reste != null ? 'Envois encore possibles aujourd’hui : ' + J.reste : ''}</p>
+    <div class="mlb"><button type="button" data-a="x">Fermer</button><button type="button" data-a="essai">M’envoyer un essai</button><button type="button" data-a="go" class="go">Envoyer</button></div></div>`;
+  document.body.appendChild(o);
+  const coches = () => [...o.querySelectorAll('[data-mi]:checked')].map(c => L[+c.dataset.mi]);
+  const maj = () => { o.querySelector('[data-a=go]').textContent = 'Envoyer (' + coches().length + ')'; };
+  o.addEventListener('change', maj); maj();
+  const msg = t => { o.querySelector('.mlm').innerHTML = t; };
+  const un = async (r, essai) => {
+    const cert = /^(CERTIFICAT|DS )/i.test(r.cp.test);
+    const url = encodeURI(fichierDe(r.cp.test)) + (cert ? '#regen=' + b64(r.cp.regen) : '#cle=' + encodeURIComponent(r.cp.cle));
+    const b = await copiePdfOctets(url, cert); if (!b) return 'PDF non refait';
+    const fichier = (T.t + '_' + r.x.nom + '_' + r.x.prenom).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w-]+/g, '_').slice(0, 90) + '.pdf';
+    const rr = await call('mail', { to: r.email, essai: essai ? '1' : '', objet: T.t, texte: mailTexte(T.t, r.cp), fichier, pdf: octetsB64(b), classe: N.classe, nom: r.x.nom, prenom: r.x.prenom });
+    return rr && rr.ok ? '' : 'envoi refusé';
+  };
+  let occupe = false;
+  o.addEventListener('click', async e => {
+    const a = e.target.closest('[data-a]'); if (!a || occupe) return;
+    if (a.dataset.a === 'x') { o.remove(); return; }
+    const C = coches(); if (!C.length) { msg('<b>Coche au moins un élève.</b>'); return; }
+    if (a.dataset.a === 'essai') {
+      occupe = true; msg('Préparation de l’essai (copie de ' + esc(C[0].x.prenom) + ')…');
+      const err = await un(C[0], true); occupe = false;
+      msg(err ? '<b>Essai non envoyé : ' + esc(err) + '.</b>' : '✅ Essai envoyé à l’adresse du Google Sheet (copie de ' + esc(C[0].x.prenom + ' ' + C[0].x.nom) + ').');
+      return;
+    }
+    if (!(await confirmer('Envoyer ' + C.length + ' mail' + (C.length > 1 ? 's' : '') + ' ?', C.map(r => r.x.nom + ' ' + r.x.prenom + ' → ' + r.email)))) return;
+    occupe = true; LOT_EN_COURS = true; o.querySelectorAll('button,input').forEach(x => x.disabled = true);
+    const ko = [];
+    for (let i = 0; i < C.length; i++) {
+      msg(`Envoi ${i + 1} / ${C.length} : ${esc(C[i].x.prenom)} ${esc(C[i].x.nom)}…`);
+      const err = await un(C[i], false); if (err) ko.push(C[i].x.nom + ' ' + C[i].x.prenom + ' (' + err + ')');
+      const lab = o.querySelector(`[data-mi="${L.indexOf(C[i])}"]`).closest('label'); lab.classList.add(err ? 'err' : 'sent');
+    }
+    occupe = false; LOT_EN_COURS = false;
+    o.querySelector('[data-a=x]').disabled = false;
+    msg(ko.length ? `<b>${C.length - ko.length} envoyé${C.length - ko.length > 1 ? 's' : ''}, ${ko.length} non envoyé${ko.length > 1 ? 's' : ''} :</b> ${esc(ko.join(' ; '))}` : `✅ ${C.length} mail${C.length > 1 ? 's' : ''} envoyé${C.length > 1 ? 's' : ''}.`);
+  });
+}
 // Page de garde : test, classe, date, liste des élèves et notes, moyenne, plus haute et plus basse
 async function pageDeGarde(doc, R, StandardFonts, rgb) {
   const f = await doc.embedFont(StandardFonts.Helvetica), fb = await doc.embedFont(StandardFonts.HelveticaBold);
