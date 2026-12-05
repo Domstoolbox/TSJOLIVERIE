@@ -523,6 +523,7 @@ td.n{font-family:var(--fm);color:var(--muted)}
 .erow.h{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .erow input{height:36px;border:1px solid #d3d7e2;border-radius:8px;padding:0 10px;font:500 14px var(--f);min-width:0}
 .erow input.nom{text-transform:uppercase;font-weight:700}
+.erow input.mail{grid-column:1/-1;height:32px;font-size:13px;color:#334155;background:#f8fafc;margin-top:-2px}.erow input.mail.bad{border-color:#dc2626;background:#fef2f2;color:#b91c1c}
 .erow .sw{width:44px;height:36px;border-radius:8px;border:0}
 .erow .sw.ok{background:#16a34a} .erow .sw.no{background:#dc2626}
 .erow .del{width:40px;height:36px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--red);font-size:18px}
@@ -1186,6 +1187,8 @@ $('students').addEventListener('click', async e => {
 
 // ---------- Roue dentée : classes et élèves ----------
 let draft = null, curTab = 0;
+// Adresse e-mail mal écrite (vide = permis) : case en rouge, enregistrement refusé
+const mailBad = v => !!String(v || '').trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(v).trim());
 $('btnGear').onclick = () => {
   if (!S) { askLogin(''); return; }
   draft = JSON.parse(JSON.stringify(S.classes)); curTab = 0; $('setInfo').textContent = ''; $('setVer').innerHTML = 'Page : ' + VERSION_PAGE + '<br>Script : ' + esc(S.version || 'ancienne version'); renderSet(); $('ovSet').hidden = false;
@@ -1197,7 +1200,7 @@ function renderSet() {
   if (!c) { $('setPane').innerHTML = '<div class="empty">Aucune classe. Clique sur « Ajouter une classe ».</div>'; return; }
   $('setPane').innerHTML = `<div class="crow"><input id="clsName" value="${esc(c.nom)}" aria-label="Nom de la classe" placeholder="Nom de la classe"><button type="button" class="btn dan" id="delCls">${POUB} Supprimer la classe</button></div>
     <div class="erows"><div class="erow h"><span>NOM</span><span>Prénom</span><span>N° de badge</span><span>Groupe</span><span>PAP</span><span>Statut</span><span></span><span></span></div>` +
-    c.eleves.map((e, i) => `<div class="erow" data-i="${i}"><input class="nom" data-f="nom" value="${esc(e.nom)}" aria-label="NOM"><input data-f="prenom" value="${esc(e.prenom)}" aria-label="Prénom"><input data-f="badge" value="${esc(e.badge || '')}" aria-label="N° de badge" inputmode="numeric" maxlength="6" placeholder="000000" style="font-family:var(--fm)"><button type="button" class="grp g${e.groupe === 'B' ? 'B' : 'A'}" data-grp title="Groupe (clic pour changer)" aria-label="Groupe ${e.groupe === 'B' ? 'B' : 'A'}">${e.groupe === 'B' ? 'B' : 'A'}</button><button type="button" class="pap${e.pap ? ' on' : ''}" data-pap title="${e.pap ? 'Bénéficie d’un PAP' : 'Pas de PAP'} (clic pour changer)" aria-label="PAP : ${e.pap ? 'oui' : 'non'}" aria-pressed="${!!e.pap}">PAP</button><button type="button" class="sw ${e.ok ? 'ok' : 'no'}" data-sw title="${e.ok ? 'Autorisé' : 'Bloqué'}" aria-label="${e.ok ? 'Autorisé' : 'Bloqué'}"></button><button type="button" class="crd" data-crd title="Fabriquer la carte de l’élève" aria-label="Fabriquer la carte"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.2"/><circle cx="8" cy="11" r="2.2"/><path d="M4.8 16.2c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M14 10h4.5M14 13.5h3"/></svg></button><button type="button" class="del" data-del title="Supprimer cet élève" aria-label="Supprimer">${POUB}</button></div>`).join('') +
+    c.eleves.map((e, i) => `<div class="erow" data-i="${i}"><input class="nom" data-f="nom" value="${esc(e.nom)}" aria-label="NOM"><input data-f="prenom" value="${esc(e.prenom)}" aria-label="Prénom"><input data-f="badge" value="${esc(e.badge || '')}" aria-label="N° de badge" inputmode="numeric" maxlength="6" placeholder="000000" style="font-family:var(--fm)"><button type="button" class="grp g${e.groupe === 'B' ? 'B' : 'A'}" data-grp title="Groupe (clic pour changer)" aria-label="Groupe ${e.groupe === 'B' ? 'B' : 'A'}">${e.groupe === 'B' ? 'B' : 'A'}</button><button type="button" class="pap${e.pap ? ' on' : ''}" data-pap title="${e.pap ? 'Bénéficie d’un PAP' : 'Pas de PAP'} (clic pour changer)" aria-label="PAP : ${e.pap ? 'oui' : 'non'}" aria-pressed="${!!e.pap}">PAP</button><button type="button" class="sw ${e.ok ? 'ok' : 'no'}" data-sw title="${e.ok ? 'Autorisé' : 'Bloqué'}" aria-label="${e.ok ? 'Autorisé' : 'Bloqué'}"></button><button type="button" class="crd" data-crd title="Fabriquer la carte de l’élève" aria-label="Fabriquer la carte"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.2"/><circle cx="8" cy="11" r="2.2"/><path d="M4.8 16.2c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M14 10h4.5M14 13.5h3"/></svg></button><button type="button" class="del" data-del title="Supprimer cet élève" aria-label="Supprimer">${POUB}</button><input class="mail${mailBad(e.email) ? ' bad' : ''}" data-f="email" type="email" value="${esc(e.email || '')}" aria-label="Adresse e-mail" placeholder="Adresse e-mail de l’élève" autocomplete="off" spellcheck="false"></div>`).join('') +
     `</div><div style="margin-top:10px"><button type="button" class="btn sec" id="addStu">＋ Ajouter un élève</button></div>`;
 }
 $('setTabs').addEventListener('click', e => {
@@ -1208,6 +1211,7 @@ $('setPane').addEventListener('input', e => {
   const c = draft[curTab];
   if (e.target.id === 'clsName') { c.nom = e.target.value; const t = $('setTabs').querySelector('.tab.on span'); if (t) t.textContent = c.nom || 'Sans nom'; return; }
   const r = e.target.closest('[data-i]'); if (r && e.target.dataset.f) c.eleves[+r.dataset.i][e.target.dataset.f] = e.target.value;
+  if (e.target.dataset.f === 'email') e.target.classList.toggle('bad', mailBad(e.target.value));
 });
 $('setPane').addEventListener('click', e => {
   const c = draft[curTab];
@@ -1236,7 +1240,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '04/12/2026 - 17h30';
+const VERSION_PAGE = '05/12/2026 - 15h15';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
@@ -1282,6 +1286,8 @@ async function enregistrerClasses(fermer, demander) {
       if (b && !/^\d{6}$/.test(b)) { const t = c.nom + ' · ' + e.nom + ' : le badge doit avoir 6 chiffres.'; $('setInfo').innerHTML = '<b style="color:var(--red)">' + esc(t) + '</b>'; return t; }
       if (b && vus[b]) { const t = c.nom + ' : ' + vus[b] + ' et ' + e.nom + ' ont le même badge.'; $('setInfo').innerHTML = '<b style="color:var(--red)">' + esc(t) + '</b>'; return t; }
       if (b) vus[b] = e.nom;
+      e.email = String(e.email || '').trim();
+      if (mailBad(e.email)) { const t = c.nom + ' · ' + e.nom + ' : adresse e-mail mal écrite (' + e.email + ').'; $('setInfo').innerHTML = '<b style="color:var(--red)">' + esc(t) + '</b>'; return t; }
     }
   }
   if (demander) {
