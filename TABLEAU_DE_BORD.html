@@ -867,6 +867,7 @@ async function call(action, extra) {
       if (o.err === 'mdp') { S = null; render(); askLogin(mdp ? 'Mot de passe refusé.' : ''); setSync('ko', 'Non connecté'); }
       else if (o.err === 'action') { setSync('ko', 'Script à redéployer'); if (!call.avert) { call.avert = 1; toast('Le script du Google Sheet est trop ancien : redéployez-le (Gérer les déploiements → Nouvelle version)'); } }   // action inconnue du script en ligne
       else setSync('ko', 'Erreur : ' + o.err);
+      call.err = o.err;
       return null;
     }
     if (o.liste) { setSync('ok', '' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })); return o; }   // recherche de copies
@@ -880,7 +881,7 @@ async function call(action, extra) {
     setSync('ok', '' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }));
     return o;
   } catch (e) {
-    setSync('ko', 'Hors ligne');
+    setSync('ko', 'Hors ligne'); call.err = 'pas de réponse du script (autorisation d’envoyer des e-mails à donner, ou script à redéployer)';
     return null;
   } finally { busy--; if (!lecture) MODIFS_EN_COURS--; clearTimeout(attTm); if (attEl) attEl.remove(); }
 }
@@ -1252,7 +1253,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '05/12/2026 - 16h10';
+const VERSION_PAGE = '05/12/2026 - 16h20';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
@@ -2574,8 +2575,9 @@ async function mailColonne(T) {
     const url = encodeURI(fichierDe(r.cp.test)) + (cert ? '#regen=' + b64(r.cp.regen) : '#cle=' + encodeURIComponent(r.cp.cle));
     const b = await copiePdfOctets(url, cert); if (!b) return 'PDF non refait';
     const fichier = (T.t + '_' + r.x.nom + '_' + r.x.prenom).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w-]+/g, '_').slice(0, 90) + '.pdf';
+    call.err = '';
     const rr = await call('mail', { to: r.email, essai: essai ? '1' : '', objet: T.t, texte: mailTexte(T.t, r.cp), fichier, pdf: octetsB64(b), classe: N.classe, nom: r.x.nom, prenom: r.x.prenom });
-    return rr && rr.ok ? '' : 'envoi refusé';
+    return rr && rr.ok ? '' : (call.err === 'action' ? 'script pas encore redéployé' : call.err || 'envoi refusé');
   };
   let occupe = false;
   o.addEventListener('click', async e => {
