@@ -617,6 +617,7 @@ table.nt .acts button.ntmail{width:auto!important;padding:0 8px!important;backgr
 #mlOv .mll{max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:12px}
 #mlOv label{display:grid;grid-template-columns:24px minmax(0,1fr) minmax(0,1.3fr);gap:8px;align-items:center;padding:7px 10px;border-top:1px solid #eef0f4;font-size:13.5px;cursor:pointer}#mlOv label:first-child{border-top:0}
 #mlOv label span{color:#475569;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#mlOv label.off{opacity:.6;cursor:default}
+#mlOv label.mlt{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:#f8fafc}#mlOv label.mlt b{color:#1e3a8a}#mlOv label.mlt span{text-align:right}
 #mlOv i.ko{color:#b91c1c;font-style:normal;font-weight:700}#mlOv i.dj{color:#c2410c;font-style:normal;font-size:12px}
 #mlOv label.sent{background:#f0fdf4}#mlOv label.sent span::after{content:" ✅"}#mlOv label.err{background:#fef2f2}#mlOv label.err span::after{content:" ❌"}
 #mlOv details{margin-top:10px;font-size:13px}#mlOv pre{white-space:pre-wrap;background:#f8fafc;border-radius:10px;padding:10px;font:13px var(--f)}
@@ -630,6 +631,9 @@ svg.poub{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;str
 #att4 div{display:flex;align-items:center;gap:16px;background:#fff;color:#0f172a;font:700 clamp(1.05rem,3.4vw,1.35rem) system-ui,-apple-system,"Segoe UI",sans-serif;padding:20px 28px 20px 22px;border-radius:20px;box-shadow:0 24px 60px rgba(15,23,42,.28),0 0 0 1px rgba(15,23,42,.06);animation:att4pop .22s cubic-bezier(.2,.9,.3,1.3)}
 #att4 div::before{content:"";flex:none;width:30px;height:30px;border-radius:50%;background:conic-gradient(from 0deg,rgba(99,102,241,0),#6366f1 70%,#a855f7);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));animation:att4rot .8s linear infinite}
 @keyframes att4rot{to{transform:rotate(360deg)}}@keyframes att4in{from{opacity:0}}@keyframes att4pop{from{transform:scale(.92);opacity:0}}
+
+/* Relevé de notes : pas de marge latérale dans la zone qui défile, sinon la colonne « Élève » collée laisse voir les colonnes qui passent dessous */
+.wbody.ntbody{padding-left:0!important;padding-right:0!important}
 </style>
 </head>
 <body>
@@ -1253,7 +1257,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '05/12/2026 - 16h20';
+const VERSION_PAGE = '05/12/2026 - 17h10';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
@@ -2306,7 +2310,7 @@ function ntRender() {
   const N = NT, w = $('ntWrap'); if (!N) return;
   $('ntT').textContent = 'Notes · ' + N.classe;
   if (!N.tests.length) { w.innerHTML = '<div class="ntvide">Aucune note pour cette classe.</div>'; return; }
-  w.innerHTML = `<table class="nt"><thead><tr><th class="el">Élève</th>${N.tests.map((T, j) => `<th colspan="2"><span class="ttl">${esc(T.t)}</span>${ntFaitHtml(T, j)}<select class="ntrg" data-rg="${j}" title="Note retenue quand l’élève a fait le test plusieurs fois" aria-label="Note retenue">${[['meilleure', 'Meilleure'], ['derniere', 'Dernière'], ['premiere', 'Première'], ['moyenne', 'Moyenne']].map(([v, t]) => `<option value="${v}"${T.regle === v ? ' selected' : ''}>${t}</option>`).join('')}</select><span class="acts"><button type="button" class="ntmail" data-ml="${j}" title="Envoyer à chaque élève sa copie par e-mail" aria-label="Envoyer par e-mail">✉️ Mail</button><button type="button" data-cp="${j}" title="Copier la colonne pour École Directe" aria-label="Copier la colonne">${ntIco.copy}</button><button type="button" data-sp="${j}" title="Supprimer la colonne" aria-label="Supprimer la colonne">${ntIco.del}</button></span></th>`).join('')}</tr></thead><tbody>` +
+  w.innerHTML = `<table class="nt"><thead><tr><th class="el">Élève</th>${N.tests.map((T, j) => `<th colspan="2"><span class="ttl">${esc(T.t)}</span>${ntFaitHtml(T, j)}<select class="ntrg" data-rg="${j}" title="Note retenue quand l’élève a fait le test plusieurs fois" aria-label="Note retenue">${[['meilleure', 'Meilleure'], ['derniere', 'Dernière'], ['premiere', 'Première'], ['moyenne', 'Moyenne']].map(([v, t]) => `<option value="${v}"${T.regle === v ? ' selected' : ''}>${t}</option>`).join('')}</select><span class="acts"><button type="button" class="ntmail" data-ml="${j}" title="Envoyer à chaque élève sa copie par e-mail" aria-label="Envoyer par e-mail"><svg viewBox="0 0 24 24" style="stroke:#fff"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>Mail</button><button type="button" data-cp="${j}" title="Copier la colonne pour École Directe" aria-label="Copier la colonne">${ntIco.copy}</button><button type="button" data-sp="${j}" title="Supprimer la colonne" aria-label="Supprimer la colonne">${ntIco.del}</button></span></th>`).join('')}</tr></thead><tbody>` +
     N.eleves.map((x, i) => `<tr><td class="el"><b>${esc(String(x.nom).toUpperCase())}</b> ${esc(x.prenom)}</td>${N.tests.map((T, j) => { const c = T.cells[x.k] || { v: '' }; return `<td class="v${c.bl ? ' bl' : ''}${c.mn ? ' mn' : ''}${c.ch ? ' ch' : ''}${/^abs$/i.test(c.v) ? ' abs' : ''}" data-i="${i}" data-j="${j}">${esc(c.v)}${c.n > 1 ? `<sup class="ntx">×${c.n}</sup>` : ''}</td><td class="dt">${esc(c.d || '')}</td>`; }).join('')}</tr>`).join('') + '</tbody></table>';
 }
 async function ntOuvrir() {
@@ -2561,13 +2565,21 @@ async function mailColonne(T) {
   const o = document.createElement('div'); o.id = 'mlOv';
   const etat = r => !r.cp ? '<i class="ko">pas de copie</i>' : !r.email ? '<i class="ko">pas d’adresse</i>' : mailBad(r.email) ? '<i class="ko">adresse mal écrite</i>' : esc(r.email) + (r.deja ? ` <i class="dj">déjà envoyé le ${esc(r.deja)}</i>` : '');
   o.innerHTML = `<div class="mlw" role="dialog" aria-modal="true"><h3>✉️ Envoyer « ${esc(T.t)} » · ${esc(N.classe)}</h3>
+    <label class="mlt"><input type="checkbox" data-tous><b>Tous les élèves</b><span></span></label>
     <div class="mll">${L.map((r, i) => `<label class="${r.ok ? '' : 'off'}"><input type="checkbox" data-mi="${i}" ${r.ok && !r.deja ? 'checked' : ''} ${r.ok ? '' : 'disabled'}><b>${esc(r.x.nom)} ${esc(r.x.prenom)}</b><span>${etat(r)}</span></label>`).join('')}</div>
     <details><summary>Voir le message</summary><pre>${esc('Objet : ' + T.t + '\n\n' + mailTexte(T.t, { date: 'JJ/MM/AAAA' }).replace('{ADRESSE}', 'de ce Google Sheet'))}</pre></details>
     <p class="mlm">${J.reste != null ? 'Envois encore possibles aujourd’hui : ' + J.reste : ''}</p>
     <div class="mlb"><button type="button" data-a="x">Fermer</button><button type="button" data-a="essai">M’envoyer un essai</button><button type="button" data-a="go" class="go">Envoyer</button></div></div>`;
   document.body.appendChild(o);
   const coches = () => [...o.querySelectorAll('[data-mi]:checked')].map(c => L[+c.dataset.mi]);
-  const maj = () => { o.querySelector('[data-a=go]').textContent = 'Envoyer (' + coches().length + ')'; };
+  const tous = o.querySelector('[data-tous]'), possibles = () => [...o.querySelectorAll('[data-mi]:not(:disabled)')];
+  const maj = () => {
+    const n = coches().length, p = possibles().length;
+    o.querySelector('[data-a=go]').textContent = 'Envoyer (' + n + ')';
+    tous.checked = p > 0 && n === p; tous.indeterminate = n > 0 && n < p;   // case « Tous » : cochée, vide ou à moitié
+    tous.closest('label').querySelector('span').textContent = n + ' / ' + p + ' sélectionné' + (n > 1 ? 's' : '');
+  };
+  tous.addEventListener('change', () => { possibles().forEach(c => { c.checked = tous.checked; }); maj(); });
   o.addEventListener('change', maj); maj();
   const msg = t => { o.querySelector('.mlm').innerHTML = t; };
   const un = async (r, essai) => {
