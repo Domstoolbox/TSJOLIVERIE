@@ -1229,7 +1229,7 @@ function outilTirage() {
   const vus = TIRES[c.nom] = TIRES[c.nom] || new Set();
   const pool = () => c.eleves.filter(e => !(abs && o.querySelector('.tirc input').checked && abs.has(cleNom(e.nom, e.prenom))));
   const reste = () => { const P = pool(), r = P.filter(e => !vus.has(cleNom(e.nom, e.prenom))).length; o.querySelector('.tirr').textContent = r + ' élève' + (r > 1 ? 's' : '') + ' pas encore tiré' + (r > 1 ? 's' : '') + ' sur ' + P.length; };
-  const montre = (e, hd) => { o.querySelector('.tirp').innerHTML = hd ? `<img class="ph big" src="${hd}" alt="">` : avatar(c, e, 'big'); o.querySelector('.tirn').innerHTML = `<b>${esc(e.prenom)}</b> ${esc(String(e.nom).toUpperCase())}`; };
+  const montre = (e, hd) => { o.querySelector('.tirp').innerHTML = hd ? `<img class="ph big" src="${hd}" alt="">` : avatar(c, e, 'big'); const n = o.querySelector('.tirn'); n.innerHTML = `<span><b>${esc(e.prenom)}</b> ${esc(String(e.nom).toUpperCase())}</span>`; const sp = n.firstChild; let f = parseFloat(getComputedStyle(n).fontSize); sp.style.fontSize = ''; while (sp.scrollWidth > n.clientWidth && f > 12) { f -= 2; sp.style.fontSize = f + 'px'; } };
   reste();
   o.addEventListener('change', reste);
   o.addEventListener('click', ev => {
@@ -1624,7 +1624,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '06/12/2026 - 14h05';
+const VERSION_PAGE = '06/12/2026 - 14h15';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
@@ -2098,16 +2098,18 @@ let PHOTOS = null, PHOTOS_ESSAI = false;
 const HDC = {};
 async function photoHD(classe, nom, prenom) {
   const k = classe + '|' + cleNom(nom, prenom); if (k in HDC) return HDC[k] || photoDe(classe, nom, prenom);
-  const o = await call('photoHD', { classe, nom, prenom }); if (!o) return photoDe(classe, nom, prenom);
+  const r = photoLigne(classe, nom, prenom); if (!r) return '';
+  const o = await call('photoHD', { classe: r.classe, nom: r.nom, prenom: r.prenom }); if (!o) return photoDe(classe, nom, prenom);
   let h = String(o.hd || '');
   try { const b = atob(h.slice(h.indexOf(',') + 1).slice(-8)); if (b.charCodeAt(b.length - 2) !== 0xFF || b.charCodeAt(b.length - 1) !== 0xD9) h = ''; } catch (e) { h = ''; }   // photo tronquée (cellule coupée) : on garde la petite
   HDC[k] = h; return h || photoDe(classe, nom, prenom);
 }
-function photoDe(classe, nom, prenom) {
-  if (!PHOTOS) return '';
+function photoDe(classe, nom, prenom) { const f = photoLigne(classe, nom, prenom); return f ? f.photo : ''; }
+function photoLigne(classe, nom, prenom) {
+  if (!PHOTOS) return null;
   const n = normNP(nom), p = normNP(prenom), ok = x => { const m = normNP(x.nom); return normNP(x.prenom) === p && (m === n || n.startsWith(m + ' ') || m.startsWith(n + ' ')); };
   const f = PHOTOS.find(x => (!classe || x.classe === classe) && normNP(x.nom) === n && normNP(x.prenom) === p) || PHOTOS.find(x => (!classe || x.classe === classe) && ok(x)) || PHOTOS.find(ok);
-  return f ? f.photo : '';
+  return f || null;
 }
 const phImg = (classe, nom, prenom, cls) => { const u = photoDe(classe, nom, prenom); return u ? `<img class="ph${cls ? ' ' + cls : ''}" src="${u}" alt="">` : ''; };
 async function chargerPhotos() {
@@ -3869,7 +3871,7 @@ window.tdbScan = addPayload;                              // (essais)
 .tov .tb button.on{background:#1d4ed8;color:#fff}.tov .noav{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:#e2e8f0;color:#475569;font-weight:800;width:38px;height:38px;flex:none}
 .tov img.ph{width:38px;height:38px;border-radius:50%;object-fit:cover;flex:none}
 .tir{text-align:center}.tirp{height:min(42vh,320px);display:flex;align-items:center;justify-content:center}.tirp .big{width:min(40vh,300px)!important;height:min(40vh,300px)!important;font-size:90px}
-.tirn{font-size:clamp(26px,5vw,46px);margin:10px 0;min-height:1.2em}.tirc{display:block;color:#475569;font-size:14px;margin-bottom:10px}.tirb{display:flex;gap:8px;justify-content:center}.tirb .go{font-size:18px!important;padding:12px 26px!important}.tirr{color:#64748b;font-size:13px;margin-top:10px}
+.tirn{font-size:clamp(26px,5vw,46px);margin:10px 0;height:1.3em;line-height:1.3em;white-space:nowrap;overflow:hidden;display:flex;align-items:center;justify-content:center}.tirn span{white-space:nowrap}.tirc{display:block;color:#475569;font-size:14px;margin-bottom:10px}.tirb{display:flex;gap:8px;justify-content:center}.tirb .go{font-size:18px!important;padding:12px 26px!important}.tirr{color:#64748b;font-size:13px;margin-top:10px}
 .tw:fullscreen .tirp{height:62vh}.tw:fullscreen .tirp .big{width:58vh!important;height:58vh!important}
 .grpc,.plc,.apc{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px;font-size:14px;color:#334155}.grpc label{margin-left:6px}
 .grpl{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}.grp{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:#f8fafc}
