@@ -634,6 +634,16 @@ svg.poub{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;str
 
 /* Relevé de notes : pas de marge latérale dans la zone qui défile, sinon la colonne « Élève » collée laisse voir les colonnes qui passent dessous */
 .wbody.ntbody{padding-left:0!important;padding-right:0!important}
+
+/* 06/12 : allègement de l'écran */
+h2 .hgo .hgi{display:none!important}   /* les titres restent cliquables (encart en grand), sans l'icône */
+#liveTag{display:none!important}
+.ib.lnk{text-decoration:none;font:900 22px var(--fh),system-ui,sans-serif;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+.ib.lnkD{background:#f59e0b!important;color:#111!important;border-color:#d97706!important}.ib.lnkE{background:#1d4ed8!important;color:#fff!important;border-color:#1e40af!important}
+.ib.lnk:hover{filter:brightness(1.07)}
+.clscard{display:flex;flex-direction:column}
+.horloge{flex:1;display:flex;align-items:center;justify-content:center;min-height:90px;margin-top:10px;font:800 clamp(3rem,6vw,5.5rem) var(--fh),system-ui,sans-serif;letter-spacing:.02em;color:#1e293b;font-variant-numeric:tabular-nums}
+.horloge i{font-style:normal;animation:hlg 1s steps(1) infinite}@keyframes hlg{50%{opacity:.25}}
 </style>
 </head>
 <body>
@@ -641,7 +651,7 @@ svg.poub{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;str
   <header class="top">
     <div>
       <div class="sub">Domstoolbox · La Joliverie</div>
-      <h1>Tableau de bord <span>tests &amp; certificats</span></h1>
+      <h1>Tableau de bord</h1>
     </div>
     <div class="grow"></div>
     <span class="code b1" id="base1" aria-label="Base 1">—</span>
@@ -652,7 +662,7 @@ svg.poub{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;str
     <span class="gap"></span>
     <button type="button" id="alarmBtn" title="Alerte" aria-label="Alerte">🚨</button>
     <span class="sync" id="sync"><i></i><span id="syncTxt">Connexion…</span></span>
-    <button type="button" class="ib" id="btnAppel" title="Faire l’appel" aria-label="Faire l’appel"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.2"/><circle cx="8" cy="11" r="2.2"/><path d="M4.8 16.2c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M14 10h4.5M14 13.5h3"/></svg></button>
+    <button type="button" class="ib" id="btnAppel" title="Faire l’appel" aria-label="Faire l’appel"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.2"/><circle cx="8" cy="11" r="2.2"/><path d="M4.8 16.2c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M14 10h4.5M14 13.5h3"/></svg></button><a class="ib lnk lnkD" href="https://sites.google.com/view/domstoolbox" target="_blank" rel="noopener" title="Site Domstoolbox" aria-label="Site Domstoolbox">D</a><a class="ib lnk lnkE" href="https://www.ecoledirecte.com/" target="_blank" rel="noopener" title="École Directe" aria-label="École Directe">E</a>
     
     <a class="ib" id="btnEdt" href="https://domstoolbox.github.io/TSJOLIVERIE/edt_joliverie.html" target="_blank" rel="noopener" title="Agenda du labo" aria-label="Agenda du labo"><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><path d="M7.5 13.5h2M11 13.5h2M14.5 13.5h2M7.5 17h2M11 17h2"/></svg></a>
     <button type="button" class="ib" id="btnProj" title="Tout flouter sauf le scanner" aria-label="Tout flouter sauf le scanner"><svg viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></button>
@@ -665,9 +675,10 @@ svg.poub{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;str
 
 
   <section class="mid">
-    <div class="card">
+    <div class="card clscard">
       <h2>Mes classes <span class="tag" id="nbEleves"></span></h2>
       <div class="classes" id="classes"><div class="empty">Chargement…</div></div>
+      <div class="horloge" id="horloge" aria-label="Heure"></div>
     </div>
     <div class="card hcard">
       <h2><span class="hgo" title="Afficher en grand" role="button" tabindex="0">Copies reçues<svg class="hgi" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></span><span class="grow"></span><button type="button" class="ib hx" title="Fermer (Échap)" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></h2>
@@ -1071,6 +1082,8 @@ function renderLive() {
 
 // Croix : la ligne disparaît tout de suite, et pour tous les appareils (elle revient si l'élève relance ce test)
 let LIVE = [];
+// Heure en grand dans « Mes classes »
+(function horloge() { const d = new Date(), z = n => String(n).padStart(2, '0'); const h = $('horloge'); if (h) h.innerHTML = z(d.getHours()) + '<i>:</i>' + z(d.getMinutes()); setTimeout(horloge, 1000 - d.getMilliseconds() + 5); })();
 document.querySelector('.hcard').addEventListener('click', e => { const g = e.target.closest('[data-ft]'); if (!g || !S) return; if (grandOuvert()) grand(grandOuvert(), false); ouvrirFind(g.dataset.ft, g.dataset.fd); });
 // Encart en grand : clic sur son intitulé ; fermeture par la croix, Échap ou clic sur le fond. Jamais pendant la projection (encarts floutés).
 const grandOuvert = () => document.querySelector('.grand');
@@ -1257,7 +1270,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '05/12/2026 - 17h10';
+const VERSION_PAGE = '06/12/2026 - 08h45';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
