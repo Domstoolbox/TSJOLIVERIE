@@ -916,7 +916,7 @@ async function call(action, extra) {
   const attT = ATT_TXT[action] || (action === 'admin' && !S ? 'Connexion…' : '');
   let attEl = null; const attTm = attT ? setTimeout(() => { attEl = document.createElement('div'); attEl.id = 'att4'; attEl.innerHTML = '<div></div>'; attEl.firstChild.textContent = attT; document.body.appendChild(attEl); }, 300) : 0;
   busy++; setSync('busy');
-  const seq = ++SEQ, lecture = action === 'admin' || action === 'recherche';
+  const seq = ++SEQ, lecture = ['admin', 'recherche', 'photos', 'photoHD', 'donneesLire', 'recapAppels'].includes(action);
   if (!lecture) { DERNIERE_MODIF = seq; MODIFS_EN_COURS++; }
   try {
     const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action, mdp, nbCopies: 300 }, extra || {})), redirect: 'follow' });
@@ -1137,7 +1137,7 @@ async function photosWebcam(ci, seul) {
   const c = S && S.classes[ci]; if (!c) return;
   const E = c.eleves; let idx = seul ? E.findIndex(e => cleNom(e.nom, e.prenom) === cleNom(seul.nom, seul.prenom)) : E.findIndex(e => !photoDe(c.nom, e.nom, e.prenom));
   if (idx < 0) idx = 0;
-  let face = 'user', flux = null, cliche = '';
+  let face = 'user', flux = null, cliche = '', mini = '';
   const o = document.createElement('div'); o.id = 'phOv';
   o.innerHTML = `<div class="phw" role="dialog" aria-modal="true"><h3>📷 Photos · ${esc(c.nom)}<span class="grow"></span><button type="button" class="ib" data-a="cam" title="Changer de caméra (avant / arrière)">🔄</button><button type="button" class="ib" data-a="x" title="Fermer">✕</button></h3>
     <div><div class="phc"><video playsinline muted autoplay></video><img hidden alt=""></div><div class="phn"></div><div class="phm"></div>
@@ -1159,13 +1159,14 @@ async function photosWebcam(ci, seul) {
     const w = V.videoWidth, h = V.videoHeight, sw = Math.min(w, h / 1.28) * 0.85, sh = sw * 1.28;   // portrait (format de la photo de la carte), centré sur le cercle
     const cv = document.createElement('canvas'); cv.width = 300; cv.height = 384; const g = cv.getContext('2d');
     g.drawImage(V, (w - sw) / 2, (h - sh) / 2, sw, sh, 0, 0, 300, 384);
+    const s0 = Math.min(w, h) * 0.8, cm = document.createElement('canvas'); cm.width = cm.height = 160; cm.getContext('2d').drawImage(V, (w - s0) / 2, (h - s0) / 2, s0, s0, 0, 0, 160, 160); mini = cm.toDataURL('image/jpeg', 0.8);   // petite photo des médaillons
     let q = 0.9; cliche = cv.toDataURL('image/jpeg', q); while (cliche.length > 44000 && q > 0.5) { q -= 0.08; cliche = cv.toDataURL('image/jpeg', q); }   /* meilleure qualité possible sous la limite d'une cellule */ I.src = cliche; I.hidden = false; V.hidden = true;
     B('pr').hidden = true; B('ok').hidden = B('re').hidden = false; msg('Garder cette photo ?');
   };
   const garder = async () => {
     const e = E[idx]; if (!e || !cliche) return;
-    photoMaj(c.nom, e.nom, e.prenom, cliche); const u = cliche;
-    call('photo', { classe: c.nom, nom: e.nom, prenom: e.prenom, photo: u }).then(r => { if (!r) toast('Photo de ' + e.prenom + ' non enregistrée (script à redéployer ?)'); });
+    photoMaj(c.nom, e.nom, e.prenom, mini); HDC[c.nom + '|' + cleNom(e.nom, e.prenom)] = cliche;
+    call('photo', { classe: c.nom, nom: e.nom, prenom: e.prenom, photo: mini, hd: cliche }).then(r => { if (!r) toast('Photo de ' + e.prenom + ' non enregistrée (script à redéployer ?)'); });
     suivant();
   };
   const touche = ev => { if (ev.key === ' ' && !B('pr').hidden) { ev.preventDefault(); prendre(); } else if (ev.key === 'Enter' && !B('ok').hidden) { ev.preventDefault(); garder(); } else if (ev.key === 'Escape') fermer(); };
@@ -1176,7 +1177,7 @@ async function photosWebcam(ci, seul) {
     const k = a.dataset.a;
     if (k === 'x') fermer(); else if (k === 'cam') { face = face === 'user' ? 'environment' : 'user'; camera(); }
     else if (k === 'pr') prendre(); else if (k === 're') montrer(); else if (k === 'ok') garder(); else if (k === 'pa') suivant();
-    else if (k === 'del') { const e = E[idx]; if (!e || !(await confirmer('Supprimer la photo de ' + e.prenom + ' ' + e.nom + ' ?'))) return; photoMaj(c.nom, e.nom, e.prenom, ''); call('photo', { classe: c.nom, nom: e.nom, prenom: e.prenom, photo: '' }); montrer(); }
+    else if (k === 'del') { const e = E[idx]; if (!e || !(await confirmer('Supprimer la photo de ' + e.prenom + ' ' + e.nom + ' ?'))) return; photoMaj(c.nom, e.nom, e.prenom, ''); HDC[c.nom + '|' + cleNom(e.nom, e.prenom)] = ''; call('photo', { classe: c.nom, nom: e.nom, prenom: e.prenom, photo: '' }); montrer(); }
   });
   montrer(); camera();
 }
@@ -1228,7 +1229,7 @@ function outilTirage() {
   const vus = TIRES[c.nom] = TIRES[c.nom] || new Set();
   const pool = () => c.eleves.filter(e => !(abs && o.querySelector('.tirc input').checked && abs.has(cleNom(e.nom, e.prenom))));
   const reste = () => { const P = pool(), r = P.filter(e => !vus.has(cleNom(e.nom, e.prenom))).length; o.querySelector('.tirr').textContent = r + ' élève' + (r > 1 ? 's' : '') + ' pas encore tiré' + (r > 1 ? 's' : '') + ' sur ' + P.length; };
-  const montre = e => { o.querySelector('.tirp').innerHTML = avatar(c, e, 'big'); o.querySelector('.tirn').innerHTML = `<b>${esc(e.prenom)}</b> ${esc(String(e.nom).toUpperCase())}`; };
+  const montre = (e, hd) => { o.querySelector('.tirp').innerHTML = avatar(c, e, 'big'); if (hd) photoHD(c.nom, e.nom, e.prenom).then(h => { const i = o.querySelector('.tirp img'); if (h && i && o.querySelector('.tirn').dataset.k === cleNom(e.nom, e.prenom)) i.src = h; }); o.querySelector('.tirn').dataset.k = cleNom(e.nom, e.prenom); o.querySelector('.tirn').innerHTML = `<b>${esc(e.prenom)}</b> ${esc(String(e.nom).toUpperCase())}`; };
   reste();
   o.addEventListener('change', reste);
   o.addEventListener('click', ev => {
@@ -1237,7 +1238,7 @@ function outilTirage() {
     let P = pool(); if (!P.length) return;
     let L = P.filter(e => !vus.has(cleNom(e.nom, e.prenom))); if (!L.length) { P.forEach(e => vus.delete(cleNom(e.nom, e.prenom))); L = P; }
     const elu = L[Math.floor(Math.random() * L.length)]; let k = 0; b.disabled = true;
-    const tic = () => { if (k++ < 12) { montre(P[Math.floor(Math.random() * P.length)]); setTimeout(tic, 60 + k * 12); } else { montre(elu); vus.add(cleNom(elu.nom, elu.prenom)); reste(); b.disabled = false; } };
+    const tic = () => { if (k++ < 12) { montre(P[Math.floor(Math.random() * P.length)]); setTimeout(tic, 60 + k * 12); } else { montre(elu, true); vus.add(cleNom(elu.nom, elu.prenom)); reste(); b.disabled = false; } };
     tic();
   });
 }
@@ -1622,7 +1623,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '06/12/2026 - 13h25';
+const VERSION_PAGE = '06/12/2026 - 13h40';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
@@ -1794,8 +1795,10 @@ function carteOuvrir(cls, i) {
   $('caT').textContent = String(e.nom).toLocaleUpperCase('fr-FR') + ' ' + e.prenom;
   $('caCam').hidden = true; $('caCanvas').hidden = false; $('caZoom').value = 1;
   carteDessine(); cartePreview(); $('ovCarte').hidden = false;
-  const u = photoDe(draft[cls].nom, e.nom, e.prenom), ca = CA;   // photo déjà enregistrée : affichée pour refaire la carte
-  if (u) { const im = new Image(); im.onload = () => { if (CA === ca && !CA.img) carteImage(im); }; im.src = u; }
+  const u = photoDe(draft[cls].nom, e.nom, e.prenom), ca = CA;   // photo déjà enregistrée : affichée pour refaire la carte (petite d'abord, puis HD)
+  const poser = x => { const im = new Image(); im.onload = () => { if (CA === ca && (!CA.img || CA.img === ca.auto)) { carteImage(im); ca.auto = im; } }; im.src = x; };
+  if (u) poser(u);
+  photoHD(draft[cls].nom, e.nom, e.prenom).then(h => { if (h && h !== u) poser(h); });
 }
 function carteFermer() { carteStopCam(); $('ovCarte').hidden = true; CA = null; }
 function carteBadgesUtilises() {
@@ -2090,6 +2093,13 @@ var APPEL = null;   // { cls, nom, presents: Set, stream, raf, last, lastT }
 const normNP = t => sansAccent(String(t || '')).toLowerCase().replace(/\s+/g, ' ').trim(), cleNom = (n, p) => normNP(n) + '|' + normNP(p);   // même clé que le script
 // ---------- Photos des élèves (onglet « Photos » du Google Sheet, chargées une fois après la connexion ; jamais dans la page) ----------
 let PHOTOS = null, PHOTOS_ESSAI = false;
+// Photo HD (colonne E de l'onglet Photos) : lue une par une, seulement pour l'affichage en grand et la carte
+const HDC = {};
+async function photoHD(classe, nom, prenom) {
+  const k = classe + '|' + cleNom(nom, prenom); if (k in HDC) return HDC[k] || photoDe(classe, nom, prenom);
+  const o = await call('photoHD', { classe, nom, prenom }); if (!o) return photoDe(classe, nom, prenom);
+  HDC[k] = o.hd || ''; return HDC[k] || photoDe(classe, nom, prenom);
+}
 function photoDe(classe, nom, prenom) {
   if (!PHOTOS) return '';
   const n = normNP(nom), p = normNP(prenom), ok = x => { const m = normNP(x.nom); return normNP(x.prenom) === p && (m === n || n.startsWith(m + ' ') || m.startsWith(n + ' ')); };
