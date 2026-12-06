@@ -1314,15 +1314,14 @@ async function outilAppr() {
   let sem = semDefaut();
   const o = fenetre('apprOv', '💬 Appréciations · ' + esc(c.nom), `<div class="apc"><span class="seg">${['S1', 'S2'].map(s => `<button type="button" data-s="${s}">${s === 'S1' ? 'Semestre 1' : 'Semestre 2'}</button>`).join('')}</span>
     <span class="grow"></span><button type="button" class="go" data-c="cp">📋 Copier toutes les appréciations</button></div>
-    <p class="apm">Observations : un clic ajoute (+1), un clic droit retire. Les nombres comptent le semestre choisi. Les appréciations sont enregistrées automatiquement.</p><div class="apl"></div>`, 'lg');
+    <p class="apm">Les appréciations sont enregistrées automatiquement.</p><div class="apl"></div>`, 'lg');
   const k2 = e => cleNom(e.nom, e.prenom);
   const nbObs = (k, code) => { const [a, b] = semBornes(sem); return (O[k] || []).filter(x => x[1] === code && x[0] >= a && x[0] < b).length; };
   const dessiner = () => {
     o.querySelectorAll('[data-s]').forEach(x => x.classList.toggle('on', x.dataset.s === sem));
-    o.querySelector('.apl').innerHTML = `<table><thead><tr><th></th><th>Élève</th><th>Observations (${sem})</th><th>Appréciation ${sem}</th></tr></thead><tbody>` + c.eleves.map((e, i) => {
+    o.querySelector('.apl').innerHTML = `<table><thead><tr><th></th><th>Élève</th><th>Appréciation ${sem}</th></tr></thead><tbody>` + c.eleves.map((e, i) => {
       const k = k2(e);
       return `<tr data-i="${i}"><td>${avatar(c, e)}</td><td class="apn"><b>${esc(String(e.nom).toUpperCase())}</b><br>${esc(e.prenom)}</td>
-      <td class="apo">${OB.map(([code, ico, t]) => { const n = nbObs(k, code); return `<button type="button" data-o="${code}" title="${t}" class="${n ? 'n' : ''}">${ico}${n ? `<i>${n}</i>` : ''}</button>`; }).join('')}</td>
       <td><textarea rows="2" data-t="${i}" placeholder="Appréciation ${sem}…">${esc(A[sem][k] || '')}</textarea></td></tr>`;
     }).join('') + '</tbody></table>';
   };
@@ -1335,9 +1334,7 @@ async function outilAppr() {
     const n = nbObs(k, b.dataset.o); b.classList.toggle('n', !!n); b.innerHTML = OB.find(x => x[0] === b.dataset.o)[1] + (n ? `<i>${n}</i>` : '');
     donEcrire(kO, O); return true;
   };
-  o.addEventListener('contextmenu', ev => { obs(ev, false); });
-  o.addEventListener('click', ev => {
-    if (obs(ev, true)) return;
+    o.addEventListener('click', ev => {
     const s = ev.target.closest('[data-s]'); if (s) { sem = s.dataset.s; dessiner(); return; }
     if (ev.target.closest('[data-c]')) {
       const txt = c.eleves.map(e => String(A[sem][k2(e)] || '').replace(/\s*\n\s*/g, ' ').trim()).join('\n');
@@ -1364,7 +1361,7 @@ async function outilConseil() {
       return { e, moy: notes.length ? notes.reduce((s, v) => s + v, 0) / notes.length : null, nb: notes.length, abs: dans(r.dAbs), ret: dans(r.dRet), ob, ap: String((A[sem] || {})[k] || '') };
     });
   };
-  const tableau = L => `<table><thead><tr><th></th><th>Élève</th><th>Moy.</th><th>Notes</th><th>Abs.</th><th>Ret.</th><th>Observations</th><th>Appréciation</th></tr></thead><tbody>${L.map(x => `<tr><td>${avatar(c, x.e)}</td><td><b>${esc(String(x.e.nom).toUpperCase())}</b> ${esc(x.e.prenom)}</td><td class="n">${x.moy == null ? '–' : x.moy.toFixed(1).replace('.', ',')}</td><td class="n">${x.nb}</td><td class="n">${x.abs || ''}</td><td class="n">${x.ret || ''}</td><td class="ob">${x.ob}</td><td class="ap">${esc(x.ap)}</td></tr>`).join('')}</tbody></table>`;
+  const tableau = L => `<table><thead><tr><th></th><th>Élève</th><th>Moy.</th><th>Notes</th><th>Abs.</th><th>Ret.</th><th>Appréciation</th></tr></thead><tbody>${L.map(x => `<tr><td>${avatar(c, x.e)}</td><td><b>${esc(String(x.e.nom).toUpperCase())}</b> ${esc(x.e.prenom)}</td><td class="n">${x.moy == null ? '–' : x.moy.toFixed(1).replace('.', ',')}</td><td class="n">${x.nb}</td><td class="n">${x.abs || ''}</td><td class="n">${x.ret || ''}</td><td class="ap">${esc(x.ap)}</td></tr>`).join('')}</tbody></table>`;
   const o = fenetre('cnsOv', '📄 Conseil de classe · ' + esc(c.nom), `<div class="apc"><span class="seg">${['S1', 'S2'].map(s => `<button type="button" data-s="${s}">${s === 'S1' ? 'Semestre 1' : 'Semestre 2'}</button>`).join('')}</span><span class="grow"></span><button type="button" class="go" data-c="imp">🖨️ Imprimer / PDF</button></div><div class="cns"></div>`, 'lg');
   const dessiner = () => { o.querySelectorAll('[data-s]').forEach(x => x.classList.toggle('on', x.dataset.s === sem)); o.querySelector('.cns').innerHTML = tableau(lignes()); };
   o.addEventListener('click', ev => {
@@ -1622,7 +1619,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '06/12/2026 - 12h45';
+const VERSION_PAGE = '06/12/2026 - 12h55';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
@@ -3872,7 +3869,7 @@ window.tdbScan = addPayload;                              // (essais)
 .seg{display:inline-flex;background:#e2e8f0;border-radius:11px;padding:3px}.tov .tb .seg button{background:none;padding:6px 12px}.tov .tb .seg button.on{background:#fff;color:#1d4ed8;box-shadow:0 1px 3px rgba(0,0,0,.15)}
 .apl,.cns{max-height:66vh;overflow:auto;border:1px solid var(--line);border-radius:12px}.tw:fullscreen .apl,.tw:fullscreen .cns{max-height:none}
 .apl table,.cns table{width:100%;border-collapse:collapse;font-size:13.5px}.apl th,.cns th{position:sticky;top:0;background:#f8fafc;text-align:left;padding:7px 8px;font-size:12px;color:#475569;z-index:1}
-.apl td,.cns td{padding:4px 8px;border-top:1px solid #eef0f4;vertical-align:middle}.apn{white-space:nowrap}.apo{white-space:nowrap}
+.apl td,.cns td{padding:4px 8px;border-top:1px solid #eef0f4;vertical-align:middle}.apn{white-space:nowrap;width:1%}.apl td:first-child{width:46px}.apo{white-space:nowrap}
 .tov .tb .apo button{position:relative;background:#f1f5f9;padding:5px 7px;margin:1px;font-size:17px;border-radius:9px;opacity:.55}.tov .tb .apo button.n{opacity:1;background:#e0e7ff}
 .apo i{position:absolute;top:-5px;right:-5px;background:#1d4ed8;color:#fff;font:800 10.5px var(--f);border-radius:9px;min-width:17px;padding:1px 4px;font-style:normal}
 .apl textarea{width:100%;min-width:220px;border:1px solid var(--line);border-radius:9px;padding:6px 8px;font:14px var(--f);resize:vertical}
