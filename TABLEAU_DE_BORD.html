@@ -641,9 +641,32 @@ h2 .hgo .hgi{display:none!important}   /* les titres restent cliquables (encart 
 .ib.lnk{text-decoration:none;font:900 22px var(--fh),system-ui,sans-serif;line-height:1;display:inline-flex;align-items:center;justify-content:center}
 .ib.lnkD{background:#f59e0b!important;color:#111!important;border-color:#d97706!important}.ib.lnkE{background:#1d4ed8!important;color:#fff!important;border-color:#1e40af!important}
 .ib.lnk:hover{filter:brightness(1.07)}
-.clscard{display:flex;flex-direction:column}
-.horloge{flex:1;display:flex;align-items:center;justify-content:center;min-height:90px;margin-top:10px;font:800 clamp(3rem,6vw,5.5rem) var(--fh),system-ui,sans-serif;letter-spacing:.02em;color:#1e293b;font-variant-numeric:tabular-nums}
-.horloge i{font-style:normal;animation:hlg 1s steps(1) infinite}@keyframes hlg{50%{opacity:.25}}
+.clscard h2{align-items:center}
+/* Heure dans le titre de « Mes classes » (aucune place prise) */
+.horloge{font:800 28px var(--fh),system-ui,sans-serif;line-height:1;color:#1e293b;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+/* Cours en ce moment : fine barre de progression sous le titre (vert → orange → rouge en fin de cours) */
+.cprog{display:flex;flex-direction:column;align-items:stretch;gap:3px;margin:-4px 0 10px;font:700 11.5px var(--f);color:#475569}
+.cprog .cpb{height:10px;border-radius:99px;background:#e2e8f0;overflow:hidden}
+.cprog .cpb i{display:block;height:100%;width:0;border-radius:99px;background:#16a34a;transition:width .8s linear,background .8s}
+.cprog.orange .cpb i{background:#f59e0b}.cprog.rouge .cpb i{background:#dc2626}.cprog.rouge{color:#b91c1c}
+.cprog span{text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clscard h2{white-space:nowrap;gap:6px;min-width:0}.clscard h2 .tag{white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}.clscard h2 .horloge{flex:none;font-size:26px}
+
+/* Photos des élèves (petites, pour mémoriser les visages) */
+img.ph{object-fit:cover;border-radius:50%;flex:none;background:#e2e8f0}
+.stu.hasph,.apt.hasph{padding-left:calc(.7em + 44px)!important}
+.stu .ph,.apt .ph{position:absolute;left:.5em;top:50%;transform:translateY(-50%);width:40px;height:40px;box-shadow:0 0 0 2px rgba(255,255,255,.85)}
+.nt td.el .pnt{width:26px;height:26px;vertical-align:middle;margin-right:7px}
+.lv>div .plv{width:24px;height:24px;align-self:center;margin-right:2px}.lv>div{align-items:center!important}.lv>div .lvn{flex:1;min-width:0}
+/* Récapitulatif des absences */
+#rcOv{position:fixed;inset:0;z-index:960;background:rgba(15,23,42,.55);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:14px}
+#rcOv .rcw{margin:auto 0;background:#fff;border-radius:18px;width:min(820px,100%);padding:18px;box-shadow:0 30px 80px rgba(0,0,0,.35);font-family:var(--f)}
+#rcOv h3{margin:0 0 4px;font:800 19px var(--fh);color:#1e3a8a}#rcOv .rcs{margin:0 0 10px;color:#64748b;font-size:13px}
+#rcOv .rct{max-height:62vh;overflow:auto;border:1px solid var(--line);border-radius:12px}
+#rcOv table{width:100%;border-collapse:collapse;font-size:13.5px}#rcOv th{position:sticky;top:0;background:#f8fafc;text-align:left;padding:7px 8px;font-size:12px;color:#475569;z-index:1}
+#rcOv td{padding:4px 8px;border-top:1px solid #eef0f4;vertical-align:middle}#rcOv td.n{text-align:center;font-weight:800;font-size:15px}#rcOv td.n.z{color:#cbd5e1;font-weight:600}
+#rcOv td.d{font-size:11.5px;color:#64748b}#rcOv .ph{width:34px;height:34px}#rcOv td.n.a{color:#b91c1c}#rcOv td.n.r{color:#c2410c}
+#rcOv .rcb{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}#rcOv .rcb button{border:0;border-radius:10px;padding:9px 14px;font:700 14px var(--f);cursor:pointer;background:#e2e8f0;color:#334155}#rcOv .rcb .go{background:#1d4ed8;color:#fff}
 </style>
 </head>
 <body>
@@ -676,9 +699,9 @@ h2 .hgo .hgi{display:none!important}   /* les titres restent cliquables (encart 
 
   <section class="mid">
     <div class="card clscard">
-      <h2>Mes classes <span class="tag" id="nbEleves"></span></h2>
+      <h2>Mes classes <span class="tag" id="nbEleves"></span><span class="grow"></span><span class="horloge" id="horloge" aria-label="Heure"></span></h2>
+      <div class="cprog" id="cprog" hidden><div class="cpb"><i id="cpf"></i></div><span id="cpt"></span></div>
       <div class="classes" id="classes"><div class="empty">Chargement…</div></div>
-      <div class="horloge" id="horloge" aria-label="Heure"></div>
     </div>
     <div class="card hcard">
       <h2><span class="hgo" title="Afficher en grand" role="button" tabindex="0">Copies reçues<svg class="hgi" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></span><span class="grow"></span><button type="button" class="ib hx" title="Fermer (Échap)" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></h2>
@@ -736,7 +759,7 @@ h2 .hgo .hgi{display:none!important}   /* les titres restent cliquables (encart 
 <!-- Liste d'une classe -->
 <div class="ov" id="ovClass" hidden>
   <div class="win" role="dialog" aria-modal="true" aria-labelledby="clT">
-    <div class="whead" id="clHead"><h3 id="clT"></h3><button type="button" class="wact" id="clAppel" title="Faire l’appel avec les cartes"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.2"/><circle cx="8" cy="11" r="2.2"/><path d="M4.8 16.2c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M14 10h4.5M14 13.5h3"/></svg><span>Appel</span></button><button type="button" class="wact" id="clNotes" title="Carnet de notes"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M3.5 9h17M9 9v11.5M14.5 9v11.5"/></svg><span>Notes</span></button><button type="button" class="wact" id="clExport" title="Exporter les notes retenues dans le relevé (fichier pour Excel)"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg></button><button type="button" class="wact" id="clFs" title="Plein écran : toutes les tuiles visibles" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><button type="button" class="x" data-close aria-label="Fermer">✕</button></div>
+    <div class="whead" id="clHead"><h3 id="clT"></h3><button type="button" class="wact" id="clAppel" title="Faire l’appel avec les cartes"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.2"/><circle cx="8" cy="11" r="2.2"/><path d="M4.8 16.2c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M14 10h4.5M14 13.5h3"/></svg><span>Appel</span></button><button type="button" class="wact" id="clNotes" title="Carnet de notes"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M3.5 9h17M9 9v11.5M14.5 9v11.5"/></svg><span>Notes</span></button><button type="button" class="wact" id="clRecap" title="Récapitulatif des absences et retards depuis le 1er septembre"><svg viewBox="0 0 24 24"><rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M8 8.5h8M8 12.5h8M8 16.5h5"/></svg><span>Absences</span></button><button type="button" class="wact" id="clExport" title="Exporter les notes retenues dans le relevé (fichier pour Excel)"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg></button><button type="button" class="wact" id="clFs" title="Plein écran : toutes les tuiles visibles" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><button type="button" class="x" data-close aria-label="Fermer">✕</button></div>
     <div class="wbody">
       <div class="apchoix" id="apChoix" hidden></div>
       <div class="apbar" id="apBar" hidden><div class="apcam"><video id="apVideo" playsinline muted></video><button type="button" class="apsw" id="apSwitch" title="Changer de caméra" aria-label="Changer de caméra"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><path d="M9.5 13.5a2.8 2.8 0 0 1 5-1.6M14.5 13.5a2.8 2.8 0 0 1-5 1.6"/><path d="M14.8 10.6v1.6h-1.6M9.2 16.4v-1.6h1.6"/></svg></button><div class="viseur" aria-hidden="true"></div></div><div class="apinfo"><div class="apcnt" id="apCnt"></div><div class="apmsg" id="apMsg"></div><button type="button" class="btn pri" id="apFin">Terminer l’appel</button></div></div>
@@ -755,7 +778,7 @@ h2 .hgo .hgi{display:none!important}   /* les titres restent cliquables (encart 
         <div id="setPane"></div>
       </div>
     </div>
-    <div class="wfoot"><button type="button" class="btn dan" id="btnRaz" title="Effacer les copies et l’activité d’aujourd’hui du tableau de bord">RAZ du jour</button><span class="grow" id="setInfo"></span><button type="button" class="btn sec" data-close>Annuler</button><button type="button" class="btn pri" id="setSave">Enregistrer</button></div>
+    <div class="wfoot"><button type="button" class="btn dan" id="btnRaz" title="Effacer mes copies d’essai d’aujourd’hui (faites avec un code enseignant). Les copies et les notes des élèves ne sont jamais effacées.">Effacer mes essais du jour</button><span class="grow" id="setInfo"></span><button type="button" class="btn sec" data-close>Annuler</button><button type="button" class="btn pri" id="setSave">Enregistrer</button></div>
   </div>
 </div>
 
@@ -868,7 +891,8 @@ function setSync(cls, txt) { $('sync').className = 'sync ' + cls; if (txt !== un
 // (sinon une mise à jour automatique partie juste avant un appui remettait l'ancien état quelques secondes)
 let SEQ = 0, DERNIERE_MODIF = 0, MODIFS_EN_COURS = 0;
 // Encart d'attente (même style que les tests) pour les opérations que le professeur attend ; jamais pour l'actualisation automatique ni l'appel
-const ATT_TXT = { carnet: 'Chargement du relevé de notes…', recherche: 'Recherche des copies…', classes: 'Enregistrement des classes…', raz: 'Remise à zéro…', effacer: 'Suppression…', carnetSuppr: 'Suppression…', ramasser: 'Ramassage des copies…', retirer: 'Suppression…', eleve: 'Enregistrement…' };
+// Seulement les opérations longues qu'on attend vraiment (ouvrir le relevé, chercher les copies, enregistrer les classes, remise à zéro) ; jamais pour un clic rapide (statut d'un élève, suppression d'une ligne…)
+const ATT_TXT = { carnet: 'Chargement du relevé de notes…', recherche: 'Recherche des copies…', classes: 'Enregistrement des classes…', raz: 'Remise à zéro…' };
 async function call(action, extra) {
   const attT = ATT_TXT[action] || (action === 'admin' && !S ? 'Connexion…' : '');
   let attEl = null; const attTm = attT ? setTimeout(() => { attEl = document.createElement('div'); attEl.id = 'att4'; attEl.innerHTML = '<div></div>'; attEl.firstChild.textContent = attT; document.body.appendChild(attEl); }, 300) : 0;
@@ -1011,6 +1035,7 @@ function jourLong(dmy) { const [d, m, y] = dmy.split('/').map(Number), dt = new 
 const auj = () => new Date().toLocaleDateString('fr-FR');
 
 function render() {
+  chargerPhotos();
   $('btnFind').hidden = !S;
   showBases();
   // Interrupteur
@@ -1076,14 +1101,60 @@ function renderLive() {
   const nb = k => l.filter(a => a.etat === k).length;
   $('liveTag').innerHTML = S ? `<span class="nb b" title="En cours">⏳ ${nb('encours') + nb('alarme')}</span><span class="nb g" title="Finis">✓ ${nb('fini')}</span>` : '';
   LIVE = l; l.forEach((a, i) => { a._i = i; });
-  $('live').innerHTML = l.map((a, i) => `<div class="lv ${etatCls(a)}"><div><b class="lvn" data-ln="${i}" title="Voir ses copies">${esc(a.nom)} <span>${esc(a.prenom)}</span></b><em>${etatTxt(a)}</em>${a.etat === 'encours' || a.etat === 'alarme' ? `<button type="button" class="lvr" data-lr="${i}" title="Ramasser la copie" aria-label="Ramasser la copie"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>` : ''}<button type="button" class="lvx" data-lx="${i}" title="Retirer" aria-label="Retirer">✕</button></div><small>${esc(a.classe)} · ${esc(a.test)}</small>${(a.alertes || []).length ? `<div class="lvdet">${a.alertes.map(t => { const m = /^(\S+)\s+(.*)$/.exec(t) || ['', '', t]; return `<div><span>⚠️ ${esc(m[1])}</span>${esc(m[2])}</div>`; }).join('')}</div>` : ''}</div>`).join('')
+  $('live').innerHTML = l.map((a, i) => `<div class="lv ${etatCls(a)}"><div>${phImg(a.classe, a.nom, a.prenom, 'plv')}<b class="lvn" data-ln="${i}" title="Voir ses copies">${esc(a.nom)} <span>${esc(a.prenom)}</span></b><em>${etatTxt(a)}</em>${a.etat === 'encours' || a.etat === 'alarme' ? `<button type="button" class="lvr" data-lr="${i}" title="Ramasser la copie" aria-label="Ramasser la copie"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>` : ''}<button type="button" class="lvx" data-lx="${i}" title="Retirer" aria-label="Retirer">✕</button></div><small>${esc(a.classe)} · ${esc(a.test)}</small>${(a.alertes || []).length ? `<div class="lvdet">${a.alertes.map(t => { const m = /^(\S+)\s+(.*)$/.exec(t) || ['', '', t]; return `<div><span>⚠️ ${esc(m[1])}</span>${esc(m[2])}</div>`; }).join('')}</div>` : ''}</div>`).join('')
     || (S ? '<div class="empty">Aucun élève en test aujourd’hui.</div>' : '');
 }
 
 // Croix : la ligne disparaît tout de suite, et pour tous les appareils (elle revient si l'élève relance ce test)
 let LIVE = [];
+// ---------- Récapitulatif des absences et retards d'une classe depuis le 1er septembre (affichage + impression sur une page) ----------
+const jFr = d => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d); return m ? m[3] + '/' + m[2] : d; };
+$('clRecap').onclick = async () => {
+  const c = S && S.classes[curCls]; if (!c) return;
+  const o = await call('recapAppels', { classe: c.nom }); if (!o || !o.eleves) { toast('Script à redéployer pour le récapitulatif'); return; }
+  const L = c.eleves.map(e => { const x = o.eleves[cleNom(e.nom, e.prenom)] || { n: 0, abs: 0, ret: 0, dAbs: [], dRet: [] }; return { e, x }; });
+  const tA = L.reduce((t, r) => t + r.x.abs, 0), tR = L.reduce((t, r) => t + r.x.ret, 0);
+  const dates = r => [r.x.dAbs.length ? 'Abs. : ' + r.x.dAbs.map(jFr).join(', ') : '', r.x.dRet.length ? 'Ret. : ' + r.x.dRet.map(jFr).join(', ') : ''].filter(Boolean).join(' · ');
+  const lignes = L.map(r => `<tr><td>${phImg(c.nom, r.e.nom, r.e.prenom)}</td><td><b>${esc(String(r.e.nom).toUpperCase())}</b></td><td>${esc(r.e.prenom)}</td><td class="n a${r.x.abs ? '' : ' z'}">${r.x.abs}</td><td class="n r${r.x.ret ? '' : ' z'}">${r.x.ret}</td><td class="d">${esc(dates(r))}</td></tr>`).join('');
+  const titre = 'Absences et retards · ' + c.nom, sous = 'Depuis le ' + jFr(o.debut) + '/' + o.debut.slice(0, 4) + ' · ' + o.appels + ' appel' + (o.appels > 1 ? 's' : '') + ' · ' + tA + ' absence' + (tA > 1 ? 's' : '') + ' · ' + tR + ' retard' + (tR > 1 ? 's' : '') + ' · ' + new Date().toLocaleDateString('fr-FR');
+  const tab = `<table><thead><tr><th></th><th>NOM</th><th>Prénom</th><th>Absences</th><th>Retards</th><th>Dates</th></tr></thead><tbody>${lignes}</tbody></table>`;
+  const ov = document.createElement('div'); ov.id = 'rcOv';
+  ov.innerHTML = `<div class="rcw" role="dialog" aria-modal="true"><h3>${esc(titre)}</h3><p class="rcs">${esc(sous)}</p><div class="rct">${tab}</div><div class="rcb"><button type="button" data-a="x">Fermer</button><button type="button" class="go" data-a="pdf">Imprimer / PDF</button></div></div>`;
+  document.body.appendChild(ov);
+  ov.onclick = e => {
+    const a = e.target.closest('[data-a]'); if (e.target === ov || (a && a.dataset.a === 'x')) { ov.remove(); return; }
+    if (!a || a.dataset.a !== 'pdf') return;
+    // Impression : une seule page A4 portrait (lignes et photos réduites selon le nombre d'élèves)
+    const n = Math.max(1, L.length), h = Math.min(9, Math.floor(250 / (n + 1) * 10) / 10);
+    const w = window.open('', '_blank'); if (!w) { toast('Autorise les fenêtres pour imprimer'); return; }
+    w.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>${esc(titre)}</title><style>
+      @page{size:A4 portrait;margin:9mm}*{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;margin:0;color:#0f172a}
+      h1{font-size:15pt;margin:0 0 1mm}p{margin:0 0 3mm;font-size:9pt;color:#475569}
+      table{width:100%;border-collapse:collapse;font-size:${h < 7.5 ? 8.5 : 9.5}pt}th{background:#e2e8f0;text-align:left;padding:1.2mm 2mm;font-size:8.5pt}
+      td{border-top:.2mm solid #cbd5e1;padding:.4mm 2mm;height:${h}mm;vertical-align:middle}td.n{text-align:center;font-weight:bold;font-size:11pt}td.n.z{color:#94a3b8;font-weight:normal}td.d{font-size:7.5pt;color:#475569}
+      img.ph{width:${(h - 1).toFixed(1)}mm;height:${(h - 1).toFixed(1)}mm;border-radius:50%;object-fit:cover;display:block}
+      tr{break-inside:avoid}</style></head><body><h1>${esc(titre)}</h1><p>${esc(sous)}</p>${tab}<script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>`);
+    w.document.close();
+  };
+};
 // Heure en grand dans « Mes classes »
-(function horloge() { const d = new Date(), z = n => String(n).padStart(2, '0'); const h = $('horloge'); if (h) h.innerHTML = z(d.getHours()) + '<i>:</i>' + z(d.getMinutes()); setTimeout(horloge, 1000 - d.getMilliseconds() + 5); })();
+(function horloge() {
+  const d = new Date(), z = n => String(n).padStart(2, '0'), h = $('horloge'); if (h) h.textContent = z(d.getHours()) + ':' + z(d.getMinutes());
+  // Cours en ce moment (agenda du labo) : barre de progression et minutes restantes
+  const P = $('cprog');
+  if (P) {
+    let x = null; try { const m = d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60; x = (typeof edtMesCours === 'function' ? edtMesCours(d) : []).find(c => m >= c.s && m < c.e); if (x) x.m = m; } catch (e) {}
+    P.hidden = !x;
+    if (x) {
+      const f = (x.m - x.s) / (x.e - x.s), reste = Math.ceil(x.e - x.m);
+      $('cpf').style.width = (f * 100).toFixed(1) + '%';
+      P.className = 'cprog' + (reste <= 5 ? ' rouge' : reste <= 15 ? ' orange' : '');
+      $('cpt').textContent = x.c + ' · reste ' + (reste >= 60 ? Math.floor(reste / 60) + ' h ' + z(reste % 60) : reste + ' min') + ' · fin ' + edtH(x.e);
+      P.title = 'Cours de ' + edtH(x.s) + ' à ' + edtH(x.e) + (x.r ? ' · ' + x.r : '');
+    }
+  }
+  setTimeout(horloge, 1000 - d.getMilliseconds() + 5);
+})();
 document.querySelector('.hcard').addEventListener('click', e => { const g = e.target.closest('[data-ft]'); if (!g || !S) return; if (grandOuvert()) grand(grandOuvert(), false); ouvrirFind(g.dataset.ft, g.dataset.fd); });
 // Encart en grand : clic sur son intitulé ; fermeture par la croix, Échap ou clic sur le fond. Jamais pendant la projection (encarts floutés).
 const grandOuvert = () => document.querySelector('.grand');
@@ -1206,7 +1277,8 @@ function renderClass() {
   $('students').innerHTML = c.eleves.map((e, i) => { const L = (act[cleEl(c.nom, e.nom, e.prenom)] || []).sort((x, y) => mn(x.debut || x.heure) - mn(y.debut || y.heure));
     const pr = APPEL && APPEL.cls === curCls ? (APPEL.presents.has(cleNom(e.nom, e.prenom)) ? ' present' : APPEL.concernes.has(cleNom(e.nom, e.prenom)) ? '' : ' horsgrp')
       : VUE && VUE.cls === curCls && !VUE.st[cleNom(e.nom, e.prenom)] ? ' horsgrp' : '';
-    return `<button type="button" class="stu ${e.ok ? 'ok' : 'no'}${pr}" data-i="${i}" aria-pressed="${e.ok}"><i class="gb g${e.groupe === 'B' ? 'B' : 'A'}">${e.groupe === 'B' ? 'B' : 'A'}</i><b>${esc(e.nom)}</b><span>${esc(e.prenom)}</span>${window.apStatut ? window.apStatut(c.nom, e) : ''}${L.map(a => `<small class="${etatCls(a)}">${esc(a.test)} · ${etatTxt(a)}</small>`).join('')}</button>`; }).join('') || '<div class="empty">Aucun élève dans cette classe.</div>';
+    const ph = phImg(c.nom, e.nom, e.prenom);
+    return `<button type="button" class="stu ${e.ok ? 'ok' : 'no'}${pr}${ph ? ' hasph' : ''}" data-i="${i}" aria-pressed="${e.ok}">${ph}<i class="gb g${e.groupe === 'B' ? 'B' : 'A'}">${e.groupe === 'B' ? 'B' : 'A'}</i><b>${esc(e.nom)}</b><span>${esc(e.prenom)}</span>${window.apStatut ? window.apStatut(c.nom, e) : ''}${L.map(a => `<small class="${etatCls(a)}">${esc(a.test)} · ${etatTxt(a)}</small>`).join('')}</button>`; }).join('') || '<div class="empty">Aucun élève dans cette classe.</div>';
 }
 $('students').addEventListener('click', async e => {
   const b = e.target.closest('[data-i]'); if (!b) return;
@@ -1270,14 +1342,16 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '06/12/2026 - 08h45';
+const VERSION_PAGE = '06/12/2026 - 11h00';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
-  if (!(await confirmer('Effacer les copies et l’activité d’aujourd’hui du tableau de bord ?'))) return;
+  const ap = await call('raz', { apercu: 1 }); if (!ap || ap.n == null) { toast('Script à redéployer'); return; }
+  if (!ap.n) { toast('Aucune copie d’essai aujourd’hui : rien à effacer'); return; }
+  if (!(await confirmer('Effacer ' + ap.n + ' copie' + (ap.n > 1 ? 's' : '') + ' d’essai d’aujourd’hui (faites avec un code enseignant) ? Les copies et les notes des élèves ne seront pas touchées.'))) return;
   b.disabled = true; b.textContent = 'Effacement…';
   const o = await call('raz');
-  b.disabled = false; b.classList.remove('arme'); b.textContent = 'RAZ du jour';
+  b.disabled = false; b.classList.remove('arme'); b.textContent = 'Effacer mes essais du jour';
   if (o) {
     try { localStorage.removeItem('tdb_scan_vus'); } catch (e) {}
     try { vus = { jour: '', l: {} }; } catch (e) {}          // le scanner accepte de nouveau les mêmes copies
@@ -1729,6 +1803,20 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.b
 // ---------- Appel par badge : la classe passe en rouge, chaque carte scannée passe l'élève en vert ----------
 var APPEL = null;   // { cls, nom, presents: Set, stream, raf, last, lastT }
 const normNP = t => sansAccent(String(t || '')).toLowerCase().replace(/\s+/g, ' ').trim(), cleNom = (n, p) => normNP(n) + '|' + normNP(p);   // même clé que le script
+// ---------- Photos des élèves (onglet « Photos » du Google Sheet, chargées une fois après la connexion ; jamais dans la page) ----------
+let PHOTOS = null, PHOTOS_ESSAI = false;
+function photoDe(classe, nom, prenom) {
+  if (!PHOTOS) return '';
+  const n = normNP(nom), p = normNP(prenom), ok = x => { const m = normNP(x.nom); return normNP(x.prenom) === p && (m === n || n.startsWith(m + ' ') || m.startsWith(n + ' ')); };
+  const f = PHOTOS.find(x => (!classe || x.classe === classe) && ok(x)) || PHOTOS.find(ok);
+  return f ? f.photo : '';
+}
+const phImg = (classe, nom, prenom, cls) => { const u = photoDe(classe, nom, prenom); return u ? `<img class="ph${cls ? ' ' + cls : ''}" src="${u}" alt="">` : ''; };
+async function chargerPhotos() {
+  if (PHOTOS || PHOTOS_ESSAI || !S) return; PHOTOS_ESSAI = true;
+  const o = await call('photos');
+  if (o && Array.isArray(o.photos) && o.photos.length) { PHOTOS = o.photos; render(); try { if (!$('ovClass').hidden) renderClass(); } catch (e) {} }
+}
 async function appelDebut(groupe, x) {   // x : le cours de l'agenda pour lequel on fait l'appel
   const c = S && S.classes[curCls]; if (!c) return;
   VUE = null;
@@ -2324,7 +2412,7 @@ function ntRender() {
   $('ntT').textContent = 'Notes · ' + N.classe;
   if (!N.tests.length) { w.innerHTML = '<div class="ntvide">Aucune note pour cette classe.</div>'; return; }
   w.innerHTML = `<table class="nt"><thead><tr><th class="el">Élève</th>${N.tests.map((T, j) => `<th colspan="2"><span class="ttl">${esc(T.t)}</span>${ntFaitHtml(T, j)}<select class="ntrg" data-rg="${j}" title="Note retenue quand l’élève a fait le test plusieurs fois" aria-label="Note retenue">${[['meilleure', 'Meilleure'], ['derniere', 'Dernière'], ['premiere', 'Première'], ['moyenne', 'Moyenne']].map(([v, t]) => `<option value="${v}"${T.regle === v ? ' selected' : ''}>${t}</option>`).join('')}</select><span class="acts"><button type="button" class="ntmail" data-ml="${j}" title="Envoyer à chaque élève sa copie par e-mail" aria-label="Envoyer par e-mail"><svg viewBox="0 0 24 24" style="stroke:#fff"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>Mail</button><button type="button" data-cp="${j}" title="Copier la colonne pour École Directe" aria-label="Copier la colonne">${ntIco.copy}</button><button type="button" data-sp="${j}" title="Supprimer la colonne" aria-label="Supprimer la colonne">${ntIco.del}</button></span></th>`).join('')}</tr></thead><tbody>` +
-    N.eleves.map((x, i) => `<tr><td class="el"><b>${esc(String(x.nom).toUpperCase())}</b> ${esc(x.prenom)}</td>${N.tests.map((T, j) => { const c = T.cells[x.k] || { v: '' }; return `<td class="v${c.bl ? ' bl' : ''}${c.mn ? ' mn' : ''}${c.ch ? ' ch' : ''}${/^abs$/i.test(c.v) ? ' abs' : ''}" data-i="${i}" data-j="${j}">${esc(c.v)}${c.n > 1 ? `<sup class="ntx">×${c.n}</sup>` : ''}</td><td class="dt">${esc(c.d || '')}</td>`; }).join('')}</tr>`).join('') + '</tbody></table>';
+    N.eleves.map((x, i) => `<tr><td class="el">${phImg(N.classe, x.nom, x.prenom, 'pnt')}<b>${esc(String(x.nom).toUpperCase())}</b> ${esc(x.prenom)}</td>${N.tests.map((T, j) => { const c = T.cells[x.k] || { v: '' }; return `<td class="v${c.bl ? ' bl' : ''}${c.mn ? ' mn' : ''}${c.ch ? ' ch' : ''}${/^abs$/i.test(c.v) ? ' abs' : ''}" data-i="${i}" data-j="${j}">${esc(c.v)}${c.n > 1 ? `<sup class="ntx">×${c.n}</sup>` : ''}</td><td class="dt">${esc(c.d || '')}</td>`; }).join('')}</tr>`).join('') + '</tbody></table>';
 }
 async function ntOuvrir() {
   const c = S && S.classes[curCls]; if (!c) return;
@@ -2831,7 +2919,8 @@ async function pageDeGarde(doc, R, StandardFonts, rgb) {
     g.innerHTML = E.map(e => {
       const k = ck(e), p = rec.presents.includes(k), r = rec.retards[k];
       const st = (r ? ' ret' : p ? ' la' : rec.fini ? ' abs' : '') + (rec.fini ? ' fix' : '');
-      return `<button type="button" class="apt ${e.ok ? 'v' : 'r'}${st}" data-k="${esc(k)}"><b>${esc(String(e.nom).toUpperCase())}</b><span>${esc(e.prenom)}</span><em>${r ? 'Retard ' + esc(r) : p ? 'Présent' : rec.fini ? 'Absent' : ''}</em><i></i></button>`;
+      const ph = phImg(rec.classe, e.nom, e.prenom);
+      return `<button type="button" class="apt ${e.ok ? 'v' : 'r'}${st}${ph ? ' hasph' : ''}" data-k="${esc(k)}">${ph}<b>${esc(String(e.nom).toUpperCase())}</b><span>${esc(e.prenom)}</span><em>${r ? 'Retard ' + esc(r) : p ? 'Présent' : rec.fini ? 'Absent' : ''}</em><i></i></button>`;
     }).join('');
     $('apN').textContent = `${E.filter(e => rec.presents.includes(ck(e)) || rec.retards[ck(e)]).length} / ${E.length}`;
   }
