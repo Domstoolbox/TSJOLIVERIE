@@ -667,6 +667,8 @@ img.ph{object-fit:cover;border-radius:50%;flex:none;background:#e2e8f0}
 #rcOv td{padding:4px 8px;border-top:1px solid #eef0f4;vertical-align:middle}#rcOv td.n{text-align:center;font-weight:800;font-size:15px}#rcOv td.n.z{color:#cbd5e1;font-weight:600}
 #rcOv td.d{font-size:11.5px;color:#64748b}#rcOv .ph{width:34px;height:34px}#rcOv td.n.a{color:#b91c1c}#rcOv td.n.r{color:#c2410c}
 #rcOv .rcb{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}#rcOv .rcb button{border:0;border-radius:10px;padding:9px 14px;font:700 14px var(--f);cursor:pointer;background:#e2e8f0;color:#334155}#rcOv .rcb .go{background:#1d4ed8;color:#fff}
+
+#fiT:has(.pfi){display:flex;align-items:center;gap:14px}#fiT .pfi{width:64px;height:64px;box-shadow:0 0 0 3px rgba(255,255,255,.85)}#fiT span small{display:block}
 </style>
 </head>
 <body>
@@ -1342,7 +1344,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '06/12/2026 - 11h00';
+const VERSION_PAGE = '06/12/2026 - 11h15';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
@@ -2333,7 +2335,8 @@ const sur20 = c => { const v = parseFloat(String(c.sur20 || '').replace(',', '.'
 const dateNum = c => { const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(c.date || ''); const h = String(c.fin || '').split(':'); return m ? new Date(+m[3], m[2] - 1, +m[1], +h[0] || 0, +h[1] || 0).getTime() : 0; };
 const fmt1 = v => (Math.round(v * 10) / 10).toString().replace('.', ',');
 async function ouvrirFiche(nom, prenom, classe) {
-  $('fiT').innerHTML = `${esc(String(nom).toLocaleUpperCase('fr-FR'))} ${esc(prenom)}<small>${esc(classe)}</small>`;
+  const fph = phImg(classe, nom, prenom, 'pfi');
+  $('fiT').innerHTML = fph ? `${fph}<span>${esc(String(nom).toLocaleUpperCase('fr-FR'))} ${esc(prenom)}<small>${esc(classe)}</small></span>` : `${esc(String(nom).toLocaleUpperCase('fr-FR'))} ${esc(prenom)}<small>${esc(classe)}</small>`;
   $('fiStats').innerHTML = ''; $('fiCurve').innerHTML = ''; $('fiList').innerHTML = '<div class="empty">Chargement…</div>';
   $('ovFiche').hidden = false;
   const o = await call('recherche'); if (!o) { $('fiList').innerHTML = '<div class="empty">Impossible de charger les copies.</div>'; return; }
