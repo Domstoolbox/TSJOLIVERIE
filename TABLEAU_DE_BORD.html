@@ -190,14 +190,14 @@ body.flou .nt{filter:blur(7px);user-select:none}
 .nt{border-collapse:separate;border-spacing:0;font-size:14px;width:max-content!important;min-width:0!important;table-layout:auto}
 .nt th,.nt td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:0;height:34px}
 .nt thead th{position:sticky;top:0;z-index:2;background:#f8fafc;color:#0f172a;text-transform:none;letter-spacing:0;vertical-align:bottom;padding:8px 6px 6px;font:700 12.5px var(--f);width:140px;max-width:160px}
-.nt .ttl{display:block;white-space:normal;line-height:1.2;text-align:center;margin-bottom:6px}
-.nt .acts{display:flex;gap:4px;justify-content:center}
+.nt .ttl,.apl .aph .ttl{display:block;white-space:normal;line-height:1.2;text-align:center;margin-bottom:6px}
+.nt .acts,.apl .aph .acts{display:flex;gap:4px;justify-content:center}
 .ntfait{display:flex;align-items:center;justify-content:center;gap:4px;margin:0 auto 6px;width:max-content;max-width:100%;padding:2px 7px;border-radius:999px;border:1px solid var(--line);background:#fff;font:600 10.5px var(--f);white-space:normal;line-height:1.15;text-align:left;color:var(--muted);cursor:pointer}
 .ntfait input{flex:none;width:13px;height:13px;margin:0;accent-color:#16a34a;cursor:pointer}
 .ntfait.on{background:#dcfce7;border-color:#86efac;color:#166534}
 .ntfait.revoir{background:#ffedd5;border-color:#fdba74;color:#9a3412}
-.nt .acts button{height:28px;min-width:32px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;color:var(--ink);font:700 12px var(--f);display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:0 6px}
-.nt .acts button svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nt .acts button,.apl .aph .acts button{height:28px;min-width:32px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;color:var(--ink);font:700 12px var(--f);display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:0 6px}
+.nt .acts button svg,.apl .aph .acts button svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .nt .acts button.arme{background:#dc2626;border-color:#dc2626;color:#fff}
 .nt th.el,.nt td.el{position:sticky;left:0;z-index:1;background:#fff;text-align:left;padding:0 12px;white-space:nowrap;min-width:220px;width:240px;max-width:280px}
 .nt thead th.el{z-index:3;background:#f8fafc}
@@ -1309,37 +1309,37 @@ function impression(titre, css, corps) {
 // ---------- 💬 Appréciations S1 / S2 et observations rapides ----------
 async function outilAppr() {
   const c = S.classes[curCls]; if (!c) return;
-  const kA = 'appr|' + c.nom, kO = 'obs|' + c.nom, D = await donLire([kA, kO]); if (!D) { toast('Script à redéployer pour les appréciations'); return; }
-  const A = D[kA] || { S1: {}, S2: {} }, O = D[kO] || {}; A.S1 = A.S1 || {}; A.S2 = A.S2 || {};
+  const kA = 'appr|' + c.nom, D = await donLire([kA]); if (!D) { toast('Script à redéployer pour les appréciations'); return; }
+  const A = D[kA] || {}; A.S1 = A.S1 || {}; A.S2 = A.S2 || {}; A.fait = A.fait || {}; A.mod = A.mod || {};
   let sem = semDefaut();
-  const o = fenetre('apprOv', '💬 Appréciations · ' + esc(c.nom), `<div class="apc"><span class="seg">${['S1', 'S2'].map(s => `<button type="button" data-s="${s}">${s === 'S1' ? 'Semestre 1' : 'Semestre 2'}</button>`).join('')}</span>
-    <span class="grow"></span><button type="button" class="go" data-c="cp">📋 Copier toutes les appréciations</button></div>
+  const o = fenetre('apprOv', '💬 Appréciations · ' + esc(c.nom), `<div class="apc"><span class="seg">${['S1', 'S2'].map(s => `<button type="button" data-s="${s}">${s === 'S1' ? 'Semestre 1' : 'Semestre 2'}</button>`).join('')}</span></div>
     <p class="apm">Les appréciations sont enregistrées automatiquement.</p><div class="apl"></div>`, 'lg');
   const k2 = e => cleNom(e.nom, e.prenom);
-  const nbObs = (k, code) => { const [a, b] = semBornes(sem); return (O[k] || []).filter(x => x[1] === code && x[0] >= a && x[0] < b).length; };
+  // En-tête de colonne identique au relevé de notes : titre, case « École Directe », bouton Copier
+  const faitHtml = () => { const h = A.fait[sem], revoir = h && (A.mod[sem] || 0) > h;
+    return `<label class="ntfait${h ? ' on' : ''}${revoir ? ' revoir' : ''}" title="${revoir ? 'Une appréciation a changé depuis que vous avez coché' : 'Appréciations recopiées sur École Directe'}"><input type="checkbox" data-fait="1"${h ? ' checked' : ''}> ${revoir ? 'École Directe : à revoir' : 'École Directe'}</label>`; };
   const dessiner = () => {
     o.querySelectorAll('[data-s]').forEach(x => x.classList.toggle('on', x.dataset.s === sem));
-    o.querySelector('.apl').innerHTML = `<table><thead><tr><th></th><th>Élève</th><th>Appréciation ${sem}</th></tr></thead><tbody>` + c.eleves.map((e, i) => {
+    o.querySelector('.apl').innerHTML = `<table><thead><tr><th></th><th>Élève</th><th class="aph"><span class="ttl">Appréciation ${sem === 'S1' ? 'semestre 1' : 'semestre 2'}</span>${faitHtml()}<span class="acts"><button type="button" data-cp="1" title="Copier la colonne pour École Directe" aria-label="Copier la colonne">${ntIco.copy}</button></span></th></tr></thead><tbody>` + c.eleves.map((e, i) => {
       const k = k2(e);
       return `<tr data-i="${i}"><td>${avatar(c, e)}</td><td class="apn"><b>${esc(String(e.nom).toUpperCase())}</b><br>${esc(e.prenom)}</td>
-      <td><textarea rows="2" data-t="${i}" placeholder="Appréciation ${sem}…">${esc(A[sem][k] || '')}</textarea></td></tr>`;
+      <td class="ap"><textarea rows="2" data-t="${i}" placeholder="Appréciation ${sem}…">${esc(A[sem][k] || '')}</textarea></td></tr>`;
     }).join('') + '</tbody></table>';
   };
-  o.addEventListener('input', ev => { const t = ev.target.closest('[data-t]'); if (!t) return; const e = c.eleves[+t.dataset.t]; A[sem][k2(e)] = t.value; donEcrire(kA, A); });
-  const obs = (ev, plus) => {
-    const b = ev.target.closest('[data-o]'); if (!b) return false; ev.preventDefault();
-    const e = c.eleves[+b.closest('tr').dataset.i], k = k2(e), L = O[k] = O[k] || [];
-    if (plus) L.push([Date.now(), b.dataset.o]); else { const [a, z] = semBornes(sem); for (let i = L.length - 1; i >= 0; i--) if (L[i][1] === b.dataset.o && L[i][0] >= a && L[i][0] < z) { L.splice(i, 1); break; } }
-    if (L.length > 300) L.splice(0, L.length - 300);
-    const n = nbObs(k, b.dataset.o); b.classList.toggle('n', !!n); b.innerHTML = OB.find(x => x[0] === b.dataset.o)[1] + (n ? `<i>${n}</i>` : '');
-    donEcrire(kO, O); return true;
-  };
-    o.addEventListener('click', ev => {
+  const majFait = () => { const l = o.querySelector('.ntfait'); if (l) l.outerHTML = faitHtml(); };
+  o.addEventListener('input', ev => {
+    const t = ev.target.closest('[data-t]'); if (!t) return; const e = c.eleves[+t.dataset.t];
+    A[sem][k2(e)] = t.value; A.mod[sem] = Date.now(); o.querySelectorAll('.apl td.ap.sel').forEach(x => x.classList.remove('sel')); majFait(); donEcrire(kA, A);
+  });
+  o.addEventListener('change', ev => { const x = ev.target.closest('[data-fait]'); if (!x) return; if (x.checked) A.fait[sem] = Date.now(); else delete A.fait[sem]; majFait(); donEcrire(kA, A, true); });
+  o.addEventListener('click', async ev => {
     const s = ev.target.closest('[data-s]'); if (s) { sem = s.dataset.s; dessiner(); return; }
-    if (ev.target.closest('[data-c]')) {
-      const txt = c.eleves.map(e => String(A[sem][k2(e)] || '').replace(/\s*\n\s*/g, ' ').trim()).join('\n');
-      navigator.clipboard.writeText(txt).then(() => toast(`Appréciations ${sem} copiées (${c.eleves.length} lignes, dans l’ordre de la classe)`), () => toast('Copie impossible'));
-    }
+    if (!ev.target.closest('[data-cp]')) return;
+    o.querySelectorAll('.apl td.ap').forEach(x => x.classList.add('sel'));   // colonne surlignée en vert, comme pour les notes
+    const txt = c.eleves.map(e => String(A[sem][k2(e)] || '').replace(/\s*\n\s*/g, ' ').trim()).join('\r\n');
+    let ok = false; try { await navigator.clipboard.writeText(txt); ok = true; } catch (er) {}
+    if (!ok) { const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); try { ok = document.execCommand('copy'); } catch (er) {} ta.remove(); }
+    toast(ok ? `${c.eleves.length} appréciations copiées (${sem}) : collez dans École Directe (Ctrl+V)` : 'Copie impossible');
   });
   dessiner();
 }
@@ -1619,7 +1619,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '06/12/2026 - 12h55';
+const VERSION_PAGE = '06/12/2026 - 13h05';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
@@ -3869,7 +3869,7 @@ window.tdbScan = addPayload;                              // (essais)
 .seg{display:inline-flex;background:#e2e8f0;border-radius:11px;padding:3px}.tov .tb .seg button{background:none;padding:6px 12px}.tov .tb .seg button.on{background:#fff;color:#1d4ed8;box-shadow:0 1px 3px rgba(0,0,0,.15)}
 .apl,.cns{max-height:66vh;overflow:auto;border:1px solid var(--line);border-radius:12px}.tw:fullscreen .apl,.tw:fullscreen .cns{max-height:none}
 .apl table,.cns table{width:100%;border-collapse:collapse;font-size:13.5px}.apl th,.cns th{position:sticky;top:0;background:#f8fafc;text-align:left;padding:7px 8px;font-size:12px;color:#475569;z-index:1}
-.apl td,.cns td{padding:4px 8px;border-top:1px solid #eef0f4;vertical-align:middle}.apn{white-space:nowrap;width:1%}.apl td:first-child{width:46px}.apo{white-space:nowrap}
+.apl td,.cns td{padding:4px 8px;border-top:1px solid #eef0f4;vertical-align:middle}.apn{white-space:nowrap;width:1%}.apl td:first-child{width:46px}.apl th.aph{text-align:center;vertical-align:bottom;padding:8px 6px 6px;font:700 12.5px var(--f);color:#0f172a}.apl td.ap.sel{background:#dcfce7}.apl td.ap.sel textarea{background:#dcfce7;border-color:#86efac;color:#14532d}.apo{white-space:nowrap}
 .tov .tb .apo button{position:relative;background:#f1f5f9;padding:5px 7px;margin:1px;font-size:17px;border-radius:9px;opacity:.55}.tov .tb .apo button.n{opacity:1;background:#e0e7ff}
 .apo i{position:absolute;top:-5px;right:-5px;background:#1d4ed8;color:#fff;font:800 10.5px var(--f);border-radius:9px;min-width:17px;padding:1px 4px;font-style:normal}
 .apl textarea{width:100%;min-width:220px;border:1px solid var(--line);border-radius:9px;padding:6px 8px;font:14px var(--f);resize:vertical}
