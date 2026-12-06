@@ -1559,8 +1559,8 @@ function renderClass() {
   $('students').innerHTML = c.eleves.map((e, i) => { const L = (act[cleEl(c.nom, e.nom, e.prenom)] || []).sort((x, y) => mn(x.debut || x.heure) - mn(y.debut || y.heure));
     const pr = APPEL && APPEL.cls === curCls ? (APPEL.presents.has(cleNom(e.nom, e.prenom)) ? ' present' : APPEL.concernes.has(cleNom(e.nom, e.prenom)) ? '' : ' horsgrp')
       : VUE && VUE.cls === curCls && !VUE.st[cleNom(e.nom, e.prenom)] ? ' horsgrp' : '';
-    const ph = phImg(c.nom, e.nom, e.prenom);
-    return `<button type="button" class="stu ${e.ok ? 'ok' : 'no'}${pr}${ph ? ' hasph' : ''}" data-i="${i}" aria-pressed="${e.ok}">${ph}<i class="gb g${e.groupe === 'B' ? 'B' : 'A'}">${e.groupe === 'B' ? 'B' : 'A'}</i><b>${esc(e.nom)}</b><span>${esc(e.prenom)}</span>${window.apStatut ? window.apStatut(c.nom, e) : ''}${L.map(a => `<small class="${etatCls(a)}">${esc(a.test)} · ${etatTxt(a)}</small>`).join('')}</button>`; }).join('') || '<div class="empty">Aucun élève dans cette classe.</div>';
+    const ph = phImg(c.nom, e.nom, e.prenom) || (PHOTOS && PHOTOS.length ? `<span class="ph noph">${esc(String(e.prenom || '?').charAt(0).toUpperCase())}</span>` : '');   // sans photo : pastille à l'initiale, pour garder l'alignement
+    return `<button type="button" class="stu ${e.ok ? 'ok' : 'no'}${pr}${ph ? ' hasph' : ''}" data-i="${i}" aria-pressed="${e.ok}">${ph}<i class="gb g${e.groupe === 'B' ? 'B' : 'A'}">${e.groupe === 'B' ? 'B' : 'A'}</i><b title="${esc(e.nom)} ${esc(e.prenom)}">${esc(e.nom)}</b><span>${esc(e.prenom)}</span>${window.apStatut ? window.apStatut(c.nom, e) : ''}${L.map(a => `<small class="${etatCls(a)}">${esc(a.test)} · ${etatTxt(a)}</small>`).join('')}</button>`; }).join('') || '<div class="empty">Aucun élève dans cette classe.</div>';
 }
 $('students').addEventListener('click', async e => {
   const b = e.target.closest('[data-i]'); if (!b) return;
@@ -1624,7 +1624,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '06/12/2026 - 13h55';
+const VERSION_PAGE = '06/12/2026 - 14h05';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
@@ -3220,7 +3220,7 @@ async function pageDeGarde(doc, R, StandardFonts, rgb) {
     g.innerHTML = E.map(e => {
       const k = ck(e), p = rec.presents.includes(k), r = rec.retards[k];
       const st = (r ? ' ret' : p ? ' la' : rec.fini ? ' abs' : '') + (rec.fini ? ' fix' : '');
-      const ph = phImg(rec.classe, e.nom, e.prenom);
+      const ph = phImg(rec.classe, e.nom, e.prenom) || (PHOTOS && PHOTOS.length ? `<span class="ph noph">${esc(String(e.prenom || '?').charAt(0).toUpperCase())}</span>` : '');
       return `<button type="button" class="apt ${e.ok ? 'v' : 'r'}${st}${ph ? ' hasph' : ''}" data-k="${esc(k)}">${ph}<b>${esc(String(e.nom).toUpperCase())}</b><span>${esc(e.prenom)}</span><em>${r ? 'Retard ' + esc(r) : p ? 'Présent' : rec.fini ? 'Absent' : ''}</em><i></i></button>`;
     }).join('');
     $('apN').textContent = `${E.filter(e => rec.presents.includes(ck(e)) || rec.retards[ck(e)]).length} / ${E.length}`;
@@ -3891,6 +3891,17 @@ window.tdbScan = addPayload;                              // (essais)
 .apl textarea{width:100%;min-width:220px;border:1px solid var(--line);border-radius:9px;padding:6px 8px;font:14px var(--f);resize:vertical}
 .cns td.n{text-align:center;font-weight:800}.cns td.ob{white-space:nowrap;font-size:13px}.cns td.ap{font-size:12.5px;color:#334155;min-width:260px}
 @media (max-width:700px){.plw{grid-template-columns:1fr}.pll{grid-column:1;grid-row:auto;border-left:0;padding-left:0;max-height:30vh}.apo{white-space:normal}}
+/* Tuiles des élèves : toutes de la même taille, nom sur une ligne (… si trop long), photo en haut à gauche */
+.students{grid-auto-rows:1fr}
+.stu{justify-content:flex-start}
+.stu span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;min-width:0}
+.stu b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;line-height:1.2}
+@media (max-width:600px){.stu.hasph{padding-left:calc(.6em + 36px)!important}.stu .ph{width:32px;height:32px;left:.4em}.stu .noph{font-size:14px}.stu b{font-size:12.5px}.stu span{font-size:12px}
+  #clHead{flex-wrap:wrap;row-gap:8px;column-gap:5px!important}#clHead h3{flex:1 0 100%}#clHead .wact{height:36px;min-width:36px;padding:0 7px;margin:0!important}#clHead .wact svg{width:20px;height:20px}}
+.stu .ph,.apt .ph{top:10px;transform:none}
+#ovClass.fs .stu .ph{top:.55em}
+#ovAp .apgr{grid-auto-rows:1fr;align-items:stretch}#ovAp .apt span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ovAp .apt b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.stu .noph,.apt .noph{display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(255,255,255,.22);color:#fff;font:800 17px var(--fh)}
 </style>
 <div id="aeConf" role="alertdialog" aria-modal="true"><div class="aebox">
   <button type="button" id="aeGear" title="Réglages : son et message" aria-label="Réglages">⚙️</button>
