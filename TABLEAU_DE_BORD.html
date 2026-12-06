@@ -669,6 +669,23 @@ img.ph{object-fit:cover;border-radius:50%;flex:none;background:#e2e8f0}
 #rcOv .rcb{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}#rcOv .rcb button{border:0;border-radius:10px;padding:9px 14px;font:700 14px var(--f);cursor:pointer;background:#e2e8f0;color:#334155}#rcOv .rcb .go{background:#1d4ed8;color:#fff}
 
 #fiT:has(.pfi){display:flex;align-items:center;gap:14px}#fiT .pfi{width:64px;height:64px;box-shadow:0 0 0 3px rgba(255,255,255,.85)}#fiT span small{display:block}
+
+/* Prise des photos à la webcam */
+#phOv{position:fixed;inset:0;z-index:965;background:rgba(15,23,42,.6);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:12px}
+#phOv .phw{margin:auto 0;background:#fff;border-radius:18px;width:min(980px,100%);padding:16px;box-shadow:0 30px 80px rgba(0,0,0,.35);font-family:var(--f);display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:14px}
+@media (max-width:760px){#phOv .phw{grid-template-columns:1fr}#phOv .phl{max-height:30vh}}
+#phOv h3{grid-column:1/-1;margin:0;font:800 19px var(--fh);color:#1e3a8a;display:flex;align-items:center;gap:10px}#phOv h3 .grow{flex:1}
+#phOv .phc{position:relative;background:#0f172a;border-radius:14px;overflow:hidden;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center}
+#phOv video,#phOv .phc img{width:100%;height:100%;object-fit:cover}#phOv video.miroir,#phOv .phc img.miroir{transform:scaleX(-1)}
+#phOv .phc::after{content:"";position:absolute;width:62%;aspect-ratio:1;max-height:82%;border-radius:50%;box-shadow:0 0 0 2000px rgba(15,23,42,.35);border:3px solid rgba(255,255,255,.9);pointer-events:none}
+#phOv .phn{text-align:center;font:800 20px var(--fh);margin:10px 0 2px;color:#0f172a}#phOv .phm{text-align:center;color:#64748b;font-size:13px;min-height:18px}
+#phOv .phb{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}#phOv .phb button{border:0;border-radius:11px;padding:10px 16px;font:800 15px var(--f);cursor:pointer;background:#e2e8f0;color:#334155}
+#phOv .phb .go{background:#1d4ed8;color:#fff}#phOv .phb .ok{background:#16a34a;color:#fff}#phOv .phb .del{background:#fee2e2;color:#b91c1c}#phOv .phb button[hidden]{display:none}
+#phOv .phl{max-height:62vh;overflow:auto;border:1px solid var(--line);border-radius:12px}
+#phOv .phl button{display:flex;align-items:center;gap:8px;width:100%;border:0;border-top:1px solid #eef0f4;background:#fff;padding:5px 8px;text-align:left;cursor:pointer;font:600 13px var(--f);color:#0f172a}
+#phOv .phl button:first-child{border-top:0}#phOv .phl button.cur{background:#dbeafe}#phOv .phl .ph,#phOv .phl .noph{width:32px;height:32px}#phOv .phl .noph{border-radius:50%;background:#e2e8f0;display:inline-flex;align-items:center;justify-content:center;color:#94a3b8;flex:none}
+#phOv .phl em{margin-left:auto;font-style:normal}
+#fiT .pfi{cursor:pointer}
 </style>
 </head>
 <body>
@@ -761,7 +778,7 @@ img.ph{object-fit:cover;border-radius:50%;flex:none;background:#e2e8f0}
 <!-- Liste d'une classe -->
 <div class="ov" id="ovClass" hidden>
   <div class="win" role="dialog" aria-modal="true" aria-labelledby="clT">
-    <div class="whead" id="clHead"><h3 id="clT"></h3><button type="button" class="wact" id="clAppel" title="Faire l’appel avec les cartes"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.2"/><circle cx="8" cy="11" r="2.2"/><path d="M4.8 16.2c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M14 10h4.5M14 13.5h3"/></svg><span>Appel</span></button><button type="button" class="wact" id="clNotes" title="Carnet de notes"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M3.5 9h17M9 9v11.5M14.5 9v11.5"/></svg><span>Notes</span></button><button type="button" class="wact" id="clRecap" title="Récapitulatif des absences et retards depuis le 1er septembre"><svg viewBox="0 0 24 24"><rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M8 8.5h8M8 12.5h8M8 16.5h5"/></svg><span>Absences</span></button><button type="button" class="wact" id="clExport" title="Exporter les notes retenues dans le relevé (fichier pour Excel)"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg></button><button type="button" class="wact" id="clFs" title="Plein écran : toutes les tuiles visibles" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><button type="button" class="x" data-close aria-label="Fermer">✕</button></div>
+    <div class="whead" id="clHead"><h3 id="clT"></h3><button type="button" class="wact" id="clAppel" title="Faire l’appel avec les cartes"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.2"/><circle cx="8" cy="11" r="2.2"/><path d="M4.8 16.2c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M14 10h4.5M14 13.5h3"/></svg><span>Appel</span></button><button type="button" class="wact" id="clNotes" title="Carnet de notes"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M3.5 9h17M9 9v11.5M14.5 9v11.5"/></svg><span>Notes</span></button><button type="button" class="wact" id="clRecap" title="Récapitulatif des absences et retards depuis le 1er septembre"><svg viewBox="0 0 24 24"><rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M8 8.5h8M8 12.5h8M8 16.5h5"/></svg><span>Absences</span></button><button type="button" class="wact" id="clPhotos" title="Prendre les photos des élèves avec la webcam"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Photos</span></button><button type="button" class="wact" id="clExport" title="Exporter les notes retenues dans le relevé (fichier pour Excel)"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg></button><button type="button" class="wact" id="clFs" title="Plein écran : toutes les tuiles visibles" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><button type="button" class="x" data-close aria-label="Fermer">✕</button></div>
     <div class="wbody">
       <div class="apchoix" id="apChoix" hidden></div>
       <div class="apbar" id="apBar" hidden><div class="apcam"><video id="apVideo" playsinline muted></video><button type="button" class="apsw" id="apSwitch" title="Changer de caméra" aria-label="Changer de caméra"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><path d="M9.5 13.5a2.8 2.8 0 0 1 5-1.6M14.5 13.5a2.8 2.8 0 0 1-5 1.6"/><path d="M14.8 10.6v1.6h-1.6M9.2 16.4v-1.6h1.6"/></svg></button><div class="viseur" aria-hidden="true"></div></div><div class="apinfo"><div class="apcnt" id="apCnt"></div><div class="apmsg" id="apMsg"></div><button type="button" class="btn pri" id="apFin">Terminer l’appel</button></div></div>
@@ -1109,6 +1126,62 @@ function renderLive() {
 
 // Croix : la ligne disparaît tout de suite, et pour tous les appareils (elle revient si l'élève relance ce test)
 let LIVE = [];
+// ---------- 📷 Photos des élèves à la webcam : à la chaîne (rentrée) ou une par une ; rangées dans l'onglet « Photos » du Google Sheet ----------
+function photoMaj(classe, nom, prenom, u) {
+  PHOTOS = PHOTOS || [];
+  const i = PHOTOS.findIndex(x => x.classe === classe && normNP(x.nom) === normNP(nom) && normNP(x.prenom) === normNP(prenom));
+  if (i >= 0) { if (u) PHOTOS[i].photo = u; else PHOTOS.splice(i, 1); } else if (u) PHOTOS.unshift({ classe, nom, prenom, photo: u });
+  if (!u) PHOTOS = PHOTOS.filter(x => !(x.classe === classe && normNP(x.prenom) === normNP(prenom) && (normNP(nom).startsWith(normNP(x.nom) + ' ') || normNP(x.nom).startsWith(normNP(nom) + ' '))));
+}
+async function photosWebcam(ci, seul) {
+  const c = S && S.classes[ci]; if (!c) return;
+  const E = c.eleves; let idx = seul ? E.findIndex(e => cleNom(e.nom, e.prenom) === cleNom(seul.nom, seul.prenom)) : E.findIndex(e => !photoDe(c.nom, e.nom, e.prenom));
+  if (idx < 0) idx = 0;
+  let face = 'user', flux = null, cliche = '';
+  const o = document.createElement('div'); o.id = 'phOv';
+  o.innerHTML = `<div class="phw" role="dialog" aria-modal="true"><h3>📷 Photos · ${esc(c.nom)}<span class="grow"></span><button type="button" class="ib" data-a="cam" title="Changer de caméra (avant / arrière)">🔄</button><button type="button" class="ib" data-a="x" title="Fermer">✕</button></h3>
+    <div><div class="phc"><video playsinline muted autoplay></video><img hidden alt=""></div><div class="phn"></div><div class="phm"></div>
+    <div class="phb"><button type="button" class="go" data-a="pr">📸 Prendre</button><button type="button" class="ok" data-a="ok" hidden>✓ Garder</button><button type="button" data-a="re" hidden>↺ Refaire</button><button type="button" data-a="pa">Passer</button><button type="button" class="del" data-a="del">Supprimer la photo</button></div></div>
+    <div class="phl"></div></div>`;
+  document.body.appendChild(o);
+  const V = o.querySelector('video'), I = o.querySelector('.phc img'), B = n => o.querySelector(`[data-a=${n}]`), msg = t => { o.querySelector('.phm').textContent = t; };
+  const liste = () => { o.querySelector('.phl').innerHTML = E.map((e, i) => { const u = photoDe(c.nom, e.nom, e.prenom); return `<button type="button" data-i="${i}" class="${i === idx ? 'cur' : ''}">${u ? `<img class="ph" src="${u}" alt="">` : '<span class="noph">?</span>'}<span><b>${esc(String(e.nom).toUpperCase())}</b> ${esc(e.prenom)}</span><em>${u ? '✅' : ''}</em></button>`; }).join(''); const cur = o.querySelector('.phl .cur'); if (cur) cur.scrollIntoView({ block: 'nearest' }); };
+  const montrer = () => { const e = E[idx]; o.querySelector('.phn').textContent = e ? String(e.nom).toUpperCase() + ' ' + e.prenom : 'Terminé'; cliche = ''; I.hidden = true; V.hidden = false; B('pr').hidden = false; B('ok').hidden = B('re').hidden = true; B('del').hidden = !(e && photoDe(c.nom, e.nom, e.prenom)); msg(e ? 'Visage dans le cercle, puis « Prendre » (ou barre d’espace).' : ''); liste(); };
+  const camera = async () => {
+    if (flux) flux.getTracks().forEach(t => t.stop());
+    try { flux = await navigator.mediaDevices.getUserMedia({ video: { facingMode: face, width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false }); V.srcObject = flux; V.classList.toggle('miroir', face === 'user'); I.classList.toggle('miroir', face === 'user'); }
+    catch (e) { msg('Caméra indisponible : autorise la caméra pour ce site.'); }
+  };
+  const fermer = () => { if (flux) flux.getTracks().forEach(t => t.stop()); document.removeEventListener('keydown', touche); o.remove(); try { renderClass(); render(); } catch (e) {} };
+  const suivant = () => { if (seul) { fermer(); return; } idx++; if (idx >= E.length) { msg('Toute la classe est passée.'); idx = E.length - 1; montrer(); msg('✅ Toute la classe est passée.'); return; } montrer(); };
+  const prendre = () => {
+    if (!V.videoWidth) { msg('La caméra n’est pas prête.'); return; }
+    const w = V.videoWidth, h = V.videoHeight, s = Math.min(w, h) * 0.8;   // carré centré autour du cercle
+    const cv = document.createElement('canvas'); cv.width = cv.height = 160; const g = cv.getContext('2d');
+    g.drawImage(V, (w - s) / 2, (h - s) / 2, s, s, 0, 0, 160, 160);
+    cliche = cv.toDataURL('image/jpeg', 0.8); I.src = cliche; I.hidden = false; V.hidden = true;
+    B('pr').hidden = true; B('ok').hidden = B('re').hidden = false; msg('Garder cette photo ?');
+  };
+  const garder = async () => {
+    const e = E[idx]; if (!e || !cliche) return;
+    photoMaj(c.nom, e.nom, e.prenom, cliche); const u = cliche;
+    call('photo', { classe: c.nom, nom: e.nom, prenom: e.prenom, photo: u }).then(r => { if (!r) toast('Photo de ' + e.prenom + ' non enregistrée (script à redéployer ?)'); });
+    suivant();
+  };
+  const touche = ev => { if (ev.key === ' ' && !B('pr').hidden) { ev.preventDefault(); prendre(); } else if (ev.key === 'Enter' && !B('ok').hidden) { ev.preventDefault(); garder(); } else if (ev.key === 'Escape') fermer(); };
+  document.addEventListener('keydown', touche);
+  o.addEventListener('click', async ev => {
+    const li = ev.target.closest('[data-i]'); if (li) { idx = +li.dataset.i; montrer(); return; }
+    const a = ev.target.closest('[data-a]'); if (!a) { if (ev.target === o) fermer(); return; }
+    const k = a.dataset.a;
+    if (k === 'x') fermer(); else if (k === 'cam') { face = face === 'user' ? 'environment' : 'user'; camera(); }
+    else if (k === 'pr') prendre(); else if (k === 're') montrer(); else if (k === 'ok') garder(); else if (k === 'pa') suivant();
+    else if (k === 'del') { const e = E[idx]; if (!e || !(await confirmer('Supprimer la photo de ' + e.prenom + ' ' + e.nom + ' ?'))) return; photoMaj(c.nom, e.nom, e.prenom, ''); call('photo', { classe: c.nom, nom: e.nom, prenom: e.prenom, photo: '' }); montrer(); }
+  });
+  montrer(); camera();
+}
+$('clPhotos').onclick = () => { if (S && S.classes[curCls]) photosWebcam(curCls); };
+$('fiT').addEventListener('click', e => { if (!e.target.closest('.pfi') || !FI_EL) return; const ci = S.classes.findIndex(k => k.nom === FI_EL.classe); if (ci >= 0) photosWebcam(ci, FI_EL); });
 // ---------- Récapitulatif des absences et retards d'une classe depuis le 1er septembre (affichage + impression sur une page) ----------
 const jFr = d => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d); return m ? m[3] + '/' + m[2] : d; };
 $('clRecap').onclick = async () => {
@@ -1344,7 +1417,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '06/12/2026 - 11h15';
+const VERSION_PAGE = '06/12/2026 - 11h40';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
@@ -1810,7 +1883,7 @@ let PHOTOS = null, PHOTOS_ESSAI = false;
 function photoDe(classe, nom, prenom) {
   if (!PHOTOS) return '';
   const n = normNP(nom), p = normNP(prenom), ok = x => { const m = normNP(x.nom); return normNP(x.prenom) === p && (m === n || n.startsWith(m + ' ') || m.startsWith(n + ' ')); };
-  const f = PHOTOS.find(x => (!classe || x.classe === classe) && ok(x)) || PHOTOS.find(ok);
+  const f = PHOTOS.find(x => (!classe || x.classe === classe) && normNP(x.nom) === n && normNP(x.prenom) === p) || PHOTOS.find(x => (!classe || x.classe === classe) && ok(x)) || PHOTOS.find(ok);
   return f ? f.photo : '';
 }
 const phImg = (classe, nom, prenom, cls) => { const u = photoDe(classe, nom, prenom); return u ? `<img class="ph${cls ? ' ' + cls : ''}" src="${u}" alt="">` : ''; };
@@ -2334,7 +2407,9 @@ let appuiLong = false;
 const sur20 = c => { const v = parseFloat(String(c.sur20 || '').replace(',', '.')); if (!isNaN(v)) return v; const m = /([\d.,]+)\s*\/\s*(\d+)/.exec(c.note || ''); return m ? parseFloat(m[1].replace(',', '.')) * 20 / +m[2] : NaN; };
 const dateNum = c => { const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(c.date || ''); const h = String(c.fin || '').split(':'); return m ? new Date(+m[3], m[2] - 1, +m[1], +h[0] || 0, +h[1] || 0).getTime() : 0; };
 const fmt1 = v => (Math.round(v * 10) / 10).toString().replace('.', ',');
+let FI_EL = null;
 async function ouvrirFiche(nom, prenom, classe) {
+  FI_EL = { nom, prenom, classe };
   const fph = phImg(classe, nom, prenom, 'pfi');
   $('fiT').innerHTML = fph ? `${fph}<span>${esc(String(nom).toLocaleUpperCase('fr-FR'))} ${esc(prenom)}<small>${esc(classe)}</small></span>` : `${esc(String(nom).toLocaleUpperCase('fr-FR'))} ${esc(prenom)}<small>${esc(classe)}</small>`;
   $('fiStats').innerHTML = ''; $('fiCurve').innerHTML = ''; $('fiList').innerHTML = '<div class="empty">Chargement…</div>';
