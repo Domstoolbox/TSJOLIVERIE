@@ -1623,7 +1623,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '06/12/2026 - 13h40';
+const VERSION_PAGE = '06/12/2026 - 13h50';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
@@ -2098,7 +2098,9 @@ const HDC = {};
 async function photoHD(classe, nom, prenom) {
   const k = classe + '|' + cleNom(nom, prenom); if (k in HDC) return HDC[k] || photoDe(classe, nom, prenom);
   const o = await call('photoHD', { classe, nom, prenom }); if (!o) return photoDe(classe, nom, prenom);
-  HDC[k] = o.hd || ''; return HDC[k] || photoDe(classe, nom, prenom);
+  let h = String(o.hd || '');
+  try { const b = atob(h.slice(h.indexOf(',') + 1).slice(-8)); if (b.charCodeAt(b.length - 2) !== 0xFF || b.charCodeAt(b.length - 1) !== 0xD9) h = ''; } catch (e) { h = ''; }   // photo tronquée (cellule coupée) : on garde la petite
+  HDC[k] = h; return h || photoDe(classe, nom, prenom);
 }
 function photoDe(classe, nom, prenom) {
   if (!PHOTOS) return '';
