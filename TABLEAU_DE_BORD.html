@@ -1229,7 +1229,7 @@ function outilTirage() {
   const vus = TIRES[c.nom] = TIRES[c.nom] || new Set();
   const pool = () => c.eleves.filter(e => !(abs && o.querySelector('.tirc input').checked && abs.has(cleNom(e.nom, e.prenom))));
   const reste = () => { const P = pool(), r = P.filter(e => !vus.has(cleNom(e.nom, e.prenom))).length; o.querySelector('.tirr').textContent = r + ' élève' + (r > 1 ? 's' : '') + ' pas encore tiré' + (r > 1 ? 's' : '') + ' sur ' + P.length; };
-  const montre = (e, hd) => { o.querySelector('.tirp').innerHTML = avatar(c, e, 'big'); if (hd) photoHD(c.nom, e.nom, e.prenom).then(h => { const i = o.querySelector('.tirp img'); if (h && i && o.querySelector('.tirn').dataset.k === cleNom(e.nom, e.prenom)) i.src = h; }); o.querySelector('.tirn').dataset.k = cleNom(e.nom, e.prenom); o.querySelector('.tirn').innerHTML = `<b>${esc(e.prenom)}</b> ${esc(String(e.nom).toUpperCase())}`; };
+  const montre = (e, hd) => { o.querySelector('.tirp').innerHTML = hd ? `<img class="ph big" src="${hd}" alt="">` : avatar(c, e, 'big'); o.querySelector('.tirn').innerHTML = `<b>${esc(e.prenom)}</b> ${esc(String(e.nom).toUpperCase())}`; };
   reste();
   o.addEventListener('change', reste);
   o.addEventListener('click', ev => {
@@ -1237,8 +1237,9 @@ function outilTirage() {
     if (b.dataset.t === 'raz') { vus.clear(); reste(); return; }
     let P = pool(); if (!P.length) return;
     let L = P.filter(e => !vus.has(cleNom(e.nom, e.prenom))); if (!L.length) { P.forEach(e => vus.delete(cleNom(e.nom, e.prenom))); L = P; }
-    const elu = L[Math.floor(Math.random() * L.length)]; let k = 0; b.disabled = true;
-    const tic = () => { if (k++ < 12) { montre(P[Math.floor(Math.random() * P.length)]); setTimeout(tic, 60 + k * 12); } else { montre(elu, true); vus.add(cleNom(elu.nom, elu.prenom)); reste(); b.disabled = false; } };
+    const elu = L[Math.floor(Math.random() * L.length)]; let k = 0, hd = null; b.disabled = true;
+    photoHD(c.nom, elu.nom, elu.prenom).then(h => { hd = h || ''; }, () => { hd = ''; });   // photo HD chargée pendant l'animation : affichée directement, sans changement de cadrage
+    const tic = () => { if (k++ < 12 || (hd === null && k < 60)) { montre(P[Math.floor(Math.random() * P.length)]); setTimeout(tic, k < 13 ? 60 + k * 12 : 200); } else { montre(elu, hd); vus.add(cleNom(elu.nom, elu.prenom)); reste(); b.disabled = false; } };
     tic();
   });
 }
@@ -1623,7 +1624,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '06/12/2026 - 13h50';
+const VERSION_PAGE = '06/12/2026 - 13h55';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
@@ -1797,8 +1798,8 @@ function carteOuvrir(cls, i) {
   carteDessine(); cartePreview(); $('ovCarte').hidden = false;
   const u = photoDe(draft[cls].nom, e.nom, e.prenom), ca = CA;   // photo déjà enregistrée : affichée pour refaire la carte (petite d'abord, puis HD)
   const poser = x => { const im = new Image(); im.onload = () => { if (CA === ca && (!CA.img || CA.img === ca.auto)) { carteImage(im); ca.auto = im; } }; im.src = x; };
-  if (u) poser(u);
-  photoHD(draft[cls].nom, e.nom, e.prenom).then(h => { if (h && h !== u) poser(h); });
+  if (u) { const g = $('caCanvas').getContext('2d'); g.fillStyle = '#e5e7eb'; g.fillRect(0, 0, CW, CH); g.fillStyle = '#6b7280'; g.font = '600 15px Inter,sans-serif'; g.textAlign = 'center'; g.fillText('Chargement de la photo…', CW / 2, CH / 2); }
+  photoHD(draft[cls].nom, e.nom, e.prenom).then(h => { if (h || u) poser(h || u); }, () => { if (u) poser(u); });   // une seule image (HD, sinon la petite) : pas de saut de cadrage
 }
 function carteFermer() { carteStopCam(); $('ovCarte').hidden = true; CA = null; }
 function carteBadgesUtilises() {
