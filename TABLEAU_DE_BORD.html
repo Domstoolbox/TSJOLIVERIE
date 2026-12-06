@@ -1156,10 +1156,10 @@ async function photosWebcam(ci, seul) {
   const suivant = () => { if (seul) { fermer(); return; } idx++; if (idx >= E.length) { msg('Toute la classe est passée.'); idx = E.length - 1; montrer(); msg('✅ Toute la classe est passée.'); return; } montrer(); };
   const prendre = () => {
     if (!V.videoWidth) { msg('La caméra n’est pas prête.'); return; }
-    const w = V.videoWidth, h = V.videoHeight, s = Math.min(w, h) * 0.8;   // carré centré autour du cercle
-    const cv = document.createElement('canvas'); cv.width = cv.height = 160; const g = cv.getContext('2d');
-    g.drawImage(V, (w - s) / 2, (h - s) / 2, s, s, 0, 0, 160, 160);
-    cliche = cv.toDataURL('image/jpeg', 0.8); I.src = cliche; I.hidden = false; V.hidden = true;
+    const w = V.videoWidth, h = V.videoHeight, sw = Math.min(w, h / 1.28) * 0.85, sh = sw * 1.28;   // portrait (format de la photo de la carte), centré sur le cercle
+    const cv = document.createElement('canvas'); cv.width = 300; cv.height = 384; const g = cv.getContext('2d');
+    g.drawImage(V, (w - sw) / 2, (h - sh) / 2, sw, sh, 0, 0, 300, 384);
+    let q = 0.9; cliche = cv.toDataURL('image/jpeg', q); while (cliche.length > 44000 && q > 0.5) { q -= 0.08; cliche = cv.toDataURL('image/jpeg', q); }   /* meilleure qualité possible sous la limite d'une cellule */ I.src = cliche; I.hidden = false; V.hidden = true;
     B('pr').hidden = true; B('ok').hidden = B('re').hidden = false; msg('Garder cette photo ?');
   };
   const garder = async () => {
@@ -1622,7 +1622,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '06/12/2026 - 13h15';
+const VERSION_PAGE = '06/12/2026 - 13h25';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
