@@ -619,7 +619,7 @@ table.nt .acts button.ntmail{width:auto!important;padding:0 8px!important;backgr
 #mlOv label span{color:#475569;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#mlOv label.off{opacity:.6;cursor:default}
 #mlOv label.mlt{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:#f8fafc}#mlOv label.mlt b{color:#1e3a8a}#mlOv label.mlt span{text-align:right}
 #mlOv i.ko{color:#b91c1c;font-style:normal;font-weight:700}#mlOv i.dj{color:#c2410c;font-style:normal;font-size:12px}
-#mlOv label.sent{background:#f0fdf4}#mlOv label.sent span::after{content:" ✅"}#mlOv label.err{background:#fef2f2}#mlOv label.err span::after{content:" ❌"}
+#mlOv label.sent{background:#f0fdf4}#mlOv label.enc{background:#eff6ff}#mlOv label.enc span::after{content:" ⏳"}#mlOv label.sent span::after{content:" ✅"}#mlOv label.err{background:#fef2f2}#mlOv label.err span::after{content:" ❌"}
 #mlOv details{margin-top:10px;font-size:13px}#mlOv pre{white-space:pre-wrap;background:#f8fafc;border-radius:10px;padding:10px;font:13px var(--f)}
 #mlOv .mlm{min-height:18px;margin:10px 0;font-size:13.5px;color:#334155}
 #mlOv .mlb{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}#mlOv .mlb button{border:0;border-radius:10px;padding:9px 14px;font:700 14px var(--f);cursor:pointer;background:#e2e8f0;color:#334155}#mlOv .mlb .go{background:#1d4ed8;color:#fff}#mlOv button:disabled{opacity:.5;cursor:default}
@@ -1261,48 +1261,155 @@ function outilGroupes() {
   former();
 }
 
-// ---------- 🪑 Plan de classe (clic sur un élève puis sur une place ; enregistré) ----------
+// ---------- 🪑 Plan de classe : une disposition par salle, vue élèves (projetée) ou vue prof, signalements en cours ----------
+const SIG = [['calc', 'Oubli de la calculatrice'], ['bavard', 'Bavardages'], ['autre', 'Autre']];
+const sigNom = c => (SIG.find(x => x[0] === c) || [c, c])[1];
+function seanceId(c) {   // cours en cours (ou dernier cours du jour) de cette classe d'après l'EDT ; sinon la journée
+  const d = new Date(), j = edtYmd ? edtYmd(d) : d.toISOString().slice(0, 10), m = d.getHours() * 60 + d.getMinutes(), ci = S.classes.indexOf(c);
+  let L = []; try { L = EDT ? edtMesCours(d).filter(x => edtClasse(x.c).i === ci && m >= x.s - EDT_AVANT) : []; } catch (e) {}
+  const x = L[L.length - 1]; return x ? j + ' ' + x.st : j;
+}
+function salleEDT(c) {   // salle du cours en cours ou à venir aujourd'hui, sinon la plus fréquente de la classe
+  const ci = S.classes.indexOf(c), d = new Date(), m = d.getHours() * 60 + d.getMinutes(); let toutes = [];
+  try {
+    if (!EDT) return { def: '', toutes };
+    const auj = edtMesCours(d).filter(x => edtClasse(x.c).i === ci), x = auj.find(x => m < x.e) || auj[auj.length - 1];
+    const n = {}; EDT.data.filter(y => y.p === EDT_PROF && edtClasse(y.c).i === ci && y.r).forEach(y => { n[y.r] = (n[y.r] || 0) + 1; });
+    toutes = Object.keys(n).sort((a, b) => n[b] - n[a]);
+    return { def: (x && x.r) || toutes[0] || '', toutes };
+  } catch (e) { return { def: '', toutes }; }
+}
+const PDV = { v: (() => { try { return localStorage.getItem('planVue') || 'eleves'; } catch (e) { return 'eleves'; } })() };
 async function outilPlan() {
   const c = S.classes[curCls]; if (!c) return;
-  const cle = 'plan|' + c.nom, D = await donLire([cle]); if (!D) { toast('Script à redéployer pour le plan de classe'); return; }
-  const P = D[cle] || { r: 5, c: 6, p: {} };
-  const o = fenetre('planOv', '🪑 Plan de classe · ' + esc(c.nom), `<div class="plc">Rangées <input type="number" min="1" max="12" data-p="r" value="${P.r}"> Tables par rangée <input type="number" min="1" max="12" data-p="c" value="${P.c}">
-    <button type="button" data-b="alea">🔀 Placement aléatoire</button><button type="button" data-b="vide">Vider</button><button type="button" data-b="imp" class="go">🖨️ Imprimer</button></div>
-    <div class="plw"><div class="plbd">TABLEAU</div><div class="plg"></div><div class="pll"></div></div><p class="plm">Clique sur un élève, puis sur une place. Clique sur un élève placé pour le déplacer ; sur une place occupée, les deux échangent.</p>`, 'lg');
-  let sel = null;
-  const sauver = () => donEcrire(cle, P);
-  const cle2 = e => cleNom(e.nom, e.prenom), parK = {}; c.eleves.forEach(e => { parK[cle2(e)] = e; });
-  Object.keys(P.p).forEach(k => { if (!parK[k]) delete P.p[k]; });
-  const dessiner = () => {
-    const occ = {}; Object.entries(P.p).forEach(([k, pos]) => { occ[pos] = k; });
-    const g = o.querySelector('.plg'); g.style.gridTemplateColumns = `repeat(${P.c}, minmax(0, 1fr))`;
-    let h = ''; for (let i = 0; i < P.r; i++) for (let j = 0; j < P.c; j++) { const pos = i + ',' + j, k = occ[pos], e = k && parK[k];
-      h += `<button type="button" class="plt${e ? ' occ' : ''}${k && k === sel ? ' sel' : ''}" data-pos="${pos}">${e ? avatar(c, e) + `<span>${esc(e.prenom)}<br><b>${esc(String(e.nom).toUpperCase())}</b></span>` : ''}</button>`; }
-    g.innerHTML = h;
-    o.querySelector('.pll').innerHTML = c.eleves.filter(e => !P.p[cle2(e)]).map(e => `<button type="button" class="ple${cle2(e) === sel ? ' sel' : ''}" data-k="${esc(cle2(e))}">${avatar(c, e)}<span>${esc(e.prenom)} ${esc(String(e.nom).toUpperCase())}</span></button>`).join('') || '<em>Tous les élèves sont placés.</em>';
+  const kI = 'plan|' + c.nom, kO = 'obs|' + c.nom, D = await donLire([kI, kO]); if (!D) return;
+  let I = D[kI] || {}; const ancien = I.p && !I.salles ? I : null; if (ancien || !I.salles) I = { salles: [] };   // ancien plan unique : repris pour la salle par défaut
+  let O = D[kO]; if (!O || !O.v2) O = { v2: 1, L: {} };
+  const ed = salleEDT(c), seance = seanceId(c);
+  let salle = ed.def || I.dern || I.salles[0] || 'Ma salle';
+  const salles = () => [...new Set([salle, ...ed.toutes, ...I.salles].filter(Boolean))];
+  let P = null, sel = null;
+  const k2 = e => cleNom(e.nom, e.prenom), parK = {}; c.eleves.forEach(e => { parK[k2(e)] = e; });
+  const o = fenetre('planOv', '🪑 Plan de classe · ' + esc(c.nom), `<div class="plc">
+      <label class="plsal">Salle <select data-p="salle"></select></label>
+      <span class="seg" title="Vue élèves : à projeter (tableau en haut). Vue prof : depuis le bureau (tableau en bas).">${[['eleves', 'Vue élèves'], ['prof', 'Vue prof']].map(([v, t]) => `<button type="button" data-v="${v}">${t}</button>`).join('')}</span>
+      <span class="grow"></span><button type="button" data-b="dispo">Disposition ▾</button><button type="button" data-b="imp" class="go">🖨️ Imprimer</button></div>
+    <div class="pldisp" hidden>Rangées <input type="number" min="1" max="12" data-p="r"> Tables par rangée <input type="number" min="1" max="12" data-p="c">
+      <label><input type="checkbox" data-p="allee"> Allée centrale</label><button type="button" data-b="alea">🔀 Placement aléatoire</button><button type="button" data-b="vide">Vider</button></div>
+    <div class="plw"><div class="plg"></div><div class="pll"></div></div>
+    <p class="plm">Clic sur un élève : signaler un oubli, un bavardage… · Glisser un élève : le déplacer (sur un autre, les deux échangent).</p>`, 'lg');
+  const chargerSalle = async () => {
+    const k = 'plan|' + c.nom + '|' + salle, R = await donLire([k]); if (!R) return;
+    P = R[k] || (ancien && !I.salles.length ? { r: ancien.r, c: ancien.c, p: ancien.p } : { r: 5, c: 6, p: {} });
+    P.allee = !!P.allee; Object.keys(P.p).forEach(x => { if (!parK[x]) delete P.p[x]; });
+    o.querySelector('[data-p=r]').value = P.r; o.querySelector('[data-p=c]').value = P.c; o.querySelector('[data-p=allee]').checked = P.allee;
+    if (!I.salles.includes(salle)) I.salles.push(salle); I.dern = salle; donEcrire(kI, I);
+    sel = null; dessiner();
   };
-  o.addEventListener('input', ev => { const x = ev.target.closest('[data-p]'); if (!x) return; const v = Math.max(1, Math.min(12, +x.value || 1)); P[x.dataset.p] = v; Object.keys(P.p).forEach(k => { const [i, j] = P.p[k].split(',').map(Number); if (i >= P.r || j >= P.c) delete P.p[k]; }); dessiner(); sauver(); });
-  o.addEventListener('click', ev => {
-    const b = ev.target.closest('[data-b]');
-    if (b && b.dataset.b === 'alea') { const L = melange(c.eleves), pl = []; for (let i = 0; i < P.r; i++) for (let j = 0; j < P.c; j++) pl.push(i + ',' + j); P.p = {}; L.slice(0, pl.length).forEach((e, i) => { P.p[cle2(e)] = pl[i]; }); sel = null; dessiner(); sauver(); return; }
-    if (b && b.dataset.b === 'vide') { confirmer('Vider le plan de classe ?').then(v => { if (v) { P.p = {}; sel = null; dessiner(); sauver(); } }); return; }
-    if (b && b.dataset.b === 'imp') { planImprimer(c, P, parK); return; }
-    const le = ev.target.closest('.ple'); if (le) { sel = sel === le.dataset.k ? null : le.dataset.k; dessiner(); return; }
-    const t = ev.target.closest('.plt'); if (!t) return;
-    const pos = t.dataset.pos, occK = Object.keys(P.p).find(k => P.p[k] === pos);
-    if (!sel) { if (occK) { sel = occK; dessiner(); } return; }
-    if (occK === sel) { delete P.p[sel]; sel = null; dessiner(); sauver(); return; }   // re-clic : l'élève retourne dans la liste
-    const ancien = P.p[sel]; if (occK) { if (ancien) P.p[occK] = ancien; else delete P.p[occK]; }
-    P.p[sel] = pos; sel = null; dessiner(); sauver();
+  const sauver = () => donEcrire('plan|' + c.nom + '|' + salle, P);
+  const nbSig = k => ((O.L[k] || []).filter(x => x.s === seance)).length;
+  const dessiner = () => {
+    o.querySelector('[data-p=salle]').innerHTML = salles().map(s => `<option${s === salle ? ' selected' : ''}>${esc(s)}</option>`).join('') + '<option value="+">＋ Autre salle…</option>';
+    o.querySelectorAll('[data-v]').forEach(x => x.classList.toggle('on', x.dataset.v === PDV.v));
+    if (!P) return;
+    const prof = PDV.v === 'prof', occ = {}; Object.entries(P.p).forEach(([k, pos]) => { occ[pos] = k; });
+    const mi = Math.ceil(P.c / 2), cols = P.allee ? `repeat(${mi}, minmax(0, 1fr)) 26px repeat(${P.c - mi}, minmax(0, 1fr))` : `repeat(${P.c}, minmax(0, 1fr))`;
+    let h = `<div class="plbd" style="grid-column:1/-1;grid-row:${prof ? P.r + 1 : 1}">TABLEAU</div>`;
+    for (let i = 0; i < P.r; i++) for (let j = 0; j < P.c; j++) {   // vue prof : tout est retourné (rangée du fond en haut, gauche et droite inversées)
+      const pos = i + ',' + j, k = occ[pos], e = k && parK[k], gi = prof ? P.r - 1 - i : i, gj = prof ? P.c - 1 - j : j, col = gj + 1 + (P.allee && gj >= mi ? 1 : 0);
+      h += `<div class="plt${e ? ' occ' : ''}${k && k === sel ? ' sel' : ''}${e && nbSig(k) ? ' sig' : ''}" data-pos="${pos}" style="grid-row:${gi + (prof ? 1 : 2)};grid-column:${col}">${e ? `<div class="plel" data-k="${esc(k)}">${avatar(c, e)}<span>${esc(e.prenom)}<br><b>${esc(String(e.nom).toUpperCase())}</b></span></div>` : ''}</div>`;
+    }
+    const g = o.querySelector('.plg'); g.style.gridTemplateColumns = cols; g.innerHTML = h;
+    const rest = c.eleves.filter(e => !P.p[k2(e)]);
+    o.querySelector('.pll').innerHTML = rest.map(e => `<div class="ple${k2(e) === sel ? ' sel' : ''}" data-k="${esc(k2(e))}">${avatar(c, e)}<span>${esc(e.prenom)} ${esc(String(e.nom).toUpperCase())}</span></div>`).join('');
+    o.querySelector('.plw').classList.toggle('plein', !rest.length);
+  };
+  const placer = (k, pos) => {   // k sur la place pos (échange si occupée) ; pos vide = retour dans la liste
+    const occK = pos ? Object.keys(P.p).find(x => P.p[x] === pos) : null, ancienPos = P.p[k];
+    if (occK === k) return;
+    if (occK) { if (ancienPos) P.p[occK] = ancienPos; else delete P.p[occK]; }
+    if (pos) P.p[k] = pos; else delete P.p[k];
+    sel = null; dessiner(); sauver();
+  };
+  // Glisser-déposer (souris et doigt) ; un simple clic sur un élève placé ouvre les signalements
+  let drag = null;
+  o.querySelector('.plw').addEventListener('pointerdown', ev => {
+    const el = ev.target.closest('.plel,.ple'); if (!el || ev.button > 0) return;
+    drag = { k: el.dataset.k, x: ev.clientX, y: ev.clientY, el, ghost: null, place: el.classList.contains('plel') };
   });
-  dessiner();
+  window.addEventListener('pointermove', ev => {
+    if (!drag || !document.body.contains(o)) return;
+    if (!drag.ghost) { if (Math.hypot(ev.clientX - drag.x, ev.clientY - drag.y) < 8) return; drag.ghost = drag.el.cloneNode(true); drag.ghost.className = 'plghost'; document.body.appendChild(drag.ghost); drag.el.classList.add('drag'); }
+    ev.preventDefault(); drag.ghost.style.left = ev.clientX + 'px'; drag.ghost.style.top = ev.clientY + 'px';
+    o.querySelectorAll('.plt.over').forEach(x => x.classList.remove('over'));
+    const t = document.elementFromPoint(ev.clientX, ev.clientY), pl = t && t.closest('#planOv .plt'); if (pl) pl.classList.add('over');
+  }, { passive: false });
+  window.addEventListener('pointerup', ev => {
+    if (!drag || !document.body.contains(o)) { drag = null; return; }
+    const d = drag; drag = null;
+    if (d.ghost) {
+      d.ghost.remove(); o.querySelectorAll('.plt.over').forEach(x => x.classList.remove('over'));
+      const t = document.elementFromPoint(ev.clientX, ev.clientY), pl = t && t.closest('#planOv .plt'), li = t && t.closest('#planOv .pll');
+      if (pl) placer(d.k, pl.dataset.pos); else if (li) placer(d.k, null); else dessiner();
+      return;
+    }
+    if (d.place) { if (sel && sel !== d.k) { placer(sel, P.p[d.k]); return; } signaler(d.k); return; }   // clic sur un élève placé
+    sel = sel === d.k ? null : d.k; dessiner();   // clic sur un élève de la liste : puis clic sur une place
+  });
+  o.addEventListener('click', ev => {
+    const v = ev.target.closest('[data-v]'); if (v) { PDV.v = v.dataset.v; try { localStorage.setItem('planVue', PDV.v); } catch (e) {} dessiner(); return; }
+    const b = ev.target.closest('[data-b]');
+    if (b && b.dataset.b === 'dispo') { const x = o.querySelector('.pldisp'); x.hidden = !x.hidden; b.classList.toggle('on', !x.hidden); return; }
+    if (!P) return;
+    if (b && b.dataset.b === 'alea') { const L = melange(c.eleves), pl = []; for (let i = 0; i < P.r; i++) for (let j = 0; j < P.c; j++) pl.push(i + ',' + j); P.p = {}; L.slice(0, pl.length).forEach((e, i) => { P.p[k2(e)] = pl[i]; }); sel = null; dessiner(); sauver(); return; }
+    if (b && b.dataset.b === 'vide') { confirmer('Vider le plan de la salle ' + salle + ' ?').then(x => { if (x) { P.p = {}; sel = null; dessiner(); sauver(); } }); return; }
+    if (b && b.dataset.b === 'imp') { planImprimer(c, P, parK, salle); return; }
+    const t = ev.target.closest('.plt'); if (t && !t.classList.contains('occ') && sel) placer(sel, t.dataset.pos);
+  });
+  o.addEventListener('change', async ev => {
+    const x = ev.target.closest('[data-p]'); if (!x) return;
+    if (x.dataset.p === 'salle') {
+      let s = x.value; if (s === '+') { s = (prompt('Nom de la salle :') || '').trim().slice(0, 30); if (!s) { dessiner(); return; } }
+      salle = s; await chargerSalle(); return;
+    }
+    if (!P) return;
+    if (x.dataset.p === 'allee') { P.allee = x.checked; dessiner(); sauver(); return; }
+    const v = Math.max(1, Math.min(12, +x.value || 1)); P[x.dataset.p] = v; Object.keys(P.p).forEach(k => { const [i, j] = P.p[k].split(',').map(Number); if (i >= P.r || j >= P.c) delete P.p[k]; }); dessiner(); sauver();
+  });
+  // Fenêtre de signalement : cases du cours en cours + historique des cours précédents
+  const signaler = k => {
+    const e = parK[k]; if (!e) return;
+    const s = fenetre('sigOv', '', `<div class="sgh">${avatar(c, e, 'sgp')}<div><b>${esc(e.prenom)} ${esc(String(e.nom).toUpperCase())}</b><small>Cours du ${new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</small></div></div><div class="sgc"></div><div class="sgx"></div><div class="sgok"><button type="button" class="go" data-a="x">OK</button></div>`, 'sgw');
+    const L = () => O.L[k] = O.L[k] || [];
+    const peindre = () => {
+      const auj = L().filter(x => x.s === seance), a = c0 => auj.find(x => x.c === c0);
+      s.querySelector('.sgc').innerHTML = SIG.map(([c0, t]) => `<label class="sgi${a(c0) ? ' on' : ''}"><input type="checkbox" data-c="${c0}"${a(c0) ? ' checked' : ''}> ${t}${c0 === 'autre' ? '…' : ''}</label>${c0 === 'autre' && a('autre') ? `<input type="text" class="sgt" maxlength="120" placeholder="Préciser…" value="${esc(a('autre').x || '')}">` : ''}`).join('');
+      const av = L().filter(x => x.s !== seance).sort((p, q) => q.t - p.t), jj = t => new Date(t).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' });
+      s.querySelector('.sgx').innerHTML = av.length ? `<h4>Cours précédents</h4>` + SIG.map(([c0, t]) => { const l = av.filter(x => x.c === c0); return l.length ? `<div class="sgr"><b>${t}</b><span class="n${l.length >= 3 ? ' rec' : ''}">${l.length} fois</span><small>${l.map(x => jj(x.t) + (x.x ? ' (' + esc(x.x) + ')' : '')).join(' · ')}</small></div>` : ''; }).join('') : '<p class="sgv">Rien de signalé lors des cours précédents.</p>';
+    };
+    const garder = () => { const t = JSON.stringify(O); if (t.length > 44000) Object.values(O.L).forEach(l => l.sort((p, q) => p.t - q.t).splice(0, Math.ceil(l.length / 5))); donEcrire(kO, O); dessiner(); };
+    s.addEventListener('change', ev => {
+      const x = ev.target.closest('[data-c]'); if (!x) return; const l = L(), i = l.findIndex(y => y.s === seance && y.c === x.dataset.c);
+      if (x.checked && i < 0) l.push({ t: Date.now(), s: seance, c: x.dataset.c }); if (!x.checked && i >= 0) l.splice(i, 1);
+      peindre(); garder(); const tt = s.querySelector('.sgt'); if (tt && x.dataset.c === 'autre') tt.focus();
+    });
+    s.addEventListener('input', ev => { if (!ev.target.classList.contains('sgt')) return; const y = L().find(z => z.s === seance && z.c === 'autre'); if (y) { y.x = ev.target.value; garder(); } });
+    peindre();
+  };
+  await chargerSalle();
 }
-function planImprimer(c, P, parK) {
+function planImprimer(c, P, parK, salle) {
   const occ = {}; Object.entries(P.p).forEach(([k, pos]) => { occ[pos] = k; });
-  let h = ''; for (let i = 0; i < P.r; i++) for (let j = 0; j < P.c; j++) { const e = parK[occ[i + ',' + j]]; h += `<div class="t">${e ? (photoDe(c.nom, e.nom, e.prenom) ? `<img src="${photoDe(c.nom, e.nom, e.prenom)}">` : '') + `<span>${esc(e.prenom)}<br><b>${esc(String(e.nom).toUpperCase())}</b></span>` : ''}</div>`; }
-  impression('Plan de classe · ' + c.nom, `@page{size:A4 landscape;margin:8mm}.bd{text-align:center;font-weight:bold;letter-spacing:.3em;border:.4mm solid #334155;border-radius:2mm;padding:1.5mm;margin:0 25% 4mm;font-size:10pt}
-    .g{display:grid;grid-template-columns:repeat(${P.c},1fr);gap:2.5mm}.t{border:.3mm solid #cbd5e1;border-radius:2mm;min-height:${Math.min(30, Math.floor(150 / P.r))}mm;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1mm;font-size:8.5pt;text-align:center}
-    .t img{width:${Math.min(18, Math.floor(110 / P.r))}mm;height:${Math.min(18, Math.floor(110 / P.r))}mm;border-radius:50%;object-fit:cover;margin-bottom:1mm}`, `<div class="bd">TABLEAU</div><div class="g">${h}</div>`);
+  const prof = PDV.v === 'prof', mi = Math.ceil(P.c / 2), sz = Math.min(18, Math.floor(110 / P.r));
+  let h = `<div class="bd" style="grid-column:1/-1;grid-row:${prof ? P.r + 1 : 1}">TABLEAU</div>`;
+  for (let i = 0; i < P.r; i++) for (let j = 0; j < P.c; j++) {
+    const e = parK[occ[i + ',' + j]], gi = prof ? P.r - 1 - i : i, gj = prof ? P.c - 1 - j : j, u = e && photoDe(c.nom, e.nom, e.prenom);
+    h += `<div class="t" style="grid-row:${gi + (prof ? 1 : 2)};grid-column:${gj + 1 + (P.allee && gj >= mi ? 1 : 0)}">${e ? (u ? `<img src="${u}">` : '') + `<span>${esc(e.prenom)}<br><b>${esc(String(e.nom).toUpperCase())}</b></span>` : ''}</div>`;
+  }
+  const cols = P.allee ? `repeat(${mi},1fr) 8mm repeat(${P.c - mi},1fr)` : `repeat(${P.c},1fr)`;
+  impression(`Plan de classe · ${c.nom} · salle ${salle} · ${prof ? 'vue prof' : 'vue élèves'}`, `@page{size:A4 landscape;margin:8mm}.bd{text-align:center;font-weight:bold;letter-spacing:.3em;border:.4mm solid #334155;border-radius:2mm;padding:1.5mm;margin:2mm 25%;font-size:10pt}
+    .g{display:grid;grid-template-columns:${cols};gap:2.5mm}.t{border:.3mm solid #cbd5e1;border-radius:2mm;min-height:${Math.min(30, Math.floor(150 / P.r))}mm;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1mm;font-size:8.5pt;text-align:center}
+    .t img{width:${sz}mm;height:${sz}mm;border-radius:50%;object-fit:cover;margin-bottom:1mm}`, `<div class="g">${h}</div>`);
 }
 function impression(titre, css, corps) {
   const w = window.open('', '_blank'); if (!w) { toast('Autorise les fenêtres pour imprimer'); return; }
@@ -1624,7 +1731,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '06/12/2026 - 14h15';
+const VERSION_PAGE = '07/12/2026 - 11h30';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
@@ -2647,9 +2754,18 @@ async function ouvrirFiche(nom, prenom, classe) {
   const faits = cert => new Set(L.filter(c => /^CERTIFICAT/i.test(c.test) === cert).map(c => c.test.replace(/\s*\(.*\)\s*$/, '').toUpperCase())).size, nbT = faits(false), nbC = faits(true);
   $('fiStats').innerHTML = `<div><b>${L.length}</b><span>copie${L.length > 1 ? 's' : ''}</span></div><div><b>${nbT}</b><span>test${nbT > 1 ? 's' : ''}</span></div><div><b>${nbC}</b><span>certificat${nbC > 1 ? 's' : ''}</span></div><div><b class="nt">${isNaN(moy) ? '—' : fmt1(moy)}</b><span>moyenne sur 20</span></div><div><b class="nt">${notes.length ? fmt1(Math.max(...notes.map(x => x.v))) : '—'}</b><span>meilleure note</span></div>`;
   $('fiCurve').innerHTML = notes.length > 1 ? courbe(notes) : '';
+  ficheSignalements(nom, prenom, classe);
   $('fiList').innerHTML = L.map(c => `<div class="frow"><div class="tst">${esc(c.test)}</div><div class="who"><span>${esc(c.classe)}</span></div><div class="cl"></div><div class="dt">${esc(c.date)}<br>${esc(c.fin)}</div><div class="nte nt">${esc(String(c.note).replace(/\s/g, ''))}</div><div class="acts">${actsCopie(c)}</div></div>`).join('') || '<div class="empty">Aucune copie pour cet élève.</div>';
 }
 $('fiList').addEventListener('click', actionCopie);
+async function ficheSignalements(nom, prenom, classe) {   // signalements faits depuis le plan de classe (oublis, bavardages…)
+  let z = $('fiSig'); if (!z) { z = document.createElement('div'); z.id = 'fiSig'; $('fiCurve').after(z); } z.innerHTML = '';
+  const D = await donLire(['obs|' + classe]); if (!D || !FI_EL || FI_EL.nom !== nom) return;
+  const O = D['obs|' + classe], L = O && O.v2 ? (O.L[cleNom(nom, prenom)] || []).slice().sort((p, q) => q.t - p.t) : [];
+  if (!L.length) return;
+  const jj = t => new Date(t).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' });
+  z.innerHTML = '<h4>Signalements en classe</h4>' + SIG.map(([c0, t]) => { const l = L.filter(x => x.c === c0); return l.length ? `<div class="sgr"><b>${t}</b><span class="n${l.length >= 3 ? ' rec' : ''}">${l.length} fois</span><small>${l.map(x => jj(x.t) + (x.x ? ' (' + esc(x.x) + ')' : '')).join(' · ')}</small></div>` : ''; }).join('');
+}
 function courbe(N) {
   const W = 840, H = 170, g = 34, d = 14, n = N.length;
   const x = i => g + (n === 1 ? (W - g - d) / 2 : i * (W - g - d) / (n - 1)), y = v => d + (20 - v) * (H - 2 * d) / 20;
@@ -2954,7 +3070,10 @@ function mailTexte(t, cp) {
   const quoi = /^CERTIFICAT/i.test(base) ? 'votre ' + base.replace(/^CERTIFICAT\s*/i, 'certificat ') : 'votre copie du ' + base + part;
   return `Bonjour,\n\nEn pièce jointe, vous trouverez ${quoi} du ${cp.date}.\n\nL’adresse {ADRESSE} n’accepte pas de réponse : elle sert uniquement à l’envoi automatique des copies.\n`;
 }
+let MAIL_EN_COURS = false;
+window.addEventListener('beforeunload', e => { if (MAIL_EN_COURS) { e.preventDefault(); e.returnValue = ''; } });   // ne pas fermer la page pendant un envoi
 async function mailColonne(T) {
+  if (MAIL_EN_COURS) { toast('Un envoi de mails est déjà en cours (voir en bas à droite)'); return; }
   const N = NT, k = S && S.classes.find(x => x.nom === N.classe); if (!k || LOT_EN_COURS) return;
   const f = await call('recherche'); if (!f) { toast('Copies introuvables'); return; }
   const J = await call('mailJournal', { classe: N.classe, objet: T.t }); if (!J) { toast('Script à redéployer pour envoyer les mails'); return; }
@@ -3007,16 +3126,22 @@ async function mailColonne(T) {
       return;
     }
     if (!(await confirmer('Envoyer ' + C.length + ' mail' + (C.length > 1 ? 's' : '') + ' ?', C.map(r => r.x.nom + ' ' + r.x.prenom + ' → ' + r.email)))) return;
-    occupe = true; LOT_EN_COURS = true; o.querySelectorAll('button,input').forEach(x => x.disabled = true);
-    const ko = [];
-    for (let i = 0; i < C.length; i++) {
-      msg(`Envoi ${i + 1} / ${C.length} : ${esc(C[i].x.prenom)} ${esc(C[i].x.nom)}…`);
-      const err = await un(C[i], false); if (err) ko.push(C[i].x.nom + ' ' + C[i].x.prenom + ' (' + err + ')');
-      const lab = o.querySelector(`[data-mi="${L.indexOf(C[i])}"]`).closest('label'); lab.classList.add(err ? 'err' : 'sent');
-    }
-    occupe = false; LOT_EN_COURS = false;
-    o.querySelector('[data-a=x]').disabled = false;
-    msg(ko.length ? `<b>${C.length - ko.length} envoyé${C.length - ko.length > 1 ? 's' : ''}, ${ko.length} non envoyé${ko.length > 1 ? 's' : ''} :</b> ${esc(ko.join(' ; '))}` : `✅ ${C.length} mail${C.length > 1 ? 's' : ''} envoyé${C.length > 1 ? 's' : ''}.`);
+    o.remove();   // l'envoi continue en arrière-plan : le tableau de bord reste utilisable
+    LOT_EN_COURS = true; MAIL_EN_COURS = true;
+    const ko = [], titre = T.t + ' · ' + N.classe; let suiv = 0, faits = 0;
+    const bg = document.createElement('div'); bg.id = 'mlBg'; document.body.appendChild(bg);
+    const maj = () => { bg.innerHTML = `<div class="mlbt"><span>✉️ Envoi « ${esc(titre)} »</span><b>${faits} / ${C.length}</b></div><div class="mlbb"><i style="width:${Math.round(faits / C.length * 100)}%"></i></div>`; };
+    maj();
+    const ouvrier = async () => {   // 2 copies préparées et envoyées en même temps
+      while (suiv < C.length) { const r = C[suiv++]; const err = await un(r, false); if (err) ko.push(r.x.nom + ' ' + r.x.prenom + ' (' + err + ')'); faits++; maj(); }
+    };
+    await Promise.all([ouvrier(), ouvrier()]);
+    LOT_EN_COURS = false; MAIL_EN_COURS = false;
+    const ok = C.length - ko.length;
+    bg.className = ko.length ? 'ko' : 'ok';
+    bg.innerHTML = `<div class="mlbt"><span>${ko.length ? '⚠️' : '✅'} « ${esc(titre)} » : ${ok} mail${ok > 1 ? 's' : ''} envoyé${ok > 1 ? 's' : ''}${ko.length ? `, ${ko.length} non envoyé${ko.length > 1 ? 's' : ''}` : ''}</span><button type="button" title="Fermer">✕</button></div>${ko.length ? `<div class="mlbk">${esc(ko.join(' ; '))}</div>` : ''}`;
+    bg.querySelector('button').onclick = () => bg.remove();
+    if (!ko.length) setTimeout(() => bg.remove(), 12000);
   });
 }
 // Page de garde : test, classe, date, liste des élèves et notes, moyenne, plus haute et plus basse
@@ -3877,12 +4002,12 @@ window.tdbScan = addPayload;                              // (essais)
 .grpl{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}.grp{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:#f8fafc}
 .grp h4{margin:0 0 6px;color:#1d4ed8;font:800 15px var(--fh)}.gm{display:flex;align-items:center;gap:9px;padding:3px 0;font-size:15px}
 .tw:fullscreen .grpl{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}.tw:fullscreen .gm{font-size:19px}.tw:fullscreen .gm .ph,.tw:fullscreen .gm .noav{width:56px;height:56px}
-.plc input{width:54px;padding:6px;border:1px solid var(--line);border-radius:8px;font:600 14px var(--f)}
-.plw{display:grid;grid-template-columns:1fr 220px;grid-template-rows:auto 1fr;gap:10px}.plbd{grid-column:1;text-align:center;font-weight:800;letter-spacing:.3em;border:2px solid #334155;border-radius:8px;padding:4px;margin:0 22%;font-size:12px;color:#334155}
-.plg{grid-column:1;display:grid;gap:6px}.pll{grid-column:2;grid-row:1/3;max-height:62vh;overflow:auto;display:flex;flex-direction:column;gap:4px;border-left:1px solid var(--line);padding-left:10px}
-.tov .tb .plt{min-height:70px;background:#f8fafc;border:1.5px dashed #cbd5e1;border-radius:10px;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:500 11.5px/1.15 var(--f);color:#0f172a}
-.tov .tb .plt.occ{border-style:solid;background:#fff}.tov .tb .plt.sel,.tov .tb .ple.sel{outline:3px solid #f59e0b;background:#fffbeb}
-.tov .tb .ple{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);text-align:left;font:600 13px var(--f);padding:4px 8px}
+
+
+
+
+
+
 .plm,.apm{font-size:12.5px;color:#64748b;margin:8px 0 0}.apm{margin:-4px 0 8px}
 .seg{display:inline-flex;background:#e2e8f0;border-radius:11px;padding:3px}.tov .tb .seg button{background:none;padding:6px 12px}.tov .tb .seg button.on{background:#fff;color:#1d4ed8;box-shadow:0 1px 3px rgba(0,0,0,.15)}
 .apl,.cns{max-height:66vh;overflow:auto;border:1px solid var(--line);border-radius:12px}.tw:fullscreen .apl,.tw:fullscreen .cns{max-height:none}
@@ -3892,7 +4017,7 @@ window.tdbScan = addPayload;                              // (essais)
 .apo i{position:absolute;top:-5px;right:-5px;background:#1d4ed8;color:#fff;font:800 10.5px var(--f);border-radius:9px;min-width:17px;padding:1px 4px;font-style:normal}
 .apl textarea{width:100%;min-width:220px;border:1px solid var(--line);border-radius:9px;padding:6px 8px;font:14px var(--f);resize:vertical}
 .cns td.n{text-align:center;font-weight:800}.cns td.ob{white-space:nowrap;font-size:13px}.cns td.ap{font-size:12.5px;color:#334155;min-width:260px}
-@media (max-width:700px){.plw{grid-template-columns:1fr}.pll{grid-column:1;grid-row:auto;border-left:0;padding-left:0;max-height:30vh}.apo{white-space:normal}}
+@media (max-width:700px){.apo{white-space:normal}}
 /* Tuiles des élèves : toutes de la même taille, nom sur une ligne (… si trop long), photo en haut à gauche */
 .students{grid-auto-rows:1fr}
 .stu{justify-content:flex-start}
@@ -3904,6 +4029,30 @@ window.tdbScan = addPayload;                              // (essais)
 #ovClass.fs .stu .ph{top:.55em}
 #ovAp .apgr{grid-auto-rows:1fr;align-items:stretch}#ovAp .apt span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ovAp .apt b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .stu .noph,.apt .noph{display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(255,255,255,.22);color:#fff;font:800 17px var(--fh)}
+#mlBg{position:fixed;right:16px;bottom:16px;z-index:940;width:min(360px,calc(100vw - 32px));background:#fff;border-radius:14px;box-shadow:0 14px 40px rgba(15,23,42,.28);padding:10px 14px;font:600 13.5px var(--f);color:#0f172a}
+#mlBg .mlbt{display:flex;align-items:center;gap:10px}#mlBg .mlbt span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#mlBg .mlbt b{color:#1d4ed8;font-variant-numeric:tabular-nums}
+#mlBg .mlbb{height:5px;border-radius:3px;background:#e2e8f0;margin-top:7px;overflow:hidden}#mlBg .mlbb i{display:block;height:100%;background:#1d4ed8;transition:width .3s}
+#mlBg .mlbt button{border:0;background:#f1f5f9;border-radius:8px;width:28px;height:28px;cursor:pointer}#mlBg.ok{border-left:5px solid #16a34a}#mlBg.ko{border-left:5px solid #dc2626}#mlBg .mlbk{margin-top:6px;font-weight:500;font-size:12.5px;color:#b91c1c;max-height:120px;overflow:auto}
+.plc input,.pldisp input[type=number]{width:54px;padding:6px;border:1px solid var(--line);border-radius:8px;font:600 14px var(--f)}
+.plsal select{padding:7px 10px;border:1px solid var(--line);border-radius:10px;font:700 14px var(--f);background:#fff;margin-left:4px}
+.pldisp[hidden]{display:none!important}.pldisp{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:-4px 0 12px;font-size:14px;color:#334155}
+.plw{display:grid;grid-template-columns:1fr 210px;gap:12px;align-items:start}.plw.plein{grid-template-columns:1fr}.plw.plein .pll{display:none}
+.plg{display:grid;gap:6px;touch-action:none}.plbd{text-align:center;font-weight:800;letter-spacing:.3em;border:2px solid #334155;border-radius:8px;padding:4px;margin:2px 22%;font-size:12px;color:#334155}
+.pll{max-height:62vh;overflow:auto;display:flex;flex-direction:column;gap:4px;border-left:1px solid var(--line);padding-left:10px;touch-action:none}
+.plt{min-height:74px;background:#f8fafc;border:1.5px dashed #cbd5e1;border-radius:10px;display:flex}.plt.occ{border:1.5px solid #e2e8f0;background:#fff}
+.plt.sig{border:3px solid #dc2626;background:#fef2f2;box-shadow:0 0 0 3px rgba(220,38,38,.15)}.plt.over{outline:3px solid #3b82f6;outline-offset:-2px;background:#eff6ff}.plt.sel{outline:3px solid #f59e0b}
+.plel{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px;font:500 11.5px/1.15 var(--f);color:#0f172a;text-align:center;cursor:pointer;user-select:none}.plel.drag{opacity:.3}
+.ple{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:10px;font:600 13px var(--f);padding:4px 8px;cursor:grab;user-select:none}.ple.sel{outline:3px solid #f59e0b;background:#fffbeb}
+.plghost{position:fixed;z-index:999;pointer-events:none;transform:translate(-50%,-50%) rotate(-3deg);background:#fff;border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.3);padding:6px 10px;display:flex;flex-direction:column;align-items:center;font:600 12px var(--f);text-align:center}
+.tov .tw.sgw{width:min(430px,100%)}.sgw h3{margin:0!important;position:absolute;right:14px;top:12px}.sgw h3 [data-a=fs]{display:none}.sgw{position:relative}
+.sgh{display:flex;align-items:center;gap:12px;margin:0 40px 14px 0}.sgh b{display:block;font:800 18px var(--fh)}.sgh small{color:#64748b;font-size:13px}.tov .sgh .sgp{width:54px;height:54px}
+.sgc{display:flex;flex-direction:column;gap:7px}.sgi{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;font:600 15px var(--f);cursor:pointer}
+.sgi input{width:20px;height:20px;accent-color:#dc2626}.sgi.on{border-color:#dc2626;background:#fef2f2;color:#991b1b}
+.sgt{border:1.5px solid #fca5a5;border-radius:10px;padding:9px 11px;font:14px var(--f);margin:-2px 0 0 34px}
+.sgx{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}.sgx h4{margin:0 0 6px;font:800 13px var(--f);color:#475569;text-transform:uppercase;letter-spacing:.04em}
+.sgr{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:5px 0;font-size:14px}.sgr small{grid-column:1/-1;color:#64748b;font-size:12px}.sgr .n{font-weight:800;color:#475569}.sgr .n.rec{color:#dc2626}
+.sgv{color:#94a3b8;font-size:13px;margin:0}.sgok{display:flex;justify-content:flex-end;margin-top:12px}.sgok .go{padding:9px 24px!important}
+#fiSig{margin:4px 0 10px}#fiSig h4{margin:0 0 4px;font:800 13px var(--f);color:#475569}#fiSig .sgr{border-top:1px solid #eef0f4}
 </style>
 <div id="aeConf" role="alertdialog" aria-modal="true"><div class="aebox">
   <button type="button" id="aeGear" title="Réglages : son et message" aria-label="Réglages">⚙️</button>
