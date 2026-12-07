@@ -1209,9 +1209,9 @@ function fenetre(id, titre, html, cls) {
   const old = document.getElementById(id); if (old) old.remove();
   const o = document.createElement('div'); o.id = id; o.className = 'tov';
   o.innerHTML = `<div class="tw ${cls || ''}" role="dialog" aria-modal="true"><h3><span>${titre}</span><span class="grow"></span><button type="button" class="ib" data-a="fs" title="Plein écran">⛶</button><button type="button" class="ib" data-a="x" title="Fermer (Échap)">✕</button></h3><div class="tb">${html}</div></div>`;
-  document.body.appendChild(o);
+  document.body.appendChild(o); const t0 = Date.now();
   o.addEventListener('click', e => {
-    if (e.target === o || e.target.closest('[data-a=x]')) { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); o.remove(); }
+    /* sur téléphone, le « clic » du toucher qui ouvre la fenêtre ne doit pas la refermer */ if ((e.target === o && Date.now() - t0 > 450) || e.target.closest('[data-a=x]')) { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); o.remove(); }
     else if (e.target.closest('[data-a=fs]')) { const w = o.querySelector('.tw'); document.fullscreenElement ? document.exitFullscreen() : (w.requestFullscreen && w.requestFullscreen().catch(() => {})); }
   });
   return o;
@@ -1292,10 +1292,10 @@ async function outilPlan() {
   const k2 = e => cleNom(e.nom, e.prenom), parK = {}; c.eleves.forEach(e => { parK[k2(e)] = e; });
   const o = fenetre('planOv', '🪑 Plan de classe · ' + esc(c.nom), `<div class="plc">
       <label class="plsal">Salle <select data-p="salle"></select></label>
-      <span class="seg" title="Vue élèves : à projeter (tableau en haut). Vue prof : depuis le bureau (tableau en bas).">${[['eleves', 'Vue élèves'], ['prof', 'Vue prof']].map(([v, t]) => `<button type="button" data-v="${v}">${t}</button>`).join('')}</span>
-      <span class="grow"></span><button type="button" data-b="dispo">Disposition ▾</button><button type="button" data-b="imp" class="go">🖨️ Imprimer</button></div>
+      <span class="seg" title="Vue élèves : à projeter (tableau en haut). Vue prof : depuis le bureau (tableau en bas).">${[['eleves', 'élèves'], ['prof', 'prof']].map(([v, t]) => `<button type="button" data-v="${v}"><span class="plvu">Vue </span>${t}</button>`).join('')}</span>
+      <span class="grow"></span><button type="button" data-b="dispo">Disposition ▾</button><button type="button" data-b="imp" class="go plimp1">🖨️ Imprimer</button></div>
     <div class="pldisp" hidden>Rangées <input type="number" min="1" max="12" data-p="r"> Tables par rangée <input type="number" min="1" max="12" data-p="c">
-      <label><input type="checkbox" data-p="allee"> Allée centrale</label><button type="button" data-b="alea">🔀 Placement aléatoire</button><button type="button" data-b="vide">Vider</button></div>
+      <label><input type="checkbox" data-p="allee"> Allée centrale</label><button type="button" data-b="imp" class="plimp2">🖨️ Imprimer</button><button type="button" data-b="alea">🔀 Placement aléatoire</button><button type="button" data-b="vide">Vider</button></div>
     <div class="plw"><div class="plg"></div><div class="pll"></div></div>
     <p class="plm">Clic sur un élève : signaler un oubli, un bavardage… · Glisser un élève : le déplacer (sur un autre, les deux échangent).</p>`, 'lg plan');
   const chargerSalle = async () => {
@@ -1313,11 +1313,11 @@ async function outilPlan() {
     o.querySelectorAll('[data-v]').forEach(x => x.classList.toggle('on', x.dataset.v === PDV.v));
     if (!P) return;
     const prof = PDV.v === 'prof', occ = {}; Object.entries(P.p).forEach(([k, pos]) => { occ[pos] = k; });
-    const mi = Math.ceil(P.c / 2), cols = P.allee ? `repeat(${mi}, minmax(0, 1fr)) 26px repeat(${P.c - mi}, minmax(0, 1fr))` : `repeat(${P.c}, minmax(0, 1fr))`;
+    const mi = Math.ceil(P.c / 2), cols = P.allee ? `repeat(${mi}, minmax(0, 1fr)) ${innerWidth < 600 ? 10 : 26}px repeat(${P.c - mi}, minmax(0, 1fr))` : `repeat(${P.c}, minmax(0, 1fr))`;
     let h = `<div class="plbd" style="grid-column:1/-1;grid-row:${prof ? P.r + 1 : 1}">TABLEAU</div>`;
     for (let i = 0; i < P.r; i++) for (let j = 0; j < P.c; j++) {   // vue prof : tout est retourné (rangée du fond en haut, gauche et droite inversées)
       const pos = i + ',' + j, k = occ[pos], e = k && parK[k], gi = prof ? P.r - 1 - i : i, gj = prof ? P.c - 1 - j : j, col = gj + 1 + (P.allee && gj >= mi ? 1 : 0);
-      h += `<div class="plt${e ? ' occ' : ''}${k && k === sel ? ' sel' : ''}${e && nbSig(k) ? ' sig' : ''}" data-pos="${pos}" style="grid-row:${gi + (prof ? 1 : 2)};grid-column:${col}">${e ? `<div class="plel" data-k="${esc(k)}">${avatar(c, e)}<span>${esc(e.prenom)}<br><b>${esc(String(e.nom).toUpperCase())}</b></span></div>` : ''}</div>`;
+      h += `<div class="plt${e ? ' occ' : ''}${k && k === sel ? ' sel' : ''}${e && nbSig(k) ? ' sig' : ''}" data-pos="${pos}" style="grid-row:${gi + (prof ? 1 : 2)};grid-column:${col}">${e ? `<div class="plel" data-k="${esc(k)}" title="${esc(e.prenom)} ${esc(String(e.nom).toUpperCase())}">${avatar(c, e)}<span>${esc(e.prenom)}<em class="plin"> ${esc(String(e.nom).charAt(0).toUpperCase())}.</em><br><b>${esc(String(e.nom).toUpperCase())}</b></span></div>` : ''}</div>`;
     }
     const g = o.querySelector('.plg'); g.style.gridTemplateColumns = cols; g.style.gridTemplateRows = prof ? `repeat(${P.r}, minmax(0, 1fr)) auto` : `auto repeat(${P.r}, minmax(0, 1fr))`; g.innerHTML = h;
     const rest = c.eleves.filter(e => !P.p[k2(e)]);
@@ -1326,8 +1326,15 @@ async function outilPlan() {
     ajuster();
   };
   const ajuster = () => {   // toute la classe visible sans défiler : taille des photos selon la hauteur d'une rangée
-    const t = o.querySelector('.plt'); if (!t) return; const r = t.getBoundingClientRect(), h = r.height, g = o.querySelector('.plg'), ligne = h < 76 && r.width > 120;   // rangées basses : photo à gauche du nom
-    g.style.setProperty('--phs', Math.max(0, Math.min(46, ligne ? h - 10 : h - 34)) + 'px'); g.classList.toggle('plrow', ligne); g.classList.toggle('plmini', !ligne && h < 52);
+    const t = o.querySelector('.plt'); if (!t) return; const r = t.getBoundingClientRect(), h = r.height, w = r.width, g = o.querySelector('.plg');
+    const etroit = w < 100, ligne = !etroit && h < 76 && w > 120;   // tables étroites (téléphone) : grande photo + prénom ; rangées basses : photo à gauche du nom
+    const ph = etroit ? Math.min(w - 10, h - 20, 64) : Math.min(46, ligne ? h - 10 : h - 34);
+    g.style.setProperty('--phs', Math.max(0, ph) + 'px'); g.classList.toggle('plrow', ligne); g.classList.toggle('pletroit', etroit); g.classList.toggle('plmini', !etroit && !ligne && h < 52);
+    g.querySelectorAll('.plel>span').forEach(sp => {
+      sp.style.fontSize = ''; const em = sp.querySelector('.plin'); if (em) em.style.display = ''; if (!etroit) return;
+      const fit = () => { let f = 10.5; sp.style.fontSize = ''; while (sp.scrollWidth > sp.clientWidth + 1 && f > 8) { f -= .5; sp.style.fontSize = f + 'px'; } return sp.scrollWidth <= sp.clientWidth + 1; };
+      if (!fit() && em) { em.style.display = 'none'; fit(); }   // prénom long : sans l'initiale du nom
+    });   // prénom + initiale en entier, police réduite si besoin
   };
   const ro = new ResizeObserver(() => ajuster()); ro.observe(o.querySelector('.plw'));
   const placer = (k, pos) => {   // k sur la place pos (échange si occupée) ; pos vide = retour dans la liste
@@ -1737,7 +1744,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '07/12/2026 - 11h50';
+const VERSION_PAGE = '07/12/2026 - 13h20';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
@@ -4064,6 +4071,22 @@ window.tdbScan = addPayload;                              // (essais)
 .tw.plan .plt{min-height:0;overflow:hidden}.tw.plan .plel .ph,.tw.plan .plel .noav{width:var(--phs,40px);height:var(--phs,40px)}
 .plg.plmini .plel .ph,.plg.plmini .plel .noav{display:none}.plg.plmini .plel{font-size:10.5px}
 .plg.plrow .plel{flex-direction:row;justify-content:flex-start;gap:8px;text-align:left;padding:3px 8px}.plg.plrow .plel span{min-width:0;overflow:hidden}
+/* Plan de classe : mode tables étroites (téléphone) */
+.plg.pletroit .plel{padding:3px 2px;gap:1px}.plg.pletroit .plel b{display:none}.plg.pletroit .plel span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10.5px}
+.plg.pletroit .plel span br{display:none}.plel span{max-width:100%}.plg.pletroit .plt.sig{border-width:2.5px;box-shadow:none}
+.pldisp .plimp2{display:none}
+@media (max-width:600px){
+  .tw.plan{padding:10px 10px 8px!important}.tw.plan h3{font-size:16px;margin-bottom:8px}.tw.plan h3 span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tw.plan .plc{gap:6px;margin-bottom:8px;flex-wrap:nowrap}.tw.plan .plsal{font-size:0}.tw.plan .plsal select{font-size:13px;margin:0;padding:6px 4px;max-width:96px}
+  .tw.plan .seg button{padding:6px 8px!important;font-size:13px!important}.tw.plan .plc [data-b=dispo]{padding:7px 9px!important;font-size:13px!important}
+  .tw.plan .plimp1,.tw.plan .plm{display:none}.pldisp .plimp2{display:inline-block}
+  .tw.plan .plg{gap:4px}.tw.plan .plbd{margin:0 15%;padding:2px;font-size:10px}
+}
+.plin{display:none;font-style:normal;font-weight:700}.plg.pletroit .plin{display:inline}
+@media (max-width:600px){.tw.plan .plc button{white-space:nowrap}}
+@media (max-width:600px){.plvu{display:none}.tw.plan [data-v]{text-transform:capitalize}}
+.plg.pletroit .plel{min-width:0;width:100%;overflow:hidden}.plg.pletroit .plel>span{width:100%;text-align:center;font-size:10.5px;text-overflow:clip}.plel .ph,.plel .noav{flex:none}
+@media (max-width:380px){.tw.plan .plsal select{max-width:80px;font-size:12.5px}.tw.plan .seg button{padding:6px 7px!important}.tw.plan .plc [data-b=dispo]{padding:7px 7px!important}}
 </style>
 <div id="aeConf" role="alertdialog" aria-modal="true"><div class="aebox">
   <button type="button" id="aeGear" title="Réglages : son et message" aria-label="Réglages">⚙️</button>
