@@ -913,7 +913,7 @@ let SEQ = 0, DERNIERE_MODIF = 0, MODIFS_EN_COURS = 0;
 // Seulement les opérations longues qu'on attend vraiment (ouvrir le relevé, chercher les copies, enregistrer les classes, remise à zéro) ; jamais pour un clic rapide (statut d'un élève, suppression d'une ligne…)
 const ATT_TXT = { carnet: 'Chargement du relevé de notes…', recherche: 'Recherche des copies…', classes: 'Enregistrement des classes…', raz: 'Remise à zéro…', donneesLire: 'Chargement…', recapAppels: 'Chargement des absences…' };
 async function call(action, extra) {
-  const attT = ATT_TXT[action] || (action === 'admin' && !S ? 'Connexion…' : '');
+  const attT = extra && extra.sansAttente ? '' : ATT_TXT[action] || (action === 'admin' && !S ? 'Connexion…' : '');
   let attEl = null; const attTm = attT ? setTimeout(() => { attEl = document.createElement('div'); attEl.id = 'att4'; attEl.innerHTML = '<div></div>'; attEl.firstChild.textContent = attT; document.body.appendChild(attEl); }, 300) : 0;
   busy++; setSync('busy');
   const seq = ++SEQ, lecture = ['admin', 'recherche', 'photos', 'photoHD', 'donneesLire', 'recapAppels'].includes(action);
@@ -1195,8 +1195,8 @@ function semBornes(sem) {   // [début, fin[ en ms pour l'année scolaire en cou
 }
 const ymdMs = t => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(t)); return m ? new Date(+m[1], m[2] - 1, +m[3]).getTime() : 0; };
 const DON_CACHE = {};
-async function donLire(cles) { if (cles.every(k => DON_CACHE[k] && Date.now() - DON_CACHE[k].t < 120000)) { const r = {}; cles.forEach(k => { r[k] = JSON.parse(JSON.stringify(DON_CACHE[k].v)); }); return r; }
-  const o = await call('donneesLire', { cles }); if (!o || !o.valeurs) { if (call.err === 'action') toast('Redéployez le script du tableau de bord (version 12h30) pour utiliser cet outil'); return null; } const r = {}; cles.forEach(k => { try { r[k] = o.valeurs[k] ? JSON.parse(o.valeurs[k]) : null; } catch (e) { r[k] = null; } DON_CACHE[k] = { t: Date.now(), v: r[k] }; }); return JSON.parse(JSON.stringify(r)); }
+async function donLire(cles, silencieux) { if (cles.every(k => DON_CACHE[k] && Date.now() - DON_CACHE[k].t < 120000)) { const r = {}; cles.forEach(k => { r[k] = JSON.parse(JSON.stringify(DON_CACHE[k].v)); }); return r; }
+  const o = await call('donneesLire', silencieux ? { cles, sansAttente: 1 } : { cles }); if (!o || !o.valeurs) { if (call.err === 'action') toast('Redéployez le script du tableau de bord (version 12h30) pour utiliser cet outil'); return null; } const r = {}; cles.forEach(k => { try { r[k] = o.valeurs[k] ? JSON.parse(o.valeurs[k]) : null; } catch (e) { r[k] = null; } DON_CACHE[k] = { t: Date.now(), v: r[k] }; }); return JSON.parse(JSON.stringify(r)); }
 const DON_T = {};
 function donEcrire(cle, obj, now) { DON_CACHE[cle] = { t: Date.now(), v: JSON.parse(JSON.stringify(obj)) }; clearTimeout(DON_T[cle]); DON_T[cle] = setTimeout(async () => { const o = await call('donneesEcrire', { cle, valeur: JSON.stringify(obj) }); if (!o) toast('Non enregistré (script à redéployer ?)'); }, now ? 0 : 900); }
 function avatar(c, e, cls) { const u = photoDe(c.nom, e.nom, e.prenom); return u ? `<img class="ph ${cls || ''}" src="${u}" alt="">` : `<span class="noav ${cls || ''}">${esc(String(e.prenom || '?').charAt(0))}</span>`; }
@@ -1297,7 +1297,7 @@ async function outilPlan() {
     <div class="pldisp" hidden>Rangées <input type="number" min="1" max="12" data-p="r"> Tables par rangée <input type="number" min="1" max="12" data-p="c">
       <label><input type="checkbox" data-p="allee"> Allée centrale</label><button type="button" data-b="alea">🔀 Placement aléatoire</button><button type="button" data-b="vide">Vider</button></div>
     <div class="plw"><div class="plg"></div><div class="pll"></div></div>
-    <p class="plm">Clic sur un élève : signaler un oubli, un bavardage… · Glisser un élève : le déplacer (sur un autre, les deux échangent).</p>`, 'lg');
+    <p class="plm">Clic sur un élève : signaler un oubli, un bavardage… · Glisser un élève : le déplacer (sur un autre, les deux échangent).</p>`, 'lg plan');
   const chargerSalle = async () => {
     const k = 'plan|' + c.nom + '|' + salle, R = await donLire([k]); if (!R) return;
     P = R[k] || (ancien && !I.salles.length ? { r: ancien.r, c: ancien.c, p: ancien.p } : { r: 5, c: 6, p: {} });
@@ -1319,11 +1319,17 @@ async function outilPlan() {
       const pos = i + ',' + j, k = occ[pos], e = k && parK[k], gi = prof ? P.r - 1 - i : i, gj = prof ? P.c - 1 - j : j, col = gj + 1 + (P.allee && gj >= mi ? 1 : 0);
       h += `<div class="plt${e ? ' occ' : ''}${k && k === sel ? ' sel' : ''}${e && nbSig(k) ? ' sig' : ''}" data-pos="${pos}" style="grid-row:${gi + (prof ? 1 : 2)};grid-column:${col}">${e ? `<div class="plel" data-k="${esc(k)}">${avatar(c, e)}<span>${esc(e.prenom)}<br><b>${esc(String(e.nom).toUpperCase())}</b></span></div>` : ''}</div>`;
     }
-    const g = o.querySelector('.plg'); g.style.gridTemplateColumns = cols; g.innerHTML = h;
+    const g = o.querySelector('.plg'); g.style.gridTemplateColumns = cols; g.style.gridTemplateRows = prof ? `repeat(${P.r}, minmax(0, 1fr)) auto` : `auto repeat(${P.r}, minmax(0, 1fr))`; g.innerHTML = h;
     const rest = c.eleves.filter(e => !P.p[k2(e)]);
     o.querySelector('.pll').innerHTML = rest.map(e => `<div class="ple${k2(e) === sel ? ' sel' : ''}" data-k="${esc(k2(e))}">${avatar(c, e)}<span>${esc(e.prenom)} ${esc(String(e.nom).toUpperCase())}</span></div>`).join('');
     o.querySelector('.plw').classList.toggle('plein', !rest.length);
+    ajuster();
   };
+  const ajuster = () => {   // toute la classe visible sans défiler : taille des photos selon la hauteur d'une rangée
+    const t = o.querySelector('.plt'); if (!t) return; const r = t.getBoundingClientRect(), h = r.height, g = o.querySelector('.plg'), ligne = h < 76 && r.width > 120;   // rangées basses : photo à gauche du nom
+    g.style.setProperty('--phs', Math.max(0, Math.min(46, ligne ? h - 10 : h - 34)) + 'px'); g.classList.toggle('plrow', ligne); g.classList.toggle('plmini', !ligne && h < 52);
+  };
+  const ro = new ResizeObserver(() => ajuster()); ro.observe(o.querySelector('.plw'));
   const placer = (k, pos) => {   // k sur la place pos (échange si occupée) ; pos vide = retour dans la liste
     const occK = pos ? Object.keys(P.p).find(x => P.p[x] === pos) : null, ancienPos = P.p[k];
     if (occK === k) return;
@@ -1731,7 +1737,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '07/12/2026 - 11h30';
+const VERSION_PAGE = '07/12/2026 - 11h50';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
@@ -4053,6 +4059,11 @@ window.tdbScan = addPayload;                              // (essais)
 .sgr{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:5px 0;font-size:14px}.sgr small{grid-column:1/-1;color:#64748b;font-size:12px}.sgr .n{font-weight:800;color:#475569}.sgr .n.rec{color:#dc2626}
 .sgv{color:#94a3b8;font-size:13px;margin:0}.sgok{display:flex;justify-content:flex-end;margin-top:12px}.sgok .go{padding:9px 24px!important}
 #fiSig{margin:4px 0 10px}#fiSig h4{margin:0 0 4px;font:800 13px var(--f);color:#475569}#fiSig .sgr{border-top:1px solid #eef0f4}
+.tov .tw.plan{height:calc(100dvh - 28px);display:flex;flex-direction:column}.tw.plan .tb{flex:1;min-height:0;display:flex;flex-direction:column}
+.tw.plan .plw{flex:1;min-height:0;grid-template-rows:minmax(0,1fr)}.tw.plan .plg{min-height:0}.tw.plan .plg{height:100%}.tw.plan .pll{max-height:100%}.tw.plan .plm{margin:6px 0 0}
+.tw.plan .plt{min-height:0;overflow:hidden}.tw.plan .plel .ph,.tw.plan .plel .noav{width:var(--phs,40px);height:var(--phs,40px)}
+.plg.plmini .plel .ph,.plg.plmini .plel .noav{display:none}.plg.plmini .plel{font-size:10.5px}
+.plg.plrow .plel{flex-direction:row;justify-content:flex-start;gap:8px;text-align:left;padding:3px 8px}.plg.plrow .plel span{min-width:0;overflow:hidden}
 </style>
 <div id="aeConf" role="alertdialog" aria-modal="true"><div class="aebox">
   <button type="button" id="aeGear" title="Réglages : son et message" aria-label="Réglages">⚙️</button>
@@ -4076,7 +4087,16 @@ window.tdbScan = addPayload;                              // (essais)
   let run = 0, ctx = null, voix = null, verrou = null;
   const attendre = ms => new Promise(r => setTimeout(r, ms));
   const lire = () => { try { return JSON.parse(localStorage.getItem(CLE)) || {}; } catch (e) { return {}; } };
-  const ecrire = o => { try { localStorage.setItem(CLE, JSON.stringify(Object.assign(lire(), o))); } catch (e) {} };
+  const ecrire = o => { const v = Object.assign(lire(), o); try { localStorage.setItem(CLE, JSON.stringify(v)); } catch (e) {} if (typeof donEcrire === 'function') donEcrire('regl|alerte', v); };   // Google Sheet : mêmes réglages sur tous les ordinateurs
+  const tirer = async () => {   // au démarrage et à l'ouverture : réglages du Google Sheet
+    if (typeof donLire !== 'function' || typeof S === 'undefined' || !S) return false;
+    const D = await donLire(['regl|alerte'], true); if (!D) return false;
+    const v = D['regl|alerte'];
+    if (v) { try { localStorage.setItem(CLE, JSON.stringify(v)); } catch (e) {} }
+    else { const loc = lire(); if (loc.texte || loc.son) donEcrire('regl|alerte', loc); }   // premier passage : le réglage de cet ordinateur part dans le Google Sheet
+    return true;
+  };
+  (function attendre() { tirer().then(ok => { if (!ok) setTimeout(attendre, 3000); }); })();
   const texte = () => (String(lire().texte || '').trim() || DEFAUT);
   const phrases = t => t.replace(/\s+/g, ' ').trim().split(/(?<=[.!?…])\s+/).filter(Boolean);
   const choisirVoix = () => { try { const V = speechSynthesis.getVoices().filter(v => /^fr/i.test(v.lang)); voix = V.find(v => /Denise|Amélie|Audrey|Marie|Julie|Hortense|Google français/i.test(v.name)) || V.find(v => /fr-FR/i.test(v.lang)) || V[0] || null; } catch (e) {} };
@@ -4130,7 +4150,7 @@ window.tdbScan = addPayload;                              // (essais)
   }
   // ---- Fenêtre de confirmation et réglages (roue dentée) ----
   $('aeSon').innerHTML = Object.entries(SONS).map(([k, s]) => '<option value="' + k + '">' + s.nom + '</option>').join('');
-  function ouvrir() { $('aeSon').value = sonChoisi(); $('aeMsg').value = texte(); $('aeReg').classList.remove('show'); $('aeGear').classList.remove('on'); $('aeConf').classList.add('show'); }
+  function ouvrir() { tirer().then(ok => { if (ok && document.activeElement !== $('aeMsg')) { $('aeSon').value = sonChoisi(); $('aeMsg').value = texte(); } }); $('aeSon').value = sonChoisi(); $('aeMsg').value = texte(); $('aeReg').classList.remove('show'); $('aeGear').classList.remove('on'); $('aeConf').classList.add('show'); }
   function fermer() { run++; try { speechSynthesis.cancel(); } catch (e) {} $('aeConf').classList.remove('show'); }
   $('aeGear').onclick = () => { const o = $('aeReg').classList.toggle('show'); $('aeGear').classList.toggle('on', o); };
   $('aeSon').onchange = () => ecrire({ son: $('aeSon').value });
