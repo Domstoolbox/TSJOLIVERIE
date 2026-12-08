@@ -3167,7 +3167,7 @@ async function idScan(msg) {
         g.drawImage(v, 0, 0, cv.width, cv.height);
         const q = jsQR(g.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height, { inversionAttempts: 'attemptBoth' });
         const t = q && String(q.data).trim();
-        if (t && /^\d{6}$/.test(t)) { idBip(); idCamStop(); idCheckScan(t); return; }
+        if (t && (/^\d{6}$/.test(t) || (t.length >= 3 && t.length <= 300 && !/^DTB-/.test(t) && t !== IDENT.refuse))) { idBip(); idCamStop(); IDENT.refuse = t; idCheckScan(t); return; }   // carte d'agent (6 chiffres) ou badge Joliverie (reconnu par le script)
       }
       idCam.t = setTimeout(boucle, 150);
     };
