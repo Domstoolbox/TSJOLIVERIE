@@ -166,6 +166,11 @@ td{vertical-align:top;padding:0;height:52px}
 th:first-child,td.t{width:80px}td.t{font-weight:900;font-size:13px;white-space:nowrap;padding:6px 8px;color:var(--muted);background:#f4f1ea;border-radius:10px}
 td.cell{border-radius:10px;padding:6px 8px;font-size:13px;font-weight:800;line-height:1.2}
 .cell div{font-weight:700;font-size:12px;opacity:.9}
+.plusOv{position:absolute;z-index:4;border-radius:10px;padding:6px 8px;font-size:12px;font-weight:700;line-height:1.2;overflow:hidden;box-shadow:-3px 0 0 #fff,0 4px 12px rgba(0,0,0,.22);cursor:pointer;user-select:none}
+.plusOv b{display:block;font-size:13px;font-weight:900;margin-top:4px}
+.plusOv .lbl{display:inline-block;background:#f59e0b;color:#1d1b2e;border-radius:6px;padding:1px 6px;font-size:10px;font-weight:900}
+.plusOv .lbl{white-space:nowrap;font-size:9.5px}
+.plusOv.compact .hr{display:none}
 #nowLine{position:absolute;left:10px;height:0;border-top:3px solid #e11d48;pointer-events:none;display:none;z-index:5}
 #nowLine:after{content:"";position:absolute;left:-7px;top:-8.5px;width:14px;height:14px;border-radius:50%;background:#e11d48}
 .lunch td{height:14px}
@@ -262,7 +267,7 @@ footer{margin-top:26px;color:var(--muted);font-size:13px;font-weight:600}
 <div id="msgs"></div>
 <div id="now"></div>
 <div id="main"></div>
-<footer>Semaine A = semaine paire (numéro de semaine ISO), semaine B = semaine impaire. Vacances et jours fériés : zone B (Nantes), calendrier officiel 2026-2027. Source : EDT_Joliverie_2026-2027.xlsx. · Version du 08/12/2026 - 20h00</footer>
+<footer>Semaine A = semaine paire (numéro de semaine ISO), semaine B = semaine impaire. Vacances et jours fériés : zone B (Nantes), calendrier officiel 2026-2027. Source : EDT_Joliverie_2026-2027.xlsx. · Version du 08/12/2026 - 20h20</footer>
 </div>
 <div class="ov" id="mgOv"><div class="mg">
   <div class="mgHead"><h3>Gérer les changements</h3><button class="mgX" id="mgClose" aria-label="Fermer">✕</button></div>
@@ -431,20 +436,28 @@ function render(){
     main.innerHTML=h;
   }else{
     let h=`<div class="tw"><table><tr><th>Heure</th>${ROOMS.map(r=>`<th>${r}${CAP[r]?`<span class="cap">${CAP[r]} max</span>`:""}</th>`).join("")}</tr>`;
-    const covered={},grid=list.concat(list.filter(x=>x.old).map(x=>({...x,r:x.old,ghost:x.r}))).concat(specsOf(day).map(z=>{const[a,b]=snap(z.s,z.e);return{p:"",c:z.titre,r:z.r,s:a,e:b,spec:z}})).concat(list.filter(x=>x.extra).map(x=>({...x,r:x.extra.room,plusOf:x.r})));
+    const covered={},grid0=list.concat(list.filter(x=>x.old).map(x=>({...x,r:x.old,ghost:x.r}))).concat(specsOf(day).map(z=>{const[a,b]=snap(z.s,z.e);return{p:"",c:z.titre,r:z.r,s:a,e:b,spec:z}}));
+    const actif=x=>!x.ghost&&!x.plusOf&&!x.gone&&!absentFor(x,day),chev=(a,b)=>mins(a.s)<mins(b.e)&&mins(a.e)>mins(b.s);
+    const PLUS=[],grid=grid0.slice();
+    /* Salle en plus posée sur un cours annulé, absent ou déplacé : sur ordinateur, bande étroite à droite de la case hachurée ;
+       sur téléphone, case entière avec « à la place de … » */
+    for(const x of list.filter(x=>x.extra)){const z={...x,r:x.extra.room,plusOf:x.r},sous=grid0.find(y=>y.r===z.r&&!y.spec&&!actif(y)&&chev(y,z));
+      if(sous&&pcLarge()){sous.sousPlus=1;PLUS.push(z)}else{if(sous){z.aLaPlace=sous;const k=grid.indexOf(sous);if(k>=0)grid.splice(k,1)}grid.push(z)}}
     SLOTS.forEach((s,i)=>{
       if(!s){h+=`<tr class="lunch"><td colspan="${ROOMS.length+1}"></td></tr>`;return}
       h+=`<tr data-s="${s[0]}" data-e="${s[1]}"><td class="t">${hm(s[0])}<br>${hm(s[1])}</td>`;
       for(const r of ROOMS){
         if(covered[r+i])continue;
-        const x=grid.find(x=>x.r===r&&x.s===s[0]&&x.spec)||grid.find(x=>x.r===r&&x.s===s[0]&&!x.ghost&&!x.plusOf)||grid.find(x=>x.r===r&&x.s===s[0]&&x.plusOf)||grid.find(x=>x.r===r&&x.s===s[0]);
+        const ici=x=>x.r===r&&x.s===s[0];
+        const x=grid.find(x=>ici(x)&&x.spec)||grid.find(x=>ici(x)&&actif(x))||grid.find(x=>ici(x)&&x.plusOf)||grid.find(x=>ici(x)&&!x.ghost&&!x.plusOf)||grid.find(ici);
         if(x){let span=0,j=i;while(j<SLOTS.length){if(SLOTS[j]){span++;covered[r+j]=1;if(SLOTS[j][1]===x.e)break}else{span++;covered[r+j]=1}j++}
           if(x.spec){const z=x.spec;h+=`<td rowspan="${span}" class="cell specC" data-spec="${z.id}" title="Double-cliquer pour modifier ce créneau"><span class="specT">${esc(z.titre)}</span><div>${hm(z.s)}–${hm(z.e)}</div><div>${z.profs.map(q=>esc(q.split(" ")[0])).join(", ")}</div>${z.rem?`<div class="why" style="color:#fff;opacity:.85">${esc(z.rem)}</div>`:""}</td>`;continue}
           const c=COLORS[x.p],ab=x.ghost?{t:"DÉPLACÉ → "+x.ghost,why:""}:x.gone?{t:"DÉPLACÉ",why:shiftTxt(x.gone),mv:1}:absentFor(x,day);
-          h+=`<td rowspan="${span}" data-p="${x.p}" data-s="${x.s}"${x.gone||x.came?` data-shift="${(x.gone||x.came).id}"`:""} title="Double-cliquer pour modifier ce cours" class="cell${ab?" abs":""}" style="background:${c};color:${txt(c)}${live(x)&&!ab?";outline:4px solid #1d1b2e;outline-offset:-4px":""}">${x.c}<div>${x.p}${x.w?" · sem. "+x.w:""}</div><div>${hm(x.s)}–${hm(x.e)}</div>${x.plusOf?`<span class="lbl nw mvb">SALLE EN PLUS</span><div class="why" style="color:inherit;opacity:.8">avec ${x.plusOf}${x.extra.why?" · "+esc(x.extra.why):""}</div>`:x.extra?`<span class="lbl nw mvb">+ ${x.extra.room}</span>`:""}${x.came?`<span class="lbl nw mvb">COURS DÉPLACÉ</span><div class="why" style="color:inherit;opacity:.8">${cameTxt(x.came)}</div>`:""}${x.old&&!x.ghost?`<span class="lbl nw">NOUVELLE SALLE</span><div class="why" style="color:inherit;opacity:.8">au lieu de ${x.old}${x.mwhy?" · "+esc(x.mwhy):""}</div>`:""}${ab?`<span class="lbl${ab.t==="ANNULÉ"||ab.t.startsWith("ABSENT")?" cancel":""}${ab.mv?" mvb":""}">${ab.t}</span>${ab.why?`<div class="why">${esc(ab.why)}</div>`:""}`:""}</td>`}
+          h+=`<td rowspan="${span}" data-p="${x.p}" data-s="${x.s}"${x.gone||x.came?` data-shift="${(x.gone||x.came).id}"`:""} title="Double-cliquer pour modifier ce cours" class="cell${ab?" abs":""}${x.sousPlus?" sousPlus":""}" style="background:${c};color:${txt(c)}${live(x)&&!ab?";outline:4px solid #1d1b2e;outline-offset:-4px":""}">${x.c}<div>${x.p}${x.w?" · sem. "+x.w:""}</div><div>${hm(x.s)}–${hm(x.e)}</div>${x.plusOf?`<span class="lbl nw mvb">SALLE EN PLUS</span><div class="why" style="color:inherit;opacity:.8">avec ${x.plusOf}${x.extra.why?" · "+esc(x.extra.why):""}</div>${x.aLaPlace?`<div class="why" style="color:inherit;opacity:.8">à la place de ${esc(x.aLaPlace.c)} (${esc(x.aLaPlace.p.split(" ")[0])}) · ${x.aLaPlace.ghost?"déplacé":x.aLaPlace.gone?"déplacé":esc((absentFor(x.aLaPlace,day)||{t:""}).t.toLowerCase())}</div>`:""}`:x.extra?`<span class="lbl nw mvb">+ ${x.extra.room}</span>`:""}${x.came?`<span class="lbl nw mvb">COURS DÉPLACÉ</span><div class="why" style="color:inherit;opacity:.8">${cameTxt(x.came)}</div>`:""}${x.old&&!x.ghost?`<span class="lbl nw">NOUVELLE SALLE</span><div class="why" style="color:inherit;opacity:.8">au lieu de ${x.old}${x.mwhy?" · "+esc(x.mwhy):""}</div>`:""}${ab?`<span class="lbl${ab.t==="ANNULÉ"||ab.t.startsWith("ABSENT")?" cancel":""}${ab.mv?" mvb":""}">${ab.t}</span>${ab.why?`<div class="why">${esc(ab.why)}</div>`:""}`:""}</td>`}
         else h+=`<td></td>`}
       h+=`</tr>`});
-    main.innerHTML=h+`</table><div id="nowLine"></div></div>`;
+    main.innerHTML=h+`</table><div id="nowLine"></div>`+PLUS.map(z=>{const c=COLORS[z.p];return`<div class="plusOv" data-room="${z.r}" data-a="${z.s}" data-b="${z.e}" data-p="${z.p}" data-s="${z.s}" title="Salle en plus — double-cliquer pour modifier" style="background:${c};color:${txt(c)}"><span class="lbl nw mvb">SALLE EN PLUS</span><b>${z.c}</b><div>${esc(z.p.split(" ")[0])}</div><div class="hr">${hm(z.s)}–${hm(z.e)}</div><div class="why" style="color:inherit;opacity:.8">avec ${z.plusOf}${z.extra.why?" · "+esc(z.extra.why):""}</div></div>`}).join("")+`</div>`;
+    placePlus();
     nowLine();
   }
 }
@@ -467,6 +480,18 @@ function nowLine(){
   L.style.display="block";L.style.top=y+"px";L.style.left=x0+"px";L.style.width=(tb.offsetLeft+tb.offsetWidth-x0)+"px";
 }
 window.addEventListener("resize",nowLine);
+// ===== Salle en plus superposée (ordinateur) =====
+const pcLarge=()=>innerWidth>900;
+let modePc=pcLarge();
+function placePlus(){const tw=document.querySelector("#main .tw");if(!tw)return;const T=tw.getBoundingClientRect();
+  tw.querySelectorAll(".plusOv").forEach(o=>{const ri=ROOMS.indexOf(o.dataset.room),th=tw.querySelectorAll("th")[ri+1];
+    const rows=[...tw.querySelectorAll("tr[data-s]")],r1=rows.find(r=>r.dataset.s===o.dataset.a)||rows.find(r=>mins(r.dataset.e)>mins(o.dataset.a)),r2=[...rows].reverse().find(r=>r.dataset.e===o.dataset.b)||[...rows].reverse().find(r=>mins(r.dataset.s)<mins(o.dataset.b));
+    if(!th||!r1||!r2){o.style.display="none";return}
+    const H=th.getBoundingClientRect(),A=r1.getBoundingClientRect(),B=r2.getBoundingClientRect(),w=Math.round(H.width*.44);
+    o.style.display="";o.style.left=(H.right-T.left+tw.scrollLeft-w-4)+"px";o.style.width=w+"px";
+    o.style.top=(A.top-T.top+tw.scrollTop+4)+"px";o.style.height=(B.bottom-A.top-8)+"px";o.classList.toggle("compact",B.bottom-A.top<130)});
+  tw.querySelectorAll("td.sousPlus").forEach(td=>td.style.paddingRight=(Math.round(td.offsetWidth*.44)+12)+"px")}
+window.addEventListener("resize",()=>{if(pcLarge()!==modePc){modePc=pcLarge();render()}else placePlus()});
 // Sonnerie : 15 s avant chaque début et fin de cours, du lundi au vendredi
 const BELLS=[...new Set(SLOTS.filter(Boolean).flat())].map(t=>mins(t)*60-15);
 let actx=null,bellOn=true,fired={};
