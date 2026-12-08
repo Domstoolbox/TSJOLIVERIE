@@ -435,6 +435,7 @@ label.opt{padding:1px 4px;margin:1px 0}
 *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 .qimg{cursor:zoom-in;display:block;width:100%;max-width:620px;height:auto;margin:10px 0 4px;border-radius:6px;border:1px solid rgba(128,128,128,.3);background:#fff;-webkit-user-drag:none;user-select:none}
+@media (min-width:900px){.qwrap{display:flex;gap:18px;align-items:flex-start}.qwrap>.qimg{flex:0 1 56%;width:56%;max-width:56%;max-height:calc(100vh - 300px);object-fit:contain;margin-top:6px}.qwrap>.qans{flex:1 1 44%;min-width:0}}   /* ordinateur : document à gauche, réponses à droite (bouton « Question suivante » visible) */
 #imgzoom{position:fixed;inset:0;z-index:300;background:rgba(10,14,20,.92);overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:10px;-webkit-overflow-scrolling:touch}
 #imgzoom img{display:block;width:min(1100px,100%);height:auto;background:#fff;border-radius:6px;touch-action:pinch-zoom}
 #imgzoom p{color:#fff;font-size:.9rem;margin:0;text-align:center}
@@ -2106,7 +2107,7 @@ function startTest(n) {
   quiz.innerHTML = '';
   Q.forEach((q, i) => {
     let body = isNumQ(q) ? `<div class="numrow calcin" data-i="${i}"><div class="cdisp" tabindex="0" role="textbox" aria-label="Réponse" onkeydown="numKeydown(event, ${i})"><span class="cval"><span class="ph">Touche les chiffres ci-dessous</span></span>${q.u ? `<span class="cunit">${q.u}</span>` : ''}</div><input type="text" class="numans plain" name="q${i}" data-sig="3" tabindex="-1" aria-hidden="true"><p class="numprev">&nbsp;</p><div class="numpad" onpointerdown="event.preventDefault()">${NUMPAD_KEYS.map(([k, c]) => `<button type="button" class="${c || ''}" onclick="numKey(${i}, '${k}')">${k}</button>`).join('')}</div><p class="numhelp">Exemple : 9,88 × 10<sup>−4</sup> → tape 9.88 puis ×10<sup>−n</sup> puis 4</p></div>` : q.o.map((o, j) => `<div class="optrow"><label class="opt"><input type="${isMultiQ(q) ? 'checkbox' : 'radio'}"${isMultiQ(q) ? ' class="mq"' : ''} name="q${i}" value="${j}" onchange="testStarted=true;markAnswerStart()">${String.fromCharCode(65 + j)} : ${o}</label>${TTS_OK ? `<button type="button" class="tts sm" aria-label="Lire la réponse ${String.fromCharCode(65 + j)}" title="Lire la réponse" onclick="speakOption(this)">${TTS_ICON}</button>` : ''}</div>`).join("");
-    quiz.insertAdjacentHTML('beforeend', `<section class="q" data-i="${i}"><h2><span class="n">${String(i + 1).padStart(2, '0')}</span><span>${noBreak(q.t)}</span>${TTS_OK ? `<button type="button" class="tts" aria-label="Lire la question à voix haute" title="Lire la question" onclick="speakQuestion(${i}, this)">${TTS_ICON}</button>` : ''}${q.calc === false ? '' : `<button type="button" class="calcbtn" aria-label="Ouvrir la calculatrice" title="Calculatrice" onclick="openCalc(${i}, this)">${CALC_ICON}</button>`}</h2>${q.img ? `<img class="qimg" src="${q.img}" alt="Document à analyser" onclick="zoomQImg(this)" title="Toucher pour agrandir" draggable="false">` : ''}${body}<div class="res" id="r${i}" hidden></div></section>`);
+    quiz.insertAdjacentHTML('beforeend', `<section class="q" data-i="${i}"><h2><span class="n">${String(i + 1).padStart(2, '0')}</span><span>${noBreak(q.t)}</span>${TTS_OK ? `<button type="button" class="tts" aria-label="Lire la question à voix haute" title="Lire la question" onclick="speakQuestion(${i}, this)">${TTS_ICON}</button>` : ''}${q.calc === false ? '' : `<button type="button" class="calcbtn" aria-label="Ouvrir la calculatrice" title="Calculatrice" onclick="openCalc(${i}, this)">${CALC_ICON}</button>`}</h2>${q.img ? `<div class="qwrap"><img class="qimg" src="${q.img}" alt="Document à analyser" onclick="zoomQImg(this)" title="Toucher pour agrandir" draggable="false"><div class="qans">${body}</div></div>` : body}<div class="res" id="r${i}" hidden></div></section>`);
   });
   showQ(0);
 }
@@ -2162,7 +2163,9 @@ function qMinTarget() {
     if (sec !== cur) { sec.classList.remove('qmeas'); sec.style.width = ''; }
   });
   const L = Math.max(screen.width, screen.height), phone = Math.min(screen.width, screen.height) < 600;
-  return (QMIN = Math.min(mx, phone ? Math.max(300, L - 300) : 640));
+  const tc = document.getElementById('test-content'), bar = document.getElementById('bar1');   // ordinateur : la carte + « Question suivante » tiennent dans la fenêtre
+  const libre = tc && bar ? innerHeight - (cur.getBoundingClientRect().top - tc.getBoundingClientRect().top) - bar.offsetHeight - 48 : 640;
+  return (QMIN = Math.min(mx, phone ? Math.max(300, L - 300) : Math.max(260, Math.min(640, libre))));
 }
 function qMinApply() {
   document.querySelectorAll('#quiz section.q').forEach(s => { s.style.minHeight = ''; });

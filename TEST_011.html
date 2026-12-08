@@ -433,6 +433,7 @@ label.opt{padding:1px 4px;margin:1px 0}
 *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 .qimg{display:block;width:100%;max-width:620px;height:auto;margin:10px 0 4px;border-radius:6px;border:1px solid rgba(128,128,128,.3);background:#fff;-webkit-user-drag:none;user-select:none}
+@media (min-width:700px){.qimg{width:auto;max-width:min(620px,100%);max-height:max(170px,calc(100vh - 560px));object-fit:contain}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
@@ -2138,7 +2139,9 @@ function qMinTarget() {
     if (sec !== cur) { sec.classList.remove('qmeas'); sec.style.width = ''; }
   });
   const L = Math.max(screen.width, screen.height), phone = Math.min(screen.width, screen.height) < 600;
-  return (QMIN = Math.min(mx, phone ? Math.max(300, L - 300) : 640));
+  const tc = document.getElementById('test-content'), bar = document.getElementById('bar1');   // ordinateur : la carte + « Question suivante » tiennent dans la fenêtre
+  const libre = tc && bar ? innerHeight - (cur.getBoundingClientRect().top - tc.getBoundingClientRect().top) - bar.offsetHeight - 48 : 640;
+  return (QMIN = Math.min(mx, phone ? Math.max(300, L - 300) : Math.max(260, Math.min(640, libre))));
 }
 function qMinApply() {
   document.querySelectorAll('#quiz section.q').forEach(s => { s.style.minHeight = ''; });
