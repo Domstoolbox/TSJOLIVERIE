@@ -182,7 +182,7 @@ footer{margin-top:26px;color:var(--muted);font-size:13px;font-weight:600}
 .whoBar{font-weight:700;color:var(--muted);margin:-4px 0 12px}.whoBar b{color:var(--ink);font-weight:900}
 @media (max-width:700px){.whoGrid{grid-template-columns:1fr 1fr}.whoQ{font-size:22px}}
 /* Tuiles de type de changement */
-#mgType{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:8px;background:none!important;padding:0!important;width:100%}
+#mgType{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;background:none!important;padding:0!important;width:100%}
 #mgType button{--c:#334155;--p:#eef1f5;background:var(--p)!important;color:var(--c)!important;border:2px solid var(--c)!important;border-radius:12px!important;padding:12px 8px!important;font-weight:900!important;font-size:15px!important;line-height:1.2;text-align:center;transition:background .15s,color .15s}
 #mgType button:hover{filter:brightness(.96)}
 #mgType button.on{background:var(--c)!important;color:#fff!important;box-shadow:0 4px 10px rgba(0,0,0,.18)}
@@ -190,9 +190,10 @@ footer{margin-top:26px;color:var(--muted);font-size:13px;font-weight:600}
 #mgType button[data-t=annulation]{--c:#7c3aed;--p:#efe7fd}
 #mgType button[data-t=salle]{--c:#0284c7;--p:#e0f2fe}
 #mgType button[data-t=deplacement]{--c:#ea580c;--p:#ffedd5}
+#mgType button[data-t=salle2]{--c:#0d9488;--p:#ccfbf1}
 #mgType button[data-t=special]{--c:#334155;--p:#e8ecf1}
 #mgType button[data-t=message]{--c:#b45309;--p:#fef3c7}
-.tagT.absence{background:#dc2626}.tagT.annulation{background:#7c3aed}.tagT.salle{background:#0284c7}.tagT.deplacement{background:#ea580c}.tagT.special{background:#334155}.tagT.message{background:#b45309;color:#fff}
+.tagT.absence{background:#dc2626}.tagT.annulation{background:#7c3aed}.tagT.salle{background:#0284c7}.tagT.deplacement{background:#ea580c}.tagT.salle2{background:#0d9488}.tagT.special{background:#334155}.tagT.message{background:#b45309;color:#fff}
 @media (max-width:700px){#mgType{grid-template-columns:repeat(2,1fr)}#mgType button{font-size:14px!important;padding:10px 6px!important}}
 /* ===== Téléphone ===== */
 @media (max-width:700px){
@@ -261,7 +262,7 @@ footer{margin-top:26px;color:var(--muted);font-size:13px;font-weight:600}
 <div id="msgs"></div>
 <div id="now"></div>
 <div id="main"></div>
-<footer>Semaine A = semaine paire (numéro de semaine ISO), semaine B = semaine impaire. Vacances et jours fériés : zone B (Nantes), calendrier officiel 2026-2027. Source : EDT_Joliverie_2026-2027.xlsx.</footer>
+<footer>Semaine A = semaine paire (numéro de semaine ISO), semaine B = semaine impaire. Vacances et jours fériés : zone B (Nantes), calendrier officiel 2026-2027. Source : EDT_Joliverie_2026-2027.xlsx. · Version du 08/12/2026 - 20h00</footer>
 </div>
 <div class="ov" id="mgOv"><div class="mg">
   <div class="mgHead"><h3>Gérer les changements</h3><button class="mgX" id="mgClose" aria-label="Fermer">✕</button></div>
@@ -278,7 +279,7 @@ footer{margin-top:26px;color:var(--muted);font-size:13px;font-weight:600}
     <div class="whoBar">Vous : <b id="whoName"></b> <button class="linkBtn" id="whoChange">changer</button></div>
     <div class="mgForm">
       <div class="mgTitle" id="mgFormTitle">Nouveau changement</div>
-      <div class="seg" id="mgType"><button data-t="absence" class="on">Absence</button><button data-t="annulation">Cours annulé</button><button data-t="salle">Changement de salle</button><button data-t="deplacement">Déplacer un cours</button><button data-t="special">Créneau spécial</button><button data-t="message">Message</button></div>
+      <div class="seg" id="mgType"><button data-t="absence" class="on">Absence</button><button data-t="annulation">Cours annulé</button><button data-t="salle">Changement de salle</button><button data-t="salle2">Salle en plus</button><button data-t="deplacement">Déplacer un cours</button><button data-t="special">Créneau spécial</button><button data-t="message">Message</button></div>
       <div class="mgGrid">
         <label>Enseignant<select id="mgProf"></select></label>
         <label><span id="mgDuLbl">Date</span><input type="date" id="mgDu"></label>
@@ -348,18 +349,19 @@ function offDay(d){const k=ymd(d);if(FERIES[k])return{label:"Jour férié · "+F
 // ===== V2.0 : changements stockés dans Google Sheets via Apps Script =====
 const API="https://script.google.com/macros/s/AKfycbzvIK4v_MawMQoDljQDo4-F8zE5bYEaCrl4TtwjyuVlnf8hZSO2JeK85VEasxd3FSCr/exec";
 const MSG_DAYS=7;
-let CHG=[],MSGS=[],LIGNES=[],SHIFTS=[],SPECS=[];
+let CHG=[],MSGS=[],LIGNES=[],SHIFTS=[],SPECS=[],EXTRAS=[];
 const TECHNICIENS=["BONSIGNE Clarisse","SAAH Adrien"];
 function addDays(k,n){const[y,m,d]=k.split("-");const t=new Date(+y,m-1,+d+n,12);return ymd(t)}
 const t2m=t=>{const m=String(t||"").match(/^(\d{1,2})[:h](\d{2})/);return m?+m[1]*60+ +m[2]:null};
 const isoD=t=>{t=String(t||"").trim();let m=t.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return m[0];m=t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?m[3]+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0"):null};
 function onRows(lignes){
-  LIGNES=lignes||[];const chg=[],msgs=[];SHIFTS=[];SPECS=[];
+  LIGNES=lignes||[];const chg=[],msgs=[];SHIFTS=[];SPECS=[];EXTRAS=[];
   for(const l of LIGNES){const p=TEACHERS.includes(l.enseignant)?l.enseignant:null,from=isoD(l.du),to=isoD(l.au)||from;
     if(l.type==="message"){if(!l.texte)continue;const f=from||isoD(l.horodatage)||ymd(new Date());msgs.push({text:l.texte,p:l.enseignant||"",from:f,to:isoD(l.au)||addDays(f,MSG_DAYS)});continue}
     if(l.type==="special"){const parts=String(l.texte||"").split(" | "),profs=(parts[1]||"").split(",").map(t=>t.trim()).filter(t=>TEACHERS.includes(t));
       if(from&&l.debut&&l.fin)SPECS.push({id:l.id,author:l.enseignant||"",day:from,s:l.debut,e:l.fin,r:l.jusqua||"",titre:parts[0]||"EXAMEN",profs,rem:parts.slice(2).join(" | ")});continue}
     if(!p||!from)continue;
+    if(l.type==="salle2"){if(l.jusqua&&l.debut)EXTRAS.push({id:l.id,p,day:from,s:l.debut,e:l.fin,room:l.jusqua,why:l.texte||""});continue}
     if(l.type==="deplacement"){const[ns,ne]=String(l.fin||"").split("-");if(p&&from&&isoD(l.au)&&l.debut&&ns&&ne)SHIFTS.push({id:l.id,p,from,s:l.debut,to:isoD(l.au),ns,ne,room:l.jusqua||"",why:l.texte||""});continue}
     if(l.type==="salle"){if(l.jusqua)chg.push({p,from,to:from,a:t2m(l.debut),b:t2m(l.fin),k:"move",room:l.jusqua,why:l.texte||""});continue}
     chg.push({p,from,to,a:t2m(l.debut),b:t2m(l.fin),k:l.type==="annulation"?"cancel":"abs",why:l.texte||""})}
@@ -380,6 +382,7 @@ function snap(a,b){const A=mins(a),B=mins(b);let i=GSL.findIndex(x=>mins(x[1])>A
 const specsOf=(day,skip)=>SPECS.filter(z=>z.day===day&&z.id!==skip);
 const shiftTxt=z=>"→ "+fmtD(z.to)+" · "+hm(z.ns)+"–"+hm(z.ne)+(z.room?" · "+z.room:"");
 const cameTxt=z=>"au lieu du "+fmtD(z.from)+" à "+hm(z.s);
+const extraFor=(x,day,skip)=>EXTRAS.find(z=>z.id!==skip&&z.p===x.p&&z.day===day&&z.s===x.s)||null;
 function moveFor(x,day){return CHG.find(c=>c.k==="move"&&c.p===x.p&&day===c.from&&c.a===mins(x.s))||null}
 // Accord masculin / féminin
 const MALE=new Set(["Blain Frédérick","Nicouleaud Georges","Rouillé Dominique"]);
@@ -405,11 +408,12 @@ function render(){
   const off=offDay(cur);
   if(off){main.innerHTML=`<div class="empty">🏖️ ${off.label}<br><span style="font-size:17px">Pas de cours${off.back?" · reprise le "+off.back.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"}):""}</span></div>`;return}
   const list=effList(day)
-    .map(x=>{if(x.gone||x.came)return x;const m=moveFor(x,day);return m&&!absentFor(x,day)?{...x,r:m.room,old:x.r,mwhy:m.why}:x});
+    .map(x=>{if(x.gone||x.came)return x;const m=moveFor(x,day);return m&&!absentFor(x,day)?{...x,r:m.room,old:x.r,mwhy:m.why}:x})
+    .map(x=>{if(x.gone||absentFor(x,day))return x;const z=extraFor(x,day);return z?{...x,extra:z}:x});
   const real=new Date(),isToday=ymd(real)===ymd(cur),nm=real.getHours()*60+real.getMinutes();
   const live=x=>isToday&&nm>=mins(x.s)&&nm<mins(x.e);
   if(isToday){const L=list.filter(x=>live(x)&&!x.gone&&!absentFor(x,day));
-    nowEl.innerHTML=`<div class="now"><b>⏱ En ce moment (${String(real.getHours()).padStart(2,"0")}h${String(real.getMinutes()).padStart(2,"0")}) :</b>`+(L.length?L.map(x=>`<span class="chip" style="background:${COLORS[x.p]};color:${txt(COLORS[x.p])}">${x.p.split(" ")[0]} · ${x.r} · ${x.c}</span>`).join(""):`<span style="opacity:.8;font-weight:700">aucun cours en cours pour ces professeurs</span>`)+`</div>`}
+    nowEl.innerHTML=`<div class="now"><b>⏱ En ce moment (${String(real.getHours()).padStart(2,"0")}h${String(real.getMinutes()).padStart(2,"0")}) :</b>`+(L.length?L.map(x=>`<span class="chip" style="background:${COLORS[x.p]};color:${txt(COLORS[x.p])}">${x.p.split(" ")[0]} · ${x.r}${x.extra?" + "+x.extra.room:""} · ${x.c}</span>`).join(""):`<span style="opacity:.8;font-weight:700">aucun cours en cours pour ces professeurs</span>`)+`</div>`}
   if(view==="prof"){
     const SP=specsOf(day),spItems=t=>SP.filter(z=>z.profs.includes(t)).map(z=>({p:t,s:z.s,e:z.e,r:z.r,c:z.titre,spec:z}));
     const present=TEACHERS.filter(t=>list.some(x=>x.p===t)||spItems(t).length);
@@ -421,23 +425,23 @@ function render(){
       h+=`<div class="card"><h2 style="background:${c};color:${txt(c)}"><div class="nm"><b>${t.split(" ")[0].toUpperCase()}</b><i>${t.split(" ").slice(1).join(" ")}</i></div><span>${fa?`<span class="absBadge cancel">${absWord(t)}</span>`:items[0].s.replace(":","h")+" →<br>"+items[items.length-1].e.replace(":","h")}</span></h2>`;
       for(const x of items){if(x.spec){const z=x.spec,oth=z.profs.filter(q=>q!==t);
         h+=`<div class="slot spec" data-spec="${z.id}" title="Double-cliquer pour modifier ce créneau"><div class="time">${hm(z.s)}<i>${hm(z.e)}</i></div><div><span class="room">${esc(z.r)}</span><span class="absBadge specB">${esc(z.titre)}</span>${z.rem?`<div class="why">${esc(z.rem)}</div>`:""}${oth.length?`<div class="why">avec ${oth.map(esc).join(", ")}</div>`:""}</div></div>`;continue}
-        const ab=x.gone?{t:"DÉPLACÉ",why:shiftTxt(x.gone)+(x.gone.why?" · "+x.gone.why:""),mv:1}:absentFor(x,day);h+=`<div class="slot${ab?" abs":live(x)?" live":""}" data-p="${x.p}" data-s="${x.s}"${x.gone||x.came?` data-shift="${(x.gone||x.came).id}"`:""} title="Double-cliquer pour modifier ce cours"><div class="time">${hm(x.s)}<i>${hm(x.e)}</i></div><div><span class="room${x.old?" mv":""}">${x.r}</span><span class="cls">${x.c}</span>${x.old?`<div class="why">Salle changée (au lieu de ${x.old})${x.mwhy?" · "+esc(x.mwhy):""}</div>`:""}${x.w?`<span class="tag">sem. ${x.w} seulement</span>`:""}${ab&&!fa?` <span class="absBadge${ab.t==="ANNULÉ"||ab.t.startsWith("ABSENT")?" cancel":""}${ab.mv?" mvb":""}">${ab.t}</span>`:""}${x.came?` <span class="absBadge mvb">COURS DÉPLACÉ</span><div class="why">${cameTxt(x.came)}${x.came.why?" · "+esc(x.came.why):""}</div>`:""}${ab&&ab.why?`<div class="why">${esc(ab.why)}</div>`:""}</div></div>`}
+        const ab=x.gone?{t:"DÉPLACÉ",why:shiftTxt(x.gone)+(x.gone.why?" · "+x.gone.why:""),mv:1}:absentFor(x,day);h+=`<div class="slot${ab?" abs":live(x)?" live":""}" data-p="${x.p}" data-s="${x.s}"${x.gone||x.came?` data-shift="${(x.gone||x.came).id}"`:""} title="Double-cliquer pour modifier ce cours"><div class="time">${hm(x.s)}<i>${hm(x.e)}</i></div><div><span class="room${x.old?" mv":""}">${x.r}</span>${x.extra?`<span class="room mv">+ ${x.extra.room}</span>`:""}<span class="cls">${x.c}</span>${x.extra?`<div class="why">Salle en plus : ${x.extra.room}${x.extra.why?" · "+esc(x.extra.why):""}</div>`:""}${x.old?`<div class="why">Salle changée (au lieu de ${x.old})${x.mwhy?" · "+esc(x.mwhy):""}</div>`:""}${x.w?`<span class="tag">sem. ${x.w} seulement</span>`:""}${ab&&!fa?` <span class="absBadge${ab.t==="ANNULÉ"||ab.t.startsWith("ABSENT")?" cancel":""}${ab.mv?" mvb":""}">${ab.t}</span>`:""}${x.came?` <span class="absBadge mvb">COURS DÉPLACÉ</span><div class="why">${cameTxt(x.came)}${x.came.why?" · "+esc(x.came.why):""}</div>`:""}${ab&&ab.why?`<div class="why">${esc(ab.why)}</div>`:""}</div></div>`}
       h+=`</div>`}
     h+=`</div><div class="absent">Pas de cours ce jour-là AUX LABOS :<br>${absent.map(t=>`<span class="chip">${t}</span>`).join("")}</div>`;
     main.innerHTML=h;
   }else{
     let h=`<div class="tw"><table><tr><th>Heure</th>${ROOMS.map(r=>`<th>${r}${CAP[r]?`<span class="cap">${CAP[r]} max</span>`:""}</th>`).join("")}</tr>`;
-    const covered={},grid=list.concat(list.filter(x=>x.old).map(x=>({...x,r:x.old,ghost:x.r}))).concat(specsOf(day).map(z=>{const[a,b]=snap(z.s,z.e);return{p:"",c:z.titre,r:z.r,s:a,e:b,spec:z}}));
+    const covered={},grid=list.concat(list.filter(x=>x.old).map(x=>({...x,r:x.old,ghost:x.r}))).concat(specsOf(day).map(z=>{const[a,b]=snap(z.s,z.e);return{p:"",c:z.titre,r:z.r,s:a,e:b,spec:z}})).concat(list.filter(x=>x.extra).map(x=>({...x,r:x.extra.room,plusOf:x.r})));
     SLOTS.forEach((s,i)=>{
       if(!s){h+=`<tr class="lunch"><td colspan="${ROOMS.length+1}"></td></tr>`;return}
       h+=`<tr data-s="${s[0]}" data-e="${s[1]}"><td class="t">${hm(s[0])}<br>${hm(s[1])}</td>`;
       for(const r of ROOMS){
         if(covered[r+i])continue;
-        const x=grid.find(x=>x.r===r&&x.s===s[0]&&x.spec)||grid.find(x=>x.r===r&&x.s===s[0]&&!x.ghost)||grid.find(x=>x.r===r&&x.s===s[0]);
+        const x=grid.find(x=>x.r===r&&x.s===s[0]&&x.spec)||grid.find(x=>x.r===r&&x.s===s[0]&&!x.ghost&&!x.plusOf)||grid.find(x=>x.r===r&&x.s===s[0]&&x.plusOf)||grid.find(x=>x.r===r&&x.s===s[0]);
         if(x){let span=0,j=i;while(j<SLOTS.length){if(SLOTS[j]){span++;covered[r+j]=1;if(SLOTS[j][1]===x.e)break}else{span++;covered[r+j]=1}j++}
           if(x.spec){const z=x.spec;h+=`<td rowspan="${span}" class="cell specC" data-spec="${z.id}" title="Double-cliquer pour modifier ce créneau"><span class="specT">${esc(z.titre)}</span><div>${hm(z.s)}–${hm(z.e)}</div><div>${z.profs.map(q=>esc(q.split(" ")[0])).join(", ")}</div>${z.rem?`<div class="why" style="color:#fff;opacity:.85">${esc(z.rem)}</div>`:""}</td>`;continue}
           const c=COLORS[x.p],ab=x.ghost?{t:"DÉPLACÉ → "+x.ghost,why:""}:x.gone?{t:"DÉPLACÉ",why:shiftTxt(x.gone),mv:1}:absentFor(x,day);
-          h+=`<td rowspan="${span}" data-p="${x.p}" data-s="${x.s}"${x.gone||x.came?` data-shift="${(x.gone||x.came).id}"`:""} title="Double-cliquer pour modifier ce cours" class="cell${ab?" abs":""}" style="background:${c};color:${txt(c)}${live(x)&&!ab?";outline:4px solid #1d1b2e;outline-offset:-4px":""}">${x.c}<div>${x.p}${x.w?" · sem. "+x.w:""}</div><div>${hm(x.s)}–${hm(x.e)}</div>${x.came?`<span class="lbl nw mvb">COURS DÉPLACÉ</span><div class="why" style="color:inherit;opacity:.8">${cameTxt(x.came)}</div>`:""}${x.old&&!x.ghost?`<span class="lbl nw">NOUVELLE SALLE</span><div class="why" style="color:inherit;opacity:.8">au lieu de ${x.old}${x.mwhy?" · "+esc(x.mwhy):""}</div>`:""}${ab?`<span class="lbl${ab.t==="ANNULÉ"||ab.t.startsWith("ABSENT")?" cancel":""}${ab.mv?" mvb":""}">${ab.t}</span>${ab.why?`<div class="why">${esc(ab.why)}</div>`:""}`:""}</td>`}
+          h+=`<td rowspan="${span}" data-p="${x.p}" data-s="${x.s}"${x.gone||x.came?` data-shift="${(x.gone||x.came).id}"`:""} title="Double-cliquer pour modifier ce cours" class="cell${ab?" abs":""}" style="background:${c};color:${txt(c)}${live(x)&&!ab?";outline:4px solid #1d1b2e;outline-offset:-4px":""}">${x.c}<div>${x.p}${x.w?" · sem. "+x.w:""}</div><div>${hm(x.s)}–${hm(x.e)}</div>${x.plusOf?`<span class="lbl nw mvb">SALLE EN PLUS</span><div class="why" style="color:inherit;opacity:.8">avec ${x.plusOf}${x.extra.why?" · "+esc(x.extra.why):""}</div>`:x.extra?`<span class="lbl nw mvb">+ ${x.extra.room}</span>`:""}${x.came?`<span class="lbl nw mvb">COURS DÉPLACÉ</span><div class="why" style="color:inherit;opacity:.8">${cameTxt(x.came)}</div>`:""}${x.old&&!x.ghost?`<span class="lbl nw">NOUVELLE SALLE</span><div class="why" style="color:inherit;opacity:.8">au lieu de ${x.old}${x.mwhy?" · "+esc(x.mwhy):""}</div>`:""}${ab?`<span class="lbl${ab.t==="ANNULÉ"||ab.t.startsWith("ABSENT")?" cancel":""}${ab.mv?" mvb":""}">${ab.t}</span>${ab.why?`<div class="why">${esc(ab.why)}</div>`:""}`:""}</td>`}
         else h+=`<td></td>`}
       h+=`</tr>`});
     main.innerHTML=h+`</table><div id="nowLine"></div></div>`;
@@ -536,9 +540,9 @@ function mgShow(){
   document.querySelectorAll("#mgType button").forEach(b=>{b.classList.toggle("on",b.dataset.t===mgT);b.style.display=tech&&b.dataset.t!=="message"&&b.dataset.t!=="special"?"none":""});
   const sp=mgT==="special";
   ["mgTitreW","mgHsW","mgHeW"].forEach(id=>$(id).style.display=sp?"":"none");$("mgPartW").style.display=sp?"":"none";
-  const abs=mgT==="absence",dep=mgT==="deplacement",mv=mgT==="salle",can=mgT==="annulation"||mv||dep,msg=mgT==="message";
-  $("mgSalleW").style.display=mv||dep||sp?"":"none";$("mgSalleLbl").textContent=dep||sp?"Salle":"Nouvelle salle";
-  $("mgCoursLbl").textContent=dep?"Cours à déplacer":mv?"Cours concerné":"Cours à annuler";
+  const abs=mgT==="absence",dep=mgT==="deplacement",s2=mgT==="salle2",mv=mgT==="salle",can=mgT==="annulation"||mv||dep||s2,msg=mgT==="message";
+  $("mgSalleW").style.display=mv||dep||sp||s2?"":"none";$("mgSalleLbl").textContent=s2?"Salle en plus (libre)":dep||sp?"Salle":"Nouvelle salle";
+  $("mgCoursLbl").textContent=dep?"Cours à déplacer":mv||s2?"Cours concerné":"Cours à annuler";
   $("mgNewW").style.display=dep?"":"none";
   $("mgAuW").style.display=can||sp?"none":"";
   $("mgAuW").firstChild.textContent=msg?"Afficher jusqu'au ":"Jusqu'au ";
@@ -549,7 +553,12 @@ function mgShow(){
   $("mgDeW").firstChild.textContent=dep?"Nouvel horaire : de":"De";
   $("mgCoursW").style.display=can?"":"none";
   $("mgTxtLbl").innerHTML=msg?"Message":sp?"Remarque <small>(type d'examen…)</small>":"Motif <small>(facultatif, affiché en petit dans la case)</small>";
-  if(can){mgCourses();if(dep&&!mgEdit)depDefaults()}}
+  if(can){mgCourses();if(dep&&!mgEdit)depDefaults();if(s2)fillFree()}}
+// Salles libres pour une salle en plus, sur le créneau du cours choisi
+function fillFree(keep){const v=$("mgCours").value,du=$("mgDu").value,p=$("mgProf").value;if(!v||!du){$("mgSalle").innerHTML=`<option value="">—</option>`;return}
+  const[a,b]=v.split("-"),occ=dayCourses(du,mgEdit),me=occ.find(x=>x.p===p&&x.s===a&&!x.extra&&!x.spec);
+  const free=[...new Set(DATA.map(x=>x.r))].sort().filter(r=>r!==(me?me.r:"")&&!occ.some(x=>x.r===r&&mins(x.s)<mins(b)&&mins(x.e)>mins(a)));
+  $("mgSalle").innerHTML=free.length?free.map(r=>`<option${r===keep?" selected":""}>${r}</option>`).join(""):`<option value="">Aucune salle libre sur ce créneau</option>`}
 function depDefaults(){const v=$("mgCours").value;if(!v)return;const[a,b]=v.split("-"),c=coursesOf($("mgProf").value,$("mgDu").value).find(x=>x.s===a);
   if(STARTS.includes(a))$("mgDe").value=a;if(ENDSL.includes(b))$("mgA").value=b;if(c)$("mgSalle").value=c.r;if(!$("mgNew").value)$("mgNew").value=$("mgDu").value}
 let mgSelCourse=null;
@@ -560,7 +569,7 @@ function mgReset(){mgEdit=null;mgSelCourse=null;hideConf();$("mgFormTitle").text
 function stat(id,t,cls){const e=$(id);e.textContent=t||"";e.className="mgStat"+(cls?" "+cls:"")}
 let mgPreset=null;
 function mgApplyPreset(){const P=mgPreset;mgPreset=null;if(!P)return;
-  const ex=LIGNES.find(l=>l.enseignant===P.p&&(l.type==="annulation"||l.type==="salle"||l.type==="deplacement")&&isoD(l.du)===P.day&&l.debut===P.s)
+  const ex=LIGNES.find(l=>l.enseignant===P.p&&(l.type==="annulation"||l.type==="salle"||l.type==="salle2"||l.type==="deplacement")&&isoD(l.du)===P.day&&l.debut===P.s)
     ||LIGNES.find(l=>{if(l.enseignant!==P.p||l.type!=="absence")return false;const f=isoD(l.du),t=isoD(l.au)||f;if(!(P.day>=f&&P.day<=t))return false;
       const a=t2m(l.debut),b=t2m(l.fin);return a==null||b==null||(mins(P.s)<b&&mins(P.e)>a)});
   mgSelCourse=P.s+"-"+P.e;
@@ -602,6 +611,10 @@ function lineFrom(){const p=$("mgProf").value,du=$("mgDu").value,au=$("mgAu").va
       return`La salle ${room} est occupée par ${busyRoom.c} (${busyRoom.p}) à ce moment-là. Salles libres : ${rooms.join(", ")||"aucune"}.`}
     const busyProf=occ.find(x=>x.p===p);if(busyProf)return`${p} a déjà cours à ce moment-là (${busyProf.c}, ${busyProf.r}).`;const busySp=occ.find(x=>x.spec&&x.spec.profs.includes(p));if(busySp)return`${p} participe à « ${busySp.spec.titre} » à ce moment-là.`;
     l.debut=a;l.au=nd;l.fin=ns+"-"+ne;l.jusqua=room}
+  if(mgT==="salle2"){const v=$("mgCours").value;if(!v)return"Aucun cours ce jour-là.";[l.debut,l.fin]=v.split("-");l.jusqua=$("mgSalle").value;
+    if(!l.jusqua)return"Aucune salle libre sur ce créneau.";
+    const occ=dayCourses(du,mgEdit),me=occ.find(x=>x.p===p&&x.s===l.debut&&!x.extra&&!x.spec);if(me&&me.r===l.jusqua)return"C'est déjà la salle de ce cours.";
+    const b=occ.find(x=>x!==me&&x.r===l.jusqua&&mins(x.s)<mins(l.fin)&&mins(x.e)>mins(l.debut));if(b)return`La salle ${l.jusqua} n'est pas libre (${b.c}, ${b.p||""}).`}
   if(mgT==="annulation"||mgT==="salle"){const v=$("mgCours").value;if(!v)return"Aucun cours ce jour-là.";[l.debut,l.fin]=v.split("-")}
   if(mgT==="salle"){l.jusqua=$("mgSalle").value;const c=coursesOf(p,du).find(x=>x.s===l.debut);if(c&&c.r===l.jusqua)return"C'est déjà la salle de ce cours."}
   if(mgT==="message"){if(!tx)return"Écrivez le message.";if(au&&au<du)return"La date de fin est avant la date de début.";l.au=au}
@@ -610,7 +623,7 @@ function lineFrom(){const p=$("mgProf").value,du=$("mgDu").value,au=$("mgAu").va
 function dayCourses(day,skipId){const[y,m,d]=day.split("-"),dt=new Date(+y,m-1,+d,12),wk=isoWeek(dt)%2===0?"A":"B";
   return effList(day,skipId).filter(x=>!x.gone&&!absentFor(x,day)).map(x=>{if(x.came)return{...x,mvId:null};
     const mv=LIGNES.find(l=>l.type==="salle"&&l.id!==skipId&&l.enseignant===x.p&&isoD(l.du)===day&&l.debut===x.s);
-    return{...x,r:mv?mv.jusqua:x.r,mvId:mv?mv.id:null}}).concat(specsOf(day,skipId).map(z=>({p:"",c:z.titre,r:z.r,s:z.s,e:z.e,spec:z})))}
+    return{...x,r:mv?mv.jusqua:x.r,mvId:mv?mv.id:null}}).concat(specsOf(day,skipId).map(z=>({p:"",c:z.titre,r:z.r,s:z.s,e:z.e,spec:z}))).concat(EXTRAS.filter(z=>z.day===day&&z.id!==skipId).map(z=>{const o=courseAt(z.p,day,z.s);return{p:z.p,c:(o?o.c:"cours")+" (salle en plus)",r:z.room,s:z.s,e:z.e||(o?o.e:z.s),extra:z}}))}
 let mgPending=null;
 function hideConf(){$("mgConf").style.display="none";$("mgMainActs").style.display="";mgPending=null}
 async function send(action,ligne){const j=await api({code:CODE,action,ligne});if(!j.ok){if(/code/i.test(j.erreur||""))forget();throw new Error(j.erreur||"Erreur")}return j}
@@ -619,6 +632,7 @@ async function mgSave(){const l=lineFrom();if(typeof l==="string"){stat("mgStat"
   if(l.type==="salle"){const all=dayCourses(l.du,mgEdit),me=all.find(x=>x.p===l.enseignant&&x.s===l.debut);
     const ov=x=>mins(x.s)<mins(l.fin)&&mins(x.e)>mins(l.debut);
     const other=all.find(x=>x!==me&&x.r===l.jusqua&&ov(x));
+    if(other&&other.extra){stat("mgStat",`La salle ${l.jusqua} est prise en salle en plus par ${other.p} de ${hm(other.s)} à ${hm(other.e)}. Choisissez une autre salle.`,"err");return}
     if(other&&other.spec){stat("mgStat",`La salle ${l.jusqua} est réservée pour « ${other.spec.titre} » de ${hm(other.s)} à ${hm(other.e)}. Choisissez une autre salle.`,"err");return}
     if(other){const rooms=[...new Set(DATA.map(x=>x.r))].sort();
       const busy=r=>all.some(x=>x!==me&&x!==other&&x.r===r&&mins(x.s)<mins(other.e)&&mins(x.e)>mins(other.s));
@@ -628,6 +642,7 @@ async function mgSave(){const l=lineFrom();if(typeof l==="string"){stat("mgStat"
       $("mgConf").style.display="";$("mgMainActs").style.display="none";mgPending={l,others:[other]};return}}
   if(l.type==="special"){const all=dayCourses(l.du,mgEdit),ov=(x,a,b)=>mins(x.s)<mins(b)&&mins(x.e)>mins(a);
     const others=all.filter(x=>x.r===l.jusqua&&ov(x,l.debut,l.fin));
+    const ex2=others.find(x=>x.extra);if(ex2){stat("mgStat",`La salle ${l.jusqua} est prise en salle en plus par ${ex2.p} de ${hm(ex2.s)} à ${hm(ex2.e)}. Choisissez une autre salle.`,"err");return}
     const sp=others.find(x=>x.spec);if(sp){stat("mgStat",`La salle ${l.jusqua} est déjà réservée pour « ${sp.spec.titre} » de ${hm(sp.s)} à ${hm(sp.e)}. Choisissez une autre salle.`,"err");return}
     if(others.length){const rooms=[...new Set(DATA.map(x=>x.r))].sort();
       const free=rooms.filter(r=>r!==l.jusqua&&others.every(o=>!all.some(x=>!others.includes(x)&&x.r===r&&ov(x,o.s,o.e))));
@@ -654,6 +669,7 @@ async function mgConfirm(){if(!mgPending)return;const{l,others}=mgPending,r2=$("
 function forget(){CODE="";try{localStorage.removeItem("edtCode")}catch(e){}mgOpen();stat("mgLogStat","Code secret à saisir","err")}
 function descr(l){if(l.type==="special"){const z=SPECS.find(z=>z.id===l.id);return z?`${fmtD(z.day)} · ${hm(z.s)}–${hm(z.e)} · ${z.r} · ${z.titre} · ${z.profs.join(", ")}`:""}
 if(l.type==="deplacement"){const[ns,ne]=String(l.fin||"").split("-");return fmtD(isoD(l.du)||"")+" à "+hm(l.debut||"")+" → "+fmtD(isoD(l.au)||"")+" · "+hm(ns||"")+"–"+hm(ne||"")+" · "+(l.jusqua||"")}
+if(l.type==="salle2")return fmtD(isoD(l.du)||"")+" · "+hm(l.debut||"")+"–"+hm(l.fin||"")+" · + "+(l.jusqua||"?");
 if(l.type==="salle")return fmtD(isoD(l.du)||"")+" · "+hm(l.debut||"")+"–"+hm(l.fin||"")+" · → "+(l.jusqua||"?");
 const du=isoD(l.du),au=isoD(l.au);let d=du?fmtD(du):"";if(au&&au!==du)d=(l.type==="message"?"du ":"du ")+fmtD(du)+" au "+fmtD(au);
   else if(l.type==="message")d="à partir du "+d+" ("+MSG_DAYS+" j)";
@@ -661,7 +677,7 @@ const du=isoD(l.du),au=isoD(l.au);let d=du?fmtD(du):"";if(au&&au!==du)d=(l.type=
 function mgList(){const today=ymd(new Date()),past=$("mgPast").checked;
   const L=LIGNES.filter(l=>l.type!=="presence").map(l=>{const du=isoD(l.du)||"",end=l.type==="deplacement"?[isoD(l.au)||"",du].sort().pop():isoD(l.au)||(l.type==="message"&&du?addDays(du,MSG_DAYS):du);return{l,du,end,old:end&&end<today}})
     .filter(o=>past||!o.old).sort((a,b)=>a.du<b.du?-1:a.du>b.du?1:0);
-  $("mgList").innerHTML=L.length?L.map(({l,old})=>{const c=COLORS[l.enseignant]||"#cfc8b8",lab={absence:"Absence",annulation:"Cours annulé",salle:"Changement de salle",deplacement:"Cours déplacé",special:"Créneau spécial",message:"Message"}[l.type]||l.type;
+  $("mgList").innerHTML=L.length?L.map(({l,old})=>{const c=COLORS[l.enseignant]||"#cfc8b8",lab={absence:"Absence",annulation:"Cours annulé",salle:"Changement de salle",salle2:"Salle en plus",deplacement:"Cours déplacé",special:"Créneau spécial",message:"Message"}[l.type]||l.type;
     return`<div class="row${old?" past":""}"><span class="dot" style="background:${c}"></span><div><span class="tagT ${esc(l.type)}">${lab}</span><b>${esc(l.enseignant||"—")}</b><div class="meta">${descr(l)}</div>${l.texte&&l.type!=="special"?`<div class="tx">${esc(l.texte)}</div>`:""}</div>
     <div class="acts"><button data-ed="${esc(l.id)}">Modifier</button><button class="del" data-del="${esc(l.id)}">Supprimer</button></div></div>`}).join(""):`<div class="empty2">Aucun changement.</div>`}
 function mgEditLine(id){const l=LIGNES.find(x=>x.id===id);if(!l)return;mgEdit=id;mgT=l.type;mgFill();mgShow();
@@ -670,7 +686,7 @@ function mgEditLine(id){const l=LIGNES.find(x=>x.id===id);if(!l)return;mgEdit=id
   if(l.type==="special"){const z=SPECS.find(z=>z.id===l.id);if(z){$("mgTitre").value=z.titre;$("mgHs").value=z.s;$("mgHe").value=z.e;$("mgSalle").value=z.r;$("mgTxt").value=z.rem;
     document.querySelectorAll("#mgParts input").forEach(i=>i.checked=z.profs.includes(i.value))}}
   if(l.type==="deplacement"){const o=courseAt(l.enseignant,isoD(l.du)||"",l.debut);mgCourses(l.debut+"-"+(o?o.e:""));const[ns,ne]=String(l.fin||"").split("-");$("mgNew").value=isoD(l.au)||"";$("mgDe").value=ns;$("mgA").value=ne;$("mgSalle").value=l.jusqua||""}
-  else if(l.type==="annulation"||l.type==="salle")mgCourses(l.debut+"-"+l.fin);if(l.type==="salle")$("mgSalle").value=l.jusqua||"";
+  else if(l.type==="annulation"||l.type==="salle"||l.type==="salle2")mgCourses(l.debut+"-"+l.fin);if(l.type==="salle2")fillFree(l.jusqua);if(l.type==="salle")$("mgSalle").value=l.jusqua||"";
   $("mgFormTitle").textContent="Modifier le changement";$("mgCancel").style.display="";stat("mgStat","");$("mgOv").scrollTop=0}
 async function mgDel(btn){if(!btn.classList.contains("sure")){document.querySelectorAll(".del.sure").forEach(b=>{b.classList.remove("sure");b.textContent="Supprimer"});btn.classList.add("sure");btn.textContent="Confirmer ?";return}
   btn.disabled=true;btn.textContent="…";
@@ -690,9 +706,9 @@ $("main").addEventListener("dblclick",e=>{const el=e.target.closest("[data-p][da
   mgPreset={p:x.p,day,s:x.s,e:x.e,c:x.c};mgOpen()});$("mgClose").onclick=()=>$("mgOv").classList.remove("show");
 $("mgLog").onclick=mgLogin;$("mgCode").onkeydown=e=>{if(e.key==="Enter")mgLogin()};
 document.querySelectorAll("#mgType button").forEach(b=>b.onclick=()=>{mgT=b.dataset.t;const p=$("mgProf").value;mgFill();if(p)$("mgProf").value=p;mgShow()});
-$("mgAll").onchange=mgShow;const isC=()=>mgT==="annulation"||mgT==="salle"||mgT==="deplacement";
-$("mgProf").onchange=()=>{mgShow();if(isC()){mgCourses();if(mgT==="deplacement")depDefaults()}};$("mgDu").onchange=()=>{if(isC()){mgCourses();if(mgT==="deplacement")depDefaults()}};
-$("mgCours").onchange=()=>{if(mgT==="deplacement")depDefaults()};
+$("mgAll").onchange=mgShow;const isC=()=>mgT==="annulation"||mgT==="salle"||mgT==="deplacement"||mgT==="salle2";
+$("mgProf").onchange=()=>{mgShow();if(isC()){mgCourses();if(mgT==="deplacement")depDefaults();if(mgT==="salle2")fillFree()}};$("mgDu").onchange=()=>{if(isC()){mgCourses();if(mgT==="deplacement")depDefaults();if(mgT==="salle2")fillFree()}};
+$("mgCours").onchange=()=>{if(mgT==="deplacement")depDefaults();if(mgT==="salle2")fillFree()};
 $("mgSave").onclick=mgSave;$("mgConfOk").onclick=mgConfirm;$("mgConfNo").onclick=hideConf;$("mgCancel").onclick=()=>{mgReset();stat("mgStat","")};$("mgPast").onchange=mgList;
 $("mgLogout").onclick=forget;
 $("mgList").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.ed)mgEditLine(b.dataset.ed);else if(b.dataset.del)mgDel(b)};
