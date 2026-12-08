@@ -1749,13 +1749,14 @@ $('setPane').addEventListener('click', e => {
   if (e.target.closest('[data-del]')) { const el = c.eleves[i]; confirmer('Supprimer ' + ((el.prenom || '') + ' ' + (el.nom || '')).trim() + ' ?').then(v => { if (v) { c.eleves.splice(c.eleves.indexOf(el), 1); renderSet(); } }); }
   if (e.target.closest('[data-crd]')) carteOuvrir(curTab, i);
 });
-// ---------- N° de badge Joliverie : contenu du QR code d'entrée du lycée (clé « joliverie » de l'onglet « Données », jamais dans la page) ----------
+// ---------- N° de badge Joliverie : contenu du QR code d'entrée du lycée (clé « regl|joliverie » de l'onglet « Données », jamais dans la page) ----------
+const JOLI_K = 'regl|joliverie';   // le script n'accepte que les clés appr|, obs|, plan| et regl|
 let JOLI = null, JOLI_T = 0, JOCAM = null;   // JOLI = { 'classe|nom|prénom': code } ; null = pas encore lu
 const joliCle = (classe, e) => String(classe).trim() + '|' + cleNom(e.nom, e.prenom);
 async function chargerJoli(frais) {
   if (!S || (!frais && Date.now() - JOLI_T < 240000)) return; JOLI_T = Date.now();
-  if (frais) delete DON_CACHE.joliverie;
-  const D = await donLire(['joliverie'], !frais); if (D) JOLI = D.joliverie || {}; else if (frais) JOLI = null;   // lecture impossible : champs grisés, rien ne sera écrasé
+  if (frais) delete DON_CACHE[JOLI_K];
+  const D = await donLire([JOLI_K], !frais); if (D) JOLI = D[JOLI_K] || {}; else if (frais) JOLI = null;   // lecture impossible : champs grisés, rien ne sera écrasé
 }
 // QR code lu par une caméra → n° de badge à 6 chiffres de l'élève (carte : tel quel ; Joliverie : celui de son propriétaire)
 function badgeDe(txt) {
@@ -1813,6 +1814,13 @@ async function joliCamera(inp) {   // la webcam reste allumée tant que le curse
   };
   boucle(); ouvrir();
 }
+$('setPane').addEventListener('paste', e => {   // liste collée dans un champ Joliverie : une ligne par élève « n° de badge ; badge Joliverie »
+  if (e.target.dataset.f !== 'joliverie') return;
+  const L = e.clipboardData.getData('text').split(/\r?\n/).map(l => /^\s*(\d{6})\s*[;\t ]\s*(\S+)\s*$/.exec(l)).filter(Boolean); if (!L.length) return;
+  e.preventDefault(); joliCamStop(); let n = 0, deja = 0;
+  L.forEach(([, b, t]) => draft.forEach(c => c.eleves.forEach(x => { if (String(x.badge) !== b) return; if (x.joliverie || joliRefus(t, x)) deja++; else { x.joliverie = t; n++; } })));
+  renderSet(); toast(n + ' badge' + (n > 1 ? 's' : '') + ' Joliverie ajouté' + (n > 1 ? 's' : '') + (deja ? ' · ' + deja + ' déjà rempli' + (deja > 1 ? 's' : '') : '') + ' : clique sur Enregistrer');
+});
 $('setPane').addEventListener('focusin', e => { if (e.target.dataset.f === 'joliverie' && !e.target.value) joliCamera(e.target); });
 $('setPane').addEventListener('keydown', e => { if (e.target.dataset.f === 'joliverie' && e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });   // lecteur de QR code USB
 setInterval(() => { if (!document.hidden && $('ovSet').hidden) chargerJoli(); }, 60000);
@@ -1831,7 +1839,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '08/12/2026 - 08h15';
+const VERSION_PAGE = '08/12/2026 - 09h05';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
@@ -1900,9 +1908,9 @@ async function enregistrerClasses(fermer, demander) {
   }
   const sb = $('setSave'); sb.disabled = true; sb.textContent = 'Enregistrement…'; $('setInfo').textContent = 'Enregistrement en cours, patiente quelques secondes…';
   let o = !clMod || await call('classes', { classes: clean });
-  if (o && joMod.length) { o = await call('donneesEcrire', { cle: 'joliverie', valeur: JSON.stringify(joli) }); if (o) { JOLI = joli; delete DON_CACHE.joliverie; } }
+  if (o && joMod.length) { o = await call('donneesEcrire', { cle: JOLI_K, valeur: JSON.stringify(joli) }); if (o) { JOLI = joli; delete DON_CACHE[JOLI_K]; } }
   sb.disabled = false; sb.textContent = 'Enregistrer';
-  if (!o) { $('setInfo').innerHTML = '<b style="color:var(--red)">Enregistrement impossible : réessaie.</b>'; return 'Enregistrement impossible'; }
+  if (!o) { $('setInfo').innerHTML = '<b style="color:var(--red)">Enregistrement impossible' + (call.err ? ' (' + esc(call.err) + ')' : '') + ' : réessaie.</b>'; return 'Enregistrement impossible'; }
   $('setInfo').textContent = '';
   if (fermer) $('ovSet').hidden = true;
   toast('Classes et élèves enregistrés');
