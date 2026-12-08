@@ -524,6 +524,15 @@ td.n{font-family:var(--fm);color:var(--muted)}
 .erow input{height:36px;border:1px solid #d3d7e2;border-radius:8px;padding:0 10px;font:500 14px var(--f);min-width:0}
 .erow input.nom{text-transform:uppercase;font-weight:700}
 .erow input.mail{grid-column:1/-1;height:32px;font-size:13px;color:#334155;background:#f8fafc;margin-top:-2px}.erow input.mail.bad{border-color:#dc2626;background:#fef2f2;color:#b91c1c}
+.erow input.mail{grid-column:1/3}
+.erow .joli{grid-column:3/-1;display:flex;align-items:center;gap:8px;height:32px;margin-top:-2px;padding:0 4px 0 10px;border:1px solid #d3d7e2;border-radius:8px;background:#f8fafc;min-width:0;cursor:text}
+.erow .joli span{flex:none;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.erow .joli input{flex:1;width:0;height:28px;border:0;outline:0;padding:0 4px;background:transparent;font:600 13px var(--fm);text-overflow:ellipsis}
+.erow .joli:focus-within{border-color:#6d28d9;box-shadow:0 0 0 2px #ddd6fe}.erow .joli.plein{background:#f0fdf4;border-color:#86efac}.erow .joli.bad{background:#fef2f2;border-color:#dc2626}
+#joCam{position:fixed;left:18px;bottom:18px;z-index:100000;width:min(260px,60vw);padding:10px;border-radius:16px;background:#1d1b2e;color:#fff;box-shadow:0 12px 40px rgba(0,0,0,.45);font:600 14px var(--f);text-align:center}
+#joCam video{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:#000;transform:scaleX(-1)}#joCam video.dos{transform:none}
+#joCam p{margin:8px 0 2px;min-height:1.2em}#joCam p.ko{color:#fca5a5}
+#joCam button{position:absolute;right:16px;top:16px;width:38px;height:38px;border:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:19px}
 .erow .sw{width:44px;height:36px;border-radius:8px;border:0}
 .erow .sw.ok{background:#16a34a} .erow .sw.no{background:#dc2626}
 .erow .del{width:40px;height:36px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--red);font-size:18px}
@@ -571,6 +580,7 @@ td.n{font-family:var(--fm);color:var(--muted)}
   .erow input[data-f="badge"]{grid-column:span 4;padding:0 6px;text-align:center}
   .erow .grp,.erow .pap,.erow .sw,.erow .crd,.erow .del{grid-column:span 2;width:100%;min-width:0}
   .erow.h{display:none}
+  .erow input.mail,.erow .joli{grid-column:1/-1}
   .set .tabs{position:static;flex-direction:row;flex-wrap:wrap}
   .set .tab{flex:1 1 auto;gap:10px}
   .set .add{flex:1 1 100%}
@@ -1054,7 +1064,7 @@ function jourLong(dmy) { const [d, m, y] = dmy.split('/').map(Number), dt = new 
 const auj = () => new Date().toLocaleDateString('fr-FR');
 
 function render() {
-  chargerPhotos();
+  chargerPhotos(); chargerJoli();
   $('btnFind').hidden = !S;
   showBases();
   // Interrupteur
@@ -1276,7 +1286,7 @@ function salleEDT(c) {   // salle du cours en cours ou à venir aujourd'hui, sin
     const auj = edtMesCours(d).filter(x => edtClasse(x.c).i === ci), x = auj.find(x => m < x.e) || auj[auj.length - 1];
     const n = {}; EDT.data.filter(y => y.p === EDT_PROF && edtClasse(y.c).i === ci && y.r).forEach(y => { n[y.r] = (n[y.r] || 0) + 1; });
     toutes = Object.keys(n).sort((a, b) => n[b] - n[a]);
-    return { def: (x && x.r) || toutes[0] || '', toutes };
+    return { def: (x && x.r) || toutes[0] || '', toutes, groupe: x ? edtClasse(x.c).groupe : '' };
   } catch (e) { return { def: '', toutes }; }
 }
 const PDV = { v: (() => { try { return localStorage.getItem('planVue') || 'eleves'; } catch (e) { return 'eleves'; } })() };
@@ -1289,28 +1299,35 @@ async function outilPlan() {
   let salle = ed.def || I.dern || I.salles[0] || 'Ma salle';
   const salles = () => [...new Set([salle, ...ed.toutes, ...I.salles].filter(Boolean))];
   let P = null, sel = null;
+  const grE = e => e.groupe === 'B' ? 'B' : 'A', demi = ['A', 'B'].every(g => c.eleves.some(e => grE(e) === g));   // 1/2 groupes : un plan pour la classe entière, un pour A, un pour B
+  let grp = demi ? ed.groupe || '' : '';   // le cours de l'emploi du temps choisit la configuration à l'ouverture
+  const EL = () => c.eleves.filter(e => !grp || grE(e) === grp), kP = (s, g) => 'plan|' + c.nom + '|' + s + (g ? '|' + g : ''), nomG = () => grp ? ' · groupe ' + grp : '';
   const k2 = e => cleNom(e.nom, e.prenom), parK = {}; c.eleves.forEach(e => { parK[k2(e)] = e; });
   const o = fenetre('planOv', '🪑 Plan de classe · ' + esc(c.nom), `<div class="plc">
-      <label class="plsal">Salle <select data-p="salle"></select></label>
+      ${demi ? `<span class="seg plgrp">${[['', 'Classe entière'], ['A', 'Groupe A'], ['B', 'Groupe B']].map(([g, t]) => `<button type="button" data-g="${g}">${t}</button>`).join('')}</span>` : ''}<label class="plsal">Salle <select data-p="salle"></select></label>
       <span class="seg" title="Vue élèves : à projeter (tableau en haut). Vue prof : depuis le bureau (tableau en bas).">${[['eleves', 'élèves'], ['prof', 'prof']].map(([v, t]) => `<button type="button" data-v="${v}"><span class="plvu">Vue </span>${t}</button>`).join('')}</span>
       <span class="grow"></span><button type="button" data-b="dispo">Disposition ▾</button><button type="button" data-b="imp" class="go plimp1">🖨️ Imprimer</button></div>
     <div class="pldisp" hidden>Rangées <input type="number" min="1" max="12" data-p="r"> Tables par rangée <input type="number" min="1" max="12" data-p="c">
       <label><input type="checkbox" data-p="allee"> Allée centrale</label><button type="button" data-b="imp" class="plimp2">🖨️ Imprimer</button><button type="button" data-b="alea">🔀 Placement aléatoire</button><button type="button" data-b="vide">Vider</button></div>
     <div class="plw"><div class="plg"></div><div class="pll"></div></div>
     <p class="plm">Clic sur un élève : signaler un oubli, un bavardage… · Glisser un élève : le déplacer (sur un autre, les deux échangent).</p>`, 'lg plan');
-  const chargerSalle = async () => {
-    const k = 'plan|' + c.nom + '|' + salle, R = await donLire([k]); if (!R) return;
-    P = R[k] || (ancien && !I.salles.length ? { r: ancien.r, c: ancien.c, p: ancien.p } : { r: 5, c: 6, p: {} });
-    P.allee = !!P.allee; Object.keys(P.p).forEach(x => { if (!parK[x]) delete P.p[x]; });
+  let tour = 0;
+  const chargerSalle = async (ns = salle, ng = grp) => {
+    const n = ++tour, k = kP(ns, ng), k0 = kP(ns, ''), R = await donLire(ng ? [k, k0] : [k]); if (n !== tour) return; if (!R) { dessiner(); return; }
+    salle = ns; grp = ng;
+    const E = R[k0] || (ancien && !I.salles.length ? { r: ancien.r, c: ancien.c, p: ancien.p } : { r: 5, c: 6, p: {} });
+    P = ng ? R[k] || { r: E.r, c: E.c, allee: E.allee, p: {} } : E;   // 1er plan d'un groupe : mêmes tables que la classe entière, places vides
+    const ici = new Set(EL().map(k2)); P.allee = !!P.allee; Object.keys(P.p).forEach(x => { if (!ici.has(x)) delete P.p[x]; });
     o.querySelector('[data-p=r]').value = P.r; o.querySelector('[data-p=c]').value = P.c; o.querySelector('[data-p=allee]').checked = P.allee;
     if (!I.salles.includes(salle)) I.salles.push(salle); I.dern = salle; donEcrire(kI, I);
     sel = null; dessiner();
   };
-  const sauver = () => donEcrire('plan|' + c.nom + '|' + salle, P);
+  const sauver = () => donEcrire(kP(salle, grp), P);
   const nbSig = k => ((O.L[k] || []).filter(x => x.s === seance)).length;
   const dessiner = () => {
     o.querySelector('[data-p=salle]').innerHTML = salles().map(s => `<option${s === salle ? ' selected' : ''}>${esc(s)}</option>`).join('') + '<option value="+">＋ Autre salle…</option>';
     o.querySelectorAll('[data-v]').forEach(x => x.classList.toggle('on', x.dataset.v === PDV.v));
+    o.querySelectorAll('[data-g]').forEach(x => x.classList.toggle('on', x.dataset.g === grp));
     if (!P) return;
     const prof = PDV.v === 'prof', occ = {}; Object.entries(P.p).forEach(([k, pos]) => { occ[pos] = k; });
     const mi = Math.ceil(P.c / 2), cols = P.allee ? `repeat(${mi}, minmax(0, 1fr)) ${innerWidth < 600 ? 10 : 26}px repeat(${P.c - mi}, minmax(0, 1fr))` : `repeat(${P.c}, minmax(0, 1fr))`;
@@ -1320,7 +1337,7 @@ async function outilPlan() {
       h += `<div class="plt${e ? ' occ' : ''}${k && k === sel ? ' sel' : ''}${e && nbSig(k) ? ' sig' : ''}" data-pos="${pos}" style="grid-row:${gi + (prof ? 1 : 2)};grid-column:${col}">${e ? `<div class="plel" data-k="${esc(k)}" title="${esc(e.prenom)} ${esc(String(e.nom).toUpperCase())}">${avatar(c, e)}<span>${esc(e.prenom)}<em class="plin"> ${esc(String(e.nom).charAt(0).toUpperCase())}.</em><br><b>${esc(String(e.nom).toUpperCase())}</b></span></div>` : ''}</div>`;
     }
     const g = o.querySelector('.plg'); g.style.gridTemplateColumns = cols; g.style.gridTemplateRows = prof ? `repeat(${P.r}, minmax(0, 1fr)) auto` : `auto repeat(${P.r}, minmax(0, 1fr))`; g.innerHTML = h;
-    const rest = c.eleves.filter(e => !P.p[k2(e)]);
+    const rest = EL().filter(e => !P.p[k2(e)]);
     o.querySelector('.pll').innerHTML = rest.map(e => `<div class="ple${k2(e) === sel ? ' sel' : ''}" data-k="${esc(k2(e))}">${avatar(c, e)}<span>${esc(e.prenom)} ${esc(String(e.nom).toUpperCase())}</span></div>`).join('');
     o.querySelector('.plw').classList.toggle('plein', !rest.length);
     ajuster();
@@ -1371,19 +1388,20 @@ async function outilPlan() {
   });
   o.addEventListener('click', ev => {
     const v = ev.target.closest('[data-v]'); if (v) { PDV.v = v.dataset.v; try { localStorage.setItem('planVue', PDV.v); } catch (e) {} dessiner(); return; }
+    const gg = ev.target.closest('[data-g]'); if (gg) { chargerSalle(salle, gg.dataset.g); return; }
     const b = ev.target.closest('[data-b]');
     if (b && b.dataset.b === 'dispo') { const x = o.querySelector('.pldisp'); x.hidden = !x.hidden; b.classList.toggle('on', !x.hidden); return; }
     if (!P) return;
-    if (b && b.dataset.b === 'alea') { const L = melange(c.eleves), pl = []; for (let i = 0; i < P.r; i++) for (let j = 0; j < P.c; j++) pl.push(i + ',' + j); P.p = {}; L.slice(0, pl.length).forEach((e, i) => { P.p[k2(e)] = pl[i]; }); sel = null; dessiner(); sauver(); return; }
-    if (b && b.dataset.b === 'vide') { confirmer('Vider le plan de la salle ' + salle + ' ?').then(x => { if (x) { P.p = {}; sel = null; dessiner(); sauver(); } }); return; }
-    if (b && b.dataset.b === 'imp') { planImprimer(c, P, parK, salle); return; }
+    if (b && b.dataset.b === 'alea') { const L = melange(EL()), pl = []; for (let i = 0; i < P.r; i++) for (let j = 0; j < P.c; j++) pl.push(i + ',' + j); P.p = {}; L.slice(0, pl.length).forEach((e, i) => { P.p[k2(e)] = pl[i]; }); sel = null; dessiner(); sauver(); return; }
+    if (b && b.dataset.b === 'vide') { confirmer('Vider le plan de la salle ' + salle + nomG() + ' ?').then(x => { if (x) { P.p = {}; sel = null; dessiner(); sauver(); } }); return; }
+    if (b && b.dataset.b === 'imp') { planImprimer(c, P, parK, salle + nomG()); return; }
     const t = ev.target.closest('.plt'); if (t && !t.classList.contains('occ') && sel) placer(sel, t.dataset.pos);
   });
   o.addEventListener('change', async ev => {
     const x = ev.target.closest('[data-p]'); if (!x) return;
     if (x.dataset.p === 'salle') {
       let s = x.value; if (s === '+') { s = (prompt('Nom de la salle :') || '').trim().slice(0, 30); if (!s) { dessiner(); return; } }
-      salle = s; await chargerSalle(); return;
+      await chargerSalle(s); return;
     }
     if (!P) return;
     if (x.dataset.p === 'allee') { P.allee = x.checked; dessiner(); sauver(); return; }
@@ -1693,9 +1711,10 @@ $('students').addEventListener('click', async e => {
 let draft = null, curTab = 0;
 // Adresse e-mail mal écrite (vide = permis) : case en rouge, enregistrement refusé
 const mailBad = v => !!String(v || '').trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(v).trim());
-$('btnGear').onclick = () => {
+$('btnGear').onclick = async () => {
   if (!S) { askLogin(''); return; }
-  draft = JSON.parse(JSON.stringify(S.classes)); curTab = 0; $('setInfo').textContent = ''; $('setVer').innerHTML = 'Page : ' + VERSION_PAGE + '<br>Script : ' + esc(S.version || 'ancienne version'); renderSet(); $('ovSet').hidden = false;
+  await chargerJoli(true); if (!S) return;   // badges Joliverie relus (peut-être complétés sur un autre poste)
+  draft = JSON.parse(JSON.stringify(S.classes)); draft.forEach(c => c.eleves.forEach(e => { e.joliverie = (JOLI && JOLI[joliCle(c.nom, e)]) || ''; })); curTab = 0; $('setInfo').textContent = ''; $('setVer').innerHTML = 'Page : ' + VERSION_PAGE + '<br>Script : ' + esc(S.version || 'ancienne version'); renderSet(); $('ovSet').hidden = false;
 };
 function renderSet() {
   $('setTabs').innerHTML = draft.map((c, i) => `<button type="button" class="tab ${i === curTab ? 'on' : ''}" data-t="${i}"><span>${esc(c.nom || 'Sans nom')}</span><small>${c.eleves.length}</small></button>`).join('') +
@@ -1704,7 +1723,7 @@ function renderSet() {
   if (!c) { $('setPane').innerHTML = '<div class="empty">Aucune classe. Clique sur « Ajouter une classe ».</div>'; return; }
   $('setPane').innerHTML = `<div class="crow"><input id="clsName" value="${esc(c.nom)}" aria-label="Nom de la classe" placeholder="Nom de la classe"><button type="button" class="btn dan" id="delCls">${POUB} Supprimer la classe</button></div>
     <div class="erows"><div class="erow h"><span>NOM</span><span>Prénom</span><span>N° de badge</span><span>Groupe</span><span>PAP</span><span>Statut</span><span></span><span></span></div>` +
-    c.eleves.map((e, i) => `<div class="erow" data-i="${i}"><input class="nom" data-f="nom" value="${esc(e.nom)}" aria-label="NOM"><input data-f="prenom" value="${esc(e.prenom)}" aria-label="Prénom"><input data-f="badge" value="${esc(e.badge || '')}" aria-label="N° de badge" inputmode="numeric" maxlength="6" placeholder="000000" style="font-family:var(--fm)"><button type="button" class="grp g${e.groupe === 'B' ? 'B' : 'A'}" data-grp title="Groupe (clic pour changer)" aria-label="Groupe ${e.groupe === 'B' ? 'B' : 'A'}">${e.groupe === 'B' ? 'B' : 'A'}</button><button type="button" class="pap${e.pap ? ' on' : ''}" data-pap title="${e.pap ? 'Bénéficie d’un PAP' : 'Pas de PAP'} (clic pour changer)" aria-label="PAP : ${e.pap ? 'oui' : 'non'}" aria-pressed="${!!e.pap}">PAP</button><button type="button" class="sw ${e.ok ? 'ok' : 'no'}" data-sw title="${e.ok ? 'Autorisé' : 'Bloqué'}" aria-label="${e.ok ? 'Autorisé' : 'Bloqué'}"></button><button type="button" class="crd" data-crd title="Fabriquer la carte de l’élève" aria-label="Fabriquer la carte"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.2"/><circle cx="8" cy="11" r="2.2"/><path d="M4.8 16.2c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M14 10h4.5M14 13.5h3"/></svg></button><button type="button" class="del" data-del title="Supprimer cet élève" aria-label="Supprimer">${POUB}</button><input class="mail${mailBad(e.email) ? ' bad' : ''}" data-f="email" type="email" value="${esc(e.email || '')}" aria-label="Adresse e-mail" placeholder="Adresse e-mail de l’élève" autocomplete="off" spellcheck="false"></div>`).join('') +
+    c.eleves.map((e, i) => `<div class="erow" data-i="${i}"><input class="nom" data-f="nom" value="${esc(e.nom)}" aria-label="NOM"><input data-f="prenom" value="${esc(e.prenom)}" aria-label="Prénom"><input data-f="badge" value="${esc(e.badge || '')}" aria-label="N° de badge" inputmode="numeric" maxlength="6" placeholder="000000" style="font-family:var(--fm)"><button type="button" class="grp g${e.groupe === 'B' ? 'B' : 'A'}" data-grp title="Groupe (clic pour changer)" aria-label="Groupe ${e.groupe === 'B' ? 'B' : 'A'}">${e.groupe === 'B' ? 'B' : 'A'}</button><button type="button" class="pap${e.pap ? ' on' : ''}" data-pap title="${e.pap ? 'Bénéficie d’un PAP' : 'Pas de PAP'} (clic pour changer)" aria-label="PAP : ${e.pap ? 'oui' : 'non'}" aria-pressed="${!!e.pap}">PAP</button><button type="button" class="sw ${e.ok ? 'ok' : 'no'}" data-sw title="${e.ok ? 'Autorisé' : 'Bloqué'}" aria-label="${e.ok ? 'Autorisé' : 'Bloqué'}"></button><button type="button" class="crd" data-crd title="Fabriquer la carte de l’élève" aria-label="Fabriquer la carte"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.2"/><circle cx="8" cy="11" r="2.2"/><path d="M4.8 16.2c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M14 10h4.5M14 13.5h3"/></svg></button><button type="button" class="del" data-del title="Supprimer cet élève" aria-label="Supprimer">${POUB}</button><input class="mail${mailBad(e.email) ? ' bad' : ''}" data-f="email" type="email" value="${esc(e.email || '')}" aria-label="Adresse e-mail" placeholder="Adresse e-mail de l’élève" autocomplete="off" spellcheck="false"><label class="joli${e.joliverie ? ' plein' : ''}"><span>N° de badge Joliverie</span><input data-f="joliverie" value="${esc(e.joliverie || '')}" aria-label="N° de badge Joliverie" autocomplete="off" spellcheck="false"${JOLI ? '' : ' disabled'}></label></div>`).join('') +
     `</div><div style="margin-top:10px"><button type="button" class="btn sec" id="addStu">＋ Ajouter un élève</button></div>`;
 }
 $('setTabs').addEventListener('click', e => {
@@ -1716,6 +1735,7 @@ $('setPane').addEventListener('input', e => {
   if (e.target.id === 'clsName') { c.nom = e.target.value; const t = $('setTabs').querySelector('.tab.on span'); if (t) t.textContent = c.nom || 'Sans nom'; return; }
   const r = e.target.closest('[data-i]'); if (r && e.target.dataset.f) c.eleves[+r.dataset.i][e.target.dataset.f] = e.target.value;
   if (e.target.dataset.f === 'email') e.target.classList.toggle('bad', mailBad(e.target.value));
+  if (e.target.dataset.f === 'joliverie') { e.target.parentNode.classList.toggle('plein', !!e.target.value.trim()); if (!e.target.value) joliCamera(e.target); }   // champ vidé : la webcam se rallume
 });
 $('setPane').addEventListener('click', e => {
   const c = draft[curTab];
@@ -1729,6 +1749,73 @@ $('setPane').addEventListener('click', e => {
   if (e.target.closest('[data-del]')) { const el = c.eleves[i]; confirmer('Supprimer ' + ((el.prenom || '') + ' ' + (el.nom || '')).trim() + ' ?').then(v => { if (v) { c.eleves.splice(c.eleves.indexOf(el), 1); renderSet(); } }); }
   if (e.target.closest('[data-crd]')) carteOuvrir(curTab, i);
 });
+// ---------- N° de badge Joliverie : contenu du QR code d'entrée du lycée (clé « joliverie » de l'onglet « Données », jamais dans la page) ----------
+let JOLI = null, JOLI_T = 0, JOCAM = null;   // JOLI = { 'classe|nom|prénom': code } ; null = pas encore lu
+const joliCle = (classe, e) => String(classe).trim() + '|' + cleNom(e.nom, e.prenom);
+async function chargerJoli(frais) {
+  if (!S || (!frais && Date.now() - JOLI_T < 240000)) return; JOLI_T = Date.now();
+  if (frais) delete DON_CACHE.joliverie;
+  const D = await donLire(['joliverie'], !frais); if (D) JOLI = D.joliverie || {}; else if (frais) JOLI = null;   // lecture impossible : champs grisés, rien ne sera écrasé
+}
+// QR code lu par une caméra → n° de badge à 6 chiffres de l'élève (carte : tel quel ; Joliverie : celui de son propriétaire)
+function badgeDe(txt) {
+  const t = String(txt).trim(); if (!t || !S) return t;
+  if (S.classes.some(c => c.eleves.some(e => String(e.badge) === t))) return t;
+  if (JOLI) for (const c of S.classes) for (const e of c.eleves) if (e.badge && JOLI[joliCle(c.nom, e)] === t) return String(e.badge);
+  return t;
+}
+function joliRefus(t, el) {   // QR code qui ne peut pas être un badge Joliverie ; '' = accepté
+  if (t.startsWith('DTB-INSTRUCTEUR:') || t === '866738') return 'C’est la carte d’instructeur';
+  if (t.length > 300) return 'Ce n’est pas un badge';
+  for (const c of draft) for (const x of c.eleves) {
+    if (String(x.badge || '') === t) return 'C’est la carte d’agent de ' + x.prenom;
+    if (x !== el && String(x.joliverie || '').trim() === t) return 'Déjà le badge de ' + x.prenom + ' ' + x.nom;
+  }
+  return '';
+}
+function joliCamStop() { if (!JOCAM) return; const J = JOCAM; JOCAM = null; window.joliFin = Date.now(); clearTimeout(J.t); if (J.stream) J.stream.getTracks().forEach(t => t.stop()); J.box.remove(); }
+async function joliCamera(inp) {   // la webcam reste allumée tant que le curseur est dans ce champ vide
+  if (JOCAM && JOCAM.inp === inp) return; joliCamStop();
+  const row = inp.closest('[data-i]'), el = row && draft[curTab] && draft[curTab].eleves[+row.dataset.i]; if (!el) return;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast('Webcam inaccessible'); return; }
+  const box = document.createElement('div'); box.id = 'joCam';
+  box.innerHTML = '<video playsinline muted></video><button type="button" title="Changer de caméra" aria-label="Changer de caméra">⟲</button><p></p>';
+  box.addEventListener('pointerdown', e => e.preventDefault()); box.addEventListener('mousedown', e => e.preventDefault());   // le curseur reste dans le champ
+  document.body.appendChild(box);
+  const J = JOCAM = { inp, box, stream: null, t: 0, vu: '' }, v = box.querySelector('video'), P = box.querySelector('p'), nom = (el.prenom + ' ' + el.nom).trim();
+  P.textContent = nom;
+  const encore = () => JOCAM === J && inp.isConnected && document.activeElement === inp && !$('ovSet').hidden;
+  const ouvrir = async () => {
+    if (J.stream) { J.stream.getTracks().forEach(t => t.stop()); J.stream = null; }
+    let st = null; const taille = { width: { ideal: 1280 }, height: { ideal: 720 } };
+    for (const video of [Object.assign({ facingMode: { exact: APPEL_FACE } }, taille), Object.assign({ facingMode: APPEL_FACE }, taille), true]) { try { st = await navigator.mediaDevices.getUserMedia({ video, audio: false }); break; } catch (e) {} }
+    if (JOCAM !== J) { if (st) st.getTracks().forEach(t => t.stop()); return; }
+    if (!st) { P.className = 'ko'; P.textContent = 'Webcam inaccessible'; return; }
+    J.stream = st; v.srcObject = st;
+    try { v.classList.toggle('dos', st.getVideoTracks()[0].getSettings().facingMode === 'environment'); } catch (e) {}
+    try { await v.play(); } catch (e) {}
+  };
+  box.querySelector('button').onclick = () => { APPEL_FACE = APPEL_FACE === 'user' ? 'environment' : 'user'; try { localStorage.setItem('tdb_appel_cam2', APPEL_FACE); } catch (e) {} ouvrir(); };
+  const cv = document.createElement('canvas'), g = cv.getContext('2d', { willReadFrequently: true });
+  const boucle = () => {
+    if (JOCAM !== J) return; if (!encore()) { joliCamStop(); return; }
+    let t = '';
+    if (J.stream && v.readyState >= 2 && v.videoWidth && window.jsQR) try {
+      const k = Math.min(1, 800 / v.videoWidth); cv.width = v.videoWidth * k | 0; cv.height = v.videoHeight * k | 0; g.drawImage(v, 0, 0, cv.width, cv.height);
+      const q = jsQR(g.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height, { inversionAttempts: 'attemptBoth' }); t = q ? String(q.data).trim() : '';
+    } catch (e) {}
+    if (t && t !== J.vu) {
+      const non = joliRefus(t, el);
+      if (!non) { inp.value = el.joliverie = t; inp.parentNode.classList.remove('bad'); inp.parentNode.classList.add('plein'); joliCamStop(); inp.blur(); sonOk(); return; }
+      J.vu = t; P.className = 'ko'; P.textContent = non; sonKo(); setTimeout(() => { J.vu = ''; if (JOCAM === J) { P.className = ''; P.textContent = nom; } }, 2500);
+    }
+    J.t = setTimeout(boucle, 130);
+  };
+  boucle(); ouvrir();
+}
+$('setPane').addEventListener('focusin', e => { if (e.target.dataset.f === 'joliverie' && !e.target.value) joliCamera(e.target); });
+$('setPane').addEventListener('keydown', e => { if (e.target.dataset.f === 'joliverie' && e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });   // lecteur de QR code USB
+setInterval(() => { if (!document.hidden && $('ovSet').hidden) chargerJoli(); }, 60000);
 // Confirmation commune à toutes les corbeilles : « Confirmer la suppression ? » OUI / NON (Entrée = OUI, Échap = NON)
 const POUB = '<svg class="poub" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/></svg>';
 const DISQ = '<svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/></svg>';
@@ -1744,7 +1831,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '07/12/2026 - 13h20';
+const VERSION_PAGE = '08/12/2026 - 08h10';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
@@ -1796,13 +1883,24 @@ async function enregistrerClasses(fermer, demander) {
       if (mailBad(e.email)) { const t = c.nom + ' · ' + e.nom + ' : adresse e-mail mal écrite (' + e.email + ').'; $('setInfo').innerHTML = '<b style="color:var(--red)">' + esc(t) + '</b>'; return t; }
     }
   }
+  // Badges Joliverie : rangés à part (onglet Données), jamais deux fois le même
+  const joli = {}, joVus = {};
+  for (const c of clean) for (const e of c.eleves) {
+    const t = String(e.joliverie || '').trim(); delete e.joliverie; if (!t) continue;
+    if (joVus[t]) { const m = joVus[t] + ' et ' + e.prenom + ' ' + e.nom + ' ont le même badge Joliverie.'; $('setInfo').innerHTML = '<b style="color:var(--red)">' + esc(m) + '</b>'; return m; }
+    joVus[t] = e.prenom + ' ' + e.nom; joli[joliCle(c.nom, e)] = t;
+  }
+  const joMod = JOLI ? [...new Set([...Object.keys(joli), ...Object.keys(JOLI)])].filter(k => joli[k] !== JOLI[k]) : [];
+  const clMod = changementsClasses(clean).length || !demander;
   if (demander) {
     const L = changementsClasses(clean);
+    clean.forEach(c => { const n = c.eleves.filter(e => joMod.includes(joliCle(c.nom, e))).map(e => e.prenom + ' ' + e.nom); if (n.length) L.push(c.nom + ' : badge Joliverie de ' + n.join(', ')); });
     if (!L.length) { $('ovSet').hidden = true; toast('Aucune modification'); return true; }
     if (!(await confirmer('Enregistrer ces modifications ?', L))) return false;
   }
   const sb = $('setSave'); sb.disabled = true; sb.textContent = 'Enregistrement…'; $('setInfo').textContent = 'Enregistrement en cours, patiente quelques secondes…';
-  const o = await call('classes', { classes: clean });
+  let o = !clMod || await call('classes', { classes: clean });
+  if (o && joMod.length) { o = await call('donneesEcrire', { cle: 'joliverie', valeur: JSON.stringify(joli) }); if (o) { JOLI = joli; delete DON_CACHE.joliverie; } }
   sb.disabled = false; sb.textContent = 'Enregistrer';
   if (!o) { $('setInfo').innerHTML = '<b style="color:var(--red)">Enregistrement impossible : réessaie.</b>'; return 'Enregistrement impossible'; }
   $('setInfo').textContent = '';
@@ -2358,6 +2456,7 @@ const sonBonjour = e => { const p = String((e && e.prenom) || '').trim(); if (!p
 // Fin de l'appel : « Aujourd'hui, il y a 3 absents. »
 const direAbsents = n => parler(n ? `Aujourd'hui, il y a ${n === 1 ? 'un' : n} absent${n > 1 ? 's' : ''}.` : `Aujourd'hui, il n'y a aucun absent.`);
 function appelLu(t) {
+  t = badgeDe(t);   // QR code Joliverie → badge de l'élève
   const now = Date.now();
   if (t === APPEL.last && now - APPEL.lastT < 2500) return;
   APPEL.last = t; APPEL.lastT = now;
@@ -3385,7 +3484,7 @@ async function pageDeGarde(doc, R, StandardFonts, rgb) {
         if (v.readyState >= 2 && v.videoWidth && window.jsQR) {
           const k = Math.min(1, 640 / v.videoWidth); cv.width = v.videoWidth * k | 0; cv.height = v.videoHeight * k | 0;
           g.drawImage(v, 0, 0, cv.width, cv.height);
-          const q = jsQR(g.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height, { inversionAttempts: 'dontInvert' });
+          const q = jsQR(g.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height, { inversionAttempts: 'attemptBoth' });
           if (q && q.data) lu(String(q.data).trim());
         }
       } catch (e) {}
@@ -3395,6 +3494,7 @@ async function pageDeGarde(doc, R, StandardFonts, rgb) {
   }
   function lu(t) {
     if (!A || A.rec.fini) return;
+    t = badgeDe(t);   // carte d'agent ou QR code Joliverie
     const now = Date.now();
     if (t === A.last && now - A.lastT < 3000) return;
     A.last = t; A.lastT = now;
@@ -3884,6 +3984,8 @@ function bigNote(r, alerte) {
 function addPayload(txt) {
   if (String(txt).trim().startsWith('DTB-INSTRUCTEUR:')) { window.tdbBipInstr && window.tdbBipInstr(); setTimeout(() => window.tdbVerrou && window.tdbVerrou(), 200); return; }   // verso de la carte d'instructeur : verrouillage
   if (String(txt).trim() === '866738' && window.tdbBruit) { if ($('bruit').hidden) { window.tdbBipInstr && window.tdbBipInstr(); setTimeout(window.tdbBruit, 250); } return; }                          // recto (petit QR) : « Merci de travailler en silence ! »
+  if (JOCAM || Date.now() - (window.joliFin || 0) < 3000) return;   // roue dentée : badge Joliverie en cours d'enregistrement
+  txt = badgeDe(txt);
   if (/^\d{6}$/.test(String(txt).trim()) && window.tdbCarte) { window.tdbCarte(String(txt).trim()); return; }   // carte d'agent (badge)
   const r = parsePayload(txt);
   if (!r) { montre('ko', 'QR code inconnu'); bipGrave(4); return; }
@@ -4082,6 +4184,7 @@ window.tdbScan = addPayload;                              // (essais)
   .tw.plan .plimp1,.tw.plan .plm{display:none}.pldisp .plimp2{display:inline-block}
   .tw.plan .plg{gap:4px}.tw.plan .plbd{margin:0 15%;padding:2px;font-size:10px}
 }
+@media (max-width:600px){.tw.plan .plc{flex-wrap:wrap!important}.tw.plan .plgrp{flex:1 1 100%;display:flex}.tw.plan .plgrp button{flex:1}}
 .plin{display:none;font-style:normal;font-weight:700}.plg.pletroit .plin{display:inline}
 @media (max-width:600px){.tw.plan .plc button{white-space:nowrap}}
 @media (max-width:600px){.plvu{display:none}.tw.plan [data-v]{text-transform:capitalize}}
