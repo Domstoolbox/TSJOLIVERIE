@@ -267,7 +267,7 @@ footer{margin-top:26px;color:var(--muted);font-size:13px;font-weight:600}
 <div id="msgs"></div>
 <div id="now"></div>
 <div id="main"></div>
-<footer>Semaine A = semaine paire (numéro de semaine ISO), semaine B = semaine impaire. Vacances et jours fériés : zone B (Nantes), calendrier officiel 2026-2027. Source : EDT_Joliverie_2026-2027.xlsx. · Version du 08/12/2026 - 20h20</footer>
+<footer>Semaine A = semaine paire (numéro de semaine ISO), semaine B = semaine impaire. Vacances et jours fériés : zone B (Nantes), calendrier officiel 2026-2027. Source : EDT_Joliverie_2026-2027.xlsx. · Version du 09/12/2026 - 10h20</footer>
 </div>
 <div class="ov" id="mgOv"><div class="mg">
   <div class="mgHead"><h3>Gérer les changements</h3><button class="mgX" id="mgClose" aria-label="Fermer">✕</button></div>
@@ -335,8 +335,7 @@ function isoWeek(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.get
 const hm=s=>s.replace(":","h");
 const mins=s=>{const[a,b]=s.split(":");return +a*60+ +b};
 let cur=new Date();cur.setHours(12,0,0,0);
-let view="prof";
-try{view=localStorage.getItem("edtView")||"prof"}catch(e){}
+let view="salle";   // à l'ouverture : toujours la vue « Par salle »
 function ymd(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 // Calendrier 2026-2027, zone B (académie de Nantes) : [premier jour sans cours, jour de reprise, libellé]
 const OFF=[
@@ -542,7 +541,7 @@ document.getElementById("prev").onclick=()=>shift(-1);
 document.getElementById("next").onclick=()=>shift(1);
 document.getElementById("today").onclick=()=>{cur=new Date();cur.setHours(12,0,0,0);render()};
 document.getElementById("pick").onchange=e=>{if(!e.target.value)return;const[y,m,d]=e.target.value.split("-");cur=new Date(+y,m-1,+d,12);render()};
-document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{view=b.dataset.v;try{localStorage.setItem("edtView",view)}catch(e){}render()});
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{view=b.dataset.v;render()});
 function tick(){const d=new Date(),p=n=>String(n).padStart(2,"0");document.getElementById("clock").innerHTML=`${p(d.getHours())}:${p(d.getMinutes())}<span>:${p(d.getSeconds())}</span>`}
 tick();setInterval(()=>{tick();nowLine();checkBell()},1000);
 countdown();setInterval(countdown,200);
