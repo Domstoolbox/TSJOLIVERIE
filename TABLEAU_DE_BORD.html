@@ -936,7 +936,7 @@ async function call(action, extra) {
       else if (o.err === 'action') { setSync('ko', 'Script à redéployer'); if (!call.avert) { call.avert = 1; toast('Le script du Google Sheet est trop ancien : redéployez-le (Gérer les déploiements → Nouvelle version)'); } }   // action inconnue du script en ligne
       else if (o.err === 'occupe') setSync('ko', 'Google occupé');
       else setSync('ko', 'Erreur : ' + o.err);
-      call.err = o.err;
+      call.err = o.err; call.detail = o.detail || o.err;
       return null;
     }
     if (o.liste) { setSync('ok', '' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })); return o; }   // recherche de copies
@@ -950,7 +950,7 @@ async function call(action, extra) {
     setSync('ok', '' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }));
     return o;
   } catch (e) {
-    setSync('ko', 'Hors ligne'); call.err = 'pas de réponse du script (autorisation d’envoyer des e-mails à donner, ou script à redéployer)';
+    setSync('ko', 'Hors ligne'); call.err = 'pas de réponse du script (autorisation d’envoyer des e-mails à donner, ou script à redéployer)'; call.detail = (e && e.name === 'SyntaxError' ? 'réponse illisible de Google (erreur ou quota dépassé)' : 'aucune réponse de Google (réseau ou script interrompu)');
     return null;
   } finally { busy--; if (!lecture) MODIFS_EN_COURS--; clearTimeout(attTm); if (attEl) attEl.remove(); }
 }
@@ -1840,7 +1840,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '09/12/2026 - 10h05';
+const VERSION_PAGE = '09/12/2026 - 10h15';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
@@ -3617,7 +3617,7 @@ document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click
 document.querySelectorAll('.ov').forEach(o => o.addEventListener('click', e => { if (e.target === o && o.id !== 'ovLogin') { if (o.id === 'ovCarte') carteFermer(); else o.hidden = true; } }));
 document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.ov:not([hidden])').forEach(o => { if (o.id !== 'ovLogin') o.hidden = true; }); });
 
-let tT; function toast(t) { const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(tT); tT = setTimeout(() => el.hidden = true, 2200); }
+let tT; function toast(t, ms) { const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(tT); tT = setTimeout(() => el.hidden = true, ms || 2200); }
 
 // ---------- Démarrage ----------
 render();
@@ -3628,11 +3628,12 @@ async function demarrer() {
   try {
     for (let i = 0; i < 5 && mdp && !S; i++) {
       if (i && att) att.firstChild.textContent = 'Connexion… (nouvel essai ' + (i + 1) + '/5)';
-      const o = await call('admin', { sansAttente: 1 }); if (o || !mdp || call.err === 'mdp') break;
-      await new Promise(r => setTimeout(r, [1000, 2000, 3000, 4000][i] || 4000));
+      call.detail = ''; const o = await call('admin', { sansAttente: 1 }); if (o || !mdp || call.err === 'mdp') break;
+      if (call.detail) console.warn('Tableau de bord : essai ' + (i + 1) + '/5 sans réponse —', call.detail);
+      await new Promise(r => setTimeout(r, [2000, 4000, 6000, 8000][i] || 8000));
     }
   } finally { clearTimeout(tm); if (att) att.remove(); }
-  if (!S && mdp) { setSync('ko', 'Pas de réponse'); toast('Le Google Sheet ne répond pas : nouvel essai automatique dans 20 s (ou bouton ⟳)'); }
+  if (!S && mdp) { setSync('ko', 'Pas de réponse'); toast('Le Google Sheet ne répond pas' + (call.detail ? ' — ' + call.detail : '') + '. Nouvel essai automatique dans 20 s (ou bouton ⟳)', 9000); }
 }
 if (mdp) demarrer(); else { setSync('', 'Non connecté'); askLogin(''); }
 </script>
