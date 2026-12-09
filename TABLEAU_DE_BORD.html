@@ -509,6 +509,19 @@ td.n{font-family:var(--fm);color:var(--muted)}
 .set .tab{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 12px;text-align:left;font-weight:700;display:flex;justify-content:space-between}
 .set .tab.on{background:var(--violet);border-color:var(--violet);color:#fff}
 .set .tab small{font-weight:600;opacity:.75}
+.set .cnxb{border:1.5px solid #d6dae4;background:#fff;border-radius:10px;padding:9px 12px;font-weight:700;color:#1b1b1f;cursor:pointer;font:inherit;font-weight:700}
+.set .cnxb:hover{background:#f1f2f6}
+#ovCnx .win{width:min(760px,100%)}
+.cxtop{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px;font-weight:700;color:#5b6070;font-size:14px}
+.cxtop label{display:flex;gap:6px;align-items:center;cursor:pointer;margin-left:auto}
+.cxr{display:grid;grid-template-columns:118px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:9px 6px;border-top:1px solid #eceef3}
+.cxr.nv{background:#fff4e0}
+.cxr .d{font-weight:800;font-variant-numeric:tabular-nums;line-height:1.2}.cxr .d small{display:block;font-weight:700;color:#6b7080}
+.cxr .a{font-weight:700;min-width:0}.cxr .a small{display:block;color:#6b7080;font-weight:600;font-size:12.5px;overflow-wrap:anywhere}
+.cxr .b{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.cxbg{font-size:11px;font-weight:900;border-radius:6px;padding:2px 7px;white-space:nowrap;background:#eceef3;color:#3f3f46}
+.cxbg.nv{background:#f59e0b;color:#1b1b1f}.cxbg.moi{background:#2563eb;color:#fff}
+@media (max-width:600px){.cxr{grid-template-columns:minmax(0,1fr) auto}.cxr .a{grid-column:1/-1;grid-row:2}}
 .set .add{border:1.5px dashed #b9bfce;background:transparent;border-radius:10px;padding:9px 12px;font-weight:700;color:var(--violet-ink)}
 .crow{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
 .crow input{height:40px;border:1px solid #c8ccd8;border-radius:10px;padding:0 12px;font:700 16px var(--fh);flex:1;min-width:160px}
@@ -811,6 +824,13 @@ img.ph{object-fit:cover;border-radius:50%;flex:none;background:#e2e8f0}
   </div>
 </div>
 
+<div class="ov" id="ovCnx" hidden>
+  <div class="win" role="dialog" aria-modal="true" aria-labelledby="cxT">
+    <div class="whead" style="background:linear-gradient(135deg,#1b1b1f,#3f3f46)"><h3 id="cxT">Historique des connexions</h3><button type="button" class="x" data-close aria-label="Fermer">✕</button></div>
+    <div class="wbody"><div class="cxtop"><span id="cxInfo"></span><label><input type="checkbox" id="cxNv"> Nouveaux appareils seulement</label></div><div id="cxList"></div></div>
+  </div>
+</div>
+
 <div class="ov" id="ovCarte" hidden>
   <div class="win cawin" role="dialog" aria-modal="true" aria-labelledby="caT">
     <div class="whead" style="background:linear-gradient(110deg,#0b1f3a,#1e3a8a)"><h3 id="caT">Carte</h3><button type="button" class="x" id="caClose" aria-label="Fermer">✕</button></div>
@@ -921,12 +941,12 @@ function setSync(cls, txt) { $('sync').className = 'sync ' + cls; if (txt !== un
 let SEQ = 0, DERNIERE_MODIF = 0, MODIFS_EN_COURS = 0;
 // Encart d'attente (même style que les tests) pour les opérations que le professeur attend ; jamais pour l'actualisation automatique ni l'appel
 // Seulement les opérations longues qu'on attend vraiment (ouvrir le relevé, chercher les copies, enregistrer les classes, remise à zéro) ; jamais pour un clic rapide (statut d'un élève, suppression d'une ligne…)
-const ATT_TXT = { carnet: 'Chargement du relevé de notes…', recherche: 'Recherche des copies…', classes: 'Enregistrement des classes…', raz: 'Remise à zéro…', donneesLire: 'Chargement…', recapAppels: 'Chargement des absences…' };
+const ATT_TXT = { connexions: 'Chargement de l’historique…', carnet: 'Chargement du relevé de notes…', recherche: 'Recherche des copies…', classes: 'Enregistrement des classes…', raz: 'Remise à zéro…', donneesLire: 'Chargement…', recapAppels: 'Chargement des absences…' };
 async function call(action, extra) {
   const attT = extra && extra.sansAttente ? '' : ATT_TXT[action] || (action === 'admin' && !S ? 'Connexion…' : '');
   let attEl = null; const attTm = attT ? setTimeout(() => { attEl = document.createElement('div'); attEl.id = 'att4'; attEl.innerHTML = '<div></div>'; attEl.firstChild.textContent = attT; document.body.appendChild(attEl); }, 300) : 0;
   busy++; setSync('busy');
-  const seq = ++SEQ, lecture = ['admin', 'recherche', 'photos', 'photoHD', 'donneesLire', 'recapAppels'].includes(action);
+  const seq = ++SEQ, lecture = ['admin', 'recherche', 'photos', 'photoHD', 'donneesLire', 'recapAppels', 'connexion', 'connexions'].includes(action);
   if (!lecture) { DERNIERE_MODIF = seq; MODIFS_EN_COURS++; }
   try {
     const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action, mdp, nbCopies: 300 }, extra || {})), redirect: 'follow' });
@@ -946,6 +966,7 @@ async function call(action, extra) {
     if (window.apFusion && o.appels) window.apFusion(o.appels);
     if (!perime) try { jpRender(); } catch (e) {}   // appels faits sur un autre appareil
     if (!perime && !window._gfLu) { window._gfLu = true; setTimeout(() => call('importGF').then(r => { if (r && r.ajouts) refresh(); }).catch(() => {}), 2500); }   // tests Google : nouvelles réponses lues à l'ouverture
+    if (action === 'admin' && !window.__cnx) { window.__cnx = 1; setTimeout(noterConnexion, 0); }   // une ligne dans l'onglet Connexions à chaque lancement
     if (action === 'admin' && !window.__appInscrit) { window.__appInscrit = 1; setTimeout(inscrireAppareil, 0); }   // mot de passe mémorisé : l'appareil est aussi inscrit
     setSync('ok', '' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }));
     return o;
@@ -986,7 +1007,7 @@ function askLogin(msg) {
 }
 async function login() {
   const v = saisie; saisie = ''; if (!v) return;
-  mdp = v; $('pwGo').disabled = true;
+  mdp = v; $('pwGo').disabled = true; CNX_MODE = 'code';
   const o = await call('admin');
   $('pwGo').disabled = false;
   if (o) { try { localStorage.setItem(PW_KEY, v); } catch (e) {} $('ovLogin').hidden = true; inscrireAppareil(); }
@@ -1010,6 +1031,27 @@ function appareilId() {
   }
   return id;
 }
+// ---------- Historique des connexions (onglet « Connexions » du Google Sheet) ----------
+let CNX_MODE = 'mot de passe mémorisé';
+function appareilTxt() {
+  const u = navigator.userAgent || '', tactile = navigator.maxTouchPoints > 1;
+  const os = /iPad/.test(u) || (/Macintosh/.test(u) && tactile) ? 'iPad' : /iPhone/.test(u) ? 'iPhone' : /Android/.test(u) ? (/Mobile/.test(u) ? 'Téléphone Android' : 'Tablette Android')
+    : /Windows/.test(u) ? 'PC Windows' : /CrOS/.test(u) ? 'Chromebook' : /Mac OS X/.test(u) ? 'Mac' : /Linux/.test(u) ? 'Linux' : 'Appareil';
+  const nav = /Edg\//.test(u) ? 'Edge' : /OPR\//.test(u) ? 'Opera' : /Firefox\//.test(u) ? 'Firefox' : /Chrome\//.test(u) ? 'Chrome' : /Safari\//.test(u) ? 'Safari' : 'navigateur';
+  return os + ' · ' + nav;
+}
+function noterConnexion() { call('connexion', { sansAttente: 1, appareil: appareilId(), nav: appareilTxt(), ecran: screen.width + '×' + screen.height, mode: CNX_MODE }).catch(() => {}); }
+let CNX = [];
+function cnxRender() {
+  const moi = appareilId(), seuls = $('cxNv').checked, L = seuls ? CNX.filter(c => c.nouveau) : CNX;
+  $('cxInfo').textContent = CNX.length + ' connexion' + (CNX.length > 1 ? 's' : '') + ' · ' + new Set(CNX.map(c => c.id)).size + ' appareil' + (new Set(CNX.map(c => c.id)).size > 1 ? 's' : '') + (CNX.length >= 300 ? ' (300 dernières)' : '');
+  $('cxList').innerHTML = L.length ? L.map(c => `<div class="cxr${c.nouveau ? ' nv' : ''}"><div class="d">${esc(c.date)}<small>${esc(c.heure)}</small></div><div class="a">${esc(c.nav)}<small>${esc(c.ecran)} · n° ${esc(c.court)} · ${esc(c.mode)}</small></div><div class="b">${c.nouveau ? '<span class="cxbg nv">NOUVEL APPAREIL</span>' : ''}${c.id === moi ? '<span class="cxbg moi">cet appareil</span>' : ''}</div></div>`).join('') : '<div class="empty">Aucune connexion enregistrée.</div>';
+}
+async function ouvrirConnexions() {
+  const o = await call('connexions'); if (!o || !o.connexions) { toast(call.err === 'action' ? 'Script à redéployer pour l’historique' : 'Historique illisible pour l’instant'); return; }
+  CNX = o.connexions; $('cxNv').checked = false; cnxRender(); $('ovCnx').hidden = false;
+}
+$('cxNv').onchange = cnxRender;
 async function inscrireAppareil() {   // après une connexion par le code : cet appareil devient « de confiance »
   try { if (localStorage.getItem('tdb_appareil_ok') === '1') return; } catch (e) {}
   const o = await call('appareil', { appareil: appareilId(), nomApp: navigator.userAgent });
@@ -1044,7 +1086,7 @@ async function kpCarteLue(t) {
   let o = null;
   try { o = await (await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'carte', jeton: t.slice(CARTE_PREFIXE.length), appareil: appareilId() }), redirect: 'follow' })).json(); } catch (e) {}
   if (o && o.ok && o.mdp) {
-    kpCamStop(); mdp = o.mdp; try { localStorage.setItem(PW_KEY, mdp); } catch (e) {}
+    kpCamStop(); CNX_MODE = 'carte'; mdp = o.mdp; try { localStorage.setItem(PW_KEY, mdp); } catch (e) {}
     const r = await call('admin'); KP_BUSY = false;
     if (r) $('ovLogin').hidden = true; else askLogin('');
     return;
@@ -1719,7 +1761,7 @@ $('btnGear').onclick = async () => {
 };
 function renderSet() {
   $('setTabs').innerHTML = draft.map((c, i) => `<button type="button" class="tab ${i === curTab ? 'on' : ''}" data-t="${i}"><span>${esc(c.nom || 'Sans nom')}</span><small>${c.eleves.length}</small></button>`).join('') +
-    '<button type="button" class="add" id="addCls">＋ Ajouter une classe</button>';
+    '<button type="button" class="add" id="addCls">＋ Ajouter une classe</button><button type="button" class="cnxb" id="cnxBtn">🕘 Historique des connexions</button>';
   const c = draft[curTab];
   if (!c) { $('setPane').innerHTML = '<div class="empty">Aucune classe. Clique sur « Ajouter une classe ».</div>'; return; }
   $('setPane').innerHTML = `<div class="crow"><input id="clsName" value="${esc(c.nom)}" aria-label="Nom de la classe" placeholder="Nom de la classe"><button type="button" class="btn dan" id="delCls">${POUB} Supprimer la classe</button></div>
@@ -1728,6 +1770,7 @@ function renderSet() {
     `</div><div style="margin-top:10px"><button type="button" class="btn sec" id="addStu">＋ Ajouter un élève</button></div>`;
 }
 $('setTabs').addEventListener('click', e => {
+  if (e.target.closest('#cnxBtn')) { ouvrirConnexions(); return; }
   if (e.target.closest('#addCls')) { draft.push({ nom: 'NOUVELLE CLASSE', eleves: [] }); curTab = draft.length - 1; renderSet(); const n = $('clsName'); n.focus(); n.select(); return; }
   const t = e.target.closest('[data-t]'); if (t) { curTab = +t.dataset.t; renderSet(); }
 });
@@ -1840,7 +1883,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '09/12/2026 - 10h15';
+const VERSION_PAGE = '09/12/2026 - 17h45';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
