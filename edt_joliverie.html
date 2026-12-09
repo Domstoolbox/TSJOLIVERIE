@@ -200,6 +200,23 @@ footer{margin-top:26px;color:var(--muted);font-size:13px;font-weight:600}
 #mgType button[data-t=message]{--c:#b45309;--p:#fef3c7}
 .tagT.absence{background:#dc2626}.tagT.annulation{background:#7c3aed}.tagT.salle{background:#0284c7}.tagT.deplacement{background:#ea580c}.tagT.salle2{background:#0d9488}.tagT.special{background:#334155}.tagT.message{background:#b45309;color:#fff}
 @media (max-width:700px){#mgType{grid-template-columns:repeat(2,1fr)}#mgType button{font-size:14px!important;padding:10px 6px!important}}
+/* Paramètres (roue dentée) */
+.nav button.gear{font-size:20px;line-height:1;padding:6px 10px;border-color:#d6d0c2}
+.nav button.gear:hover{background:#f4f1ea;color:var(--ink);border-color:var(--ink)}
+#regOv{background:rgba(20,18,30,.6);z-index:85;align-items:flex-start;overflow-y:auto}
+.rg{background:#fff;border-radius:22px;width:min(760px,100%);margin:30px auto;padding:22px 24px}
+.rgSec{font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
+.rgRow{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 4px;border-top:1px solid #eee9de}
+.rgDot{width:38px;height:38px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #d6d0c2;cursor:pointer;font:inherit;font-weight:900;font-size:15px}
+.rgDot:hover{box-shadow:0 0 0 2px var(--ink)}
+.rgRow b{font-weight:900}.rgRow small{display:block;font-weight:700;color:var(--muted);font-size:12.5px}
+.rgRow .warn{color:#b45309}
+.rgMod{font-size:11px;font-weight:900;background:#1d1b2e;color:#fff;border-radius:6px;padding:2px 7px}
+.rgPal{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:7px;padding:10px;background:#f4f1ea;border-radius:14px;margin:2px 0 6px}
+.rgPal button{width:32px;height:32px;border-radius:50%;border:2px solid rgba(0,0,0,.08);cursor:pointer;font:inherit;font-size:10px;font-weight:900;padding:0;line-height:1}
+.rgPal button.on{outline:3px solid #1d1b2e;outline-offset:2px}
+.rgPal label{display:flex;align-items:center;gap:6px;font-weight:800;font-size:13px;margin-left:auto}
+.rgPal input[type=color]{width:40px;height:32px;border:none;background:none;padding:0;cursor:pointer}
 /* ===== Téléphone ===== */
 @media (max-width:700px){
   .wrap{padding:12px 12px 30px}
@@ -216,6 +233,8 @@ footer{margin-top:26px;color:var(--muted);font-size:13px;font-weight:600}
   header>div:last-child{width:100%;gap:10px!important;justify-content:space-between}
   .clock{font-size:34px}
   .bell{width:42px;height:42px;font-size:20px}
+  .rg{margin:10px auto;padding:16px 14px;border-radius:18px}
+  .rgPal button{width:30px;height:30px}
   .week{font-size:16px;padding:7px 12px;gap:6px}
   .week{white-space:nowrap}.week small{display:none}
   .lg{display:none}.sm{display:inline}
@@ -223,7 +242,7 @@ footer{margin-top:26px;color:var(--muted);font-size:13px;font-weight:600}
   .nav{display:grid!important;grid-template-columns:1fr 1fr 1fr;gap:6px!important}
   .nav button,.nav input{font-size:14px;padding:8px 6px;border-radius:10px}
   .nav input{grid-column:1/-1}
-  .nav .report{grid-column:1/-1;margin-left:0;text-align:center}
+  .nav .report{grid-column:1/3;margin-left:0;text-align:center}
   .tabs{flex-wrap:wrap;gap:6px}
   .tabs button{font-size:14px;padding:8px 12px;white-space:nowrap}
   .sync{width:100%;margin-left:0;font-size:12px}
@@ -261,13 +280,13 @@ footer{margin-top:26px;color:var(--muted);font-size:13px;font-weight:600}
   <button id="today" class="today">Aujourd'hui</button>
   <button id="next"><span class="lg">Jour </span><span class="lg">s</span><span class="sm">S</span>uivant ▶</button>
   <input type="date" id="pick" aria-label="Choisir une date">
-  <button class="report" id="mgBtn">Gérer les changements</button>
+  <button class="report" id="mgBtn">Gérer les changements</button><button id="regBtn" class="gear" title="Paramètres" aria-label="Paramètres">⚙️</button>
 </div>
 <div class="tabs" style="align-items:center"><button data-v="prof" class="on">Par professeur</button><button data-v="salle">Par salle</button><span id="sync" class="sync"></span></div>
 <div id="msgs"></div>
 <div id="now"></div>
 <div id="main"></div>
-<footer>Semaine A = semaine paire (numéro de semaine ISO), semaine B = semaine impaire. Vacances et jours fériés : zone B (Nantes), calendrier officiel 2026-2027. Source : EDT_Joliverie_2026-2027.xlsx. · Version du 09/12/2026 - 10h20</footer>
+<footer>Semaine A = semaine paire (numéro de semaine ISO), semaine B = semaine impaire. Vacances et jours fériés : zone B (Nantes), calendrier officiel 2026-2027. Source : EDT_Joliverie_2026-2027.xlsx. · Version du 09/12/2026 - 20h50</footer>
 </div>
 <div class="ov" id="mgOv"><div class="mg">
   <div class="mgHead"><h3>Gérer les changements</h3><button class="mgX" id="mgClose" aria-label="Fermer">✕</button></div>
@@ -320,6 +339,14 @@ footer{margin-top:26px;color:var(--muted);font-size:13px;font-weight:600}
     <div class="mgActs"><button class="mgBtn" id="tkSave">Enregistrer</button><button class="mgBtn ghost" id="tkCopy">Copier sur la semaine suivante</button><span class="mgStat" id="tkStat"></span></div>
   </div>
 </div></div>
+<div class="ov" id="regOv"><div class="rg">
+  <div class="mgHead"><h3>Paramètres</h3><button class="mgX" id="regClose" aria-label="Fermer">✕</button></div>
+  <div id="regLogin" class="mgLogin" style="display:none;margin-bottom:12px"><label>Code secret<input type="password" id="regCode" autocomplete="off"></label><button class="mgBtn" id="regLog">Valider</button><span class="mgStat" id="regLogStat"></span></div>
+  <div class="mgTitle">Couleur de chaque personne</div>
+  <div style="font-weight:700;color:var(--muted);font-size:14px">Cliquez sur un rond pour choisir une autre couleur. Les réglages sont enregistrés dans le Google Sheet.</div>
+  <div id="regList"></div>
+  <div class="mgActs"><button class="mgBtn" id="regSave">Enregistrer</button><button class="mgBtn ghost" id="regDef">Rétablir les couleurs d’origine</button><span class="mgStat" id="regStat"></span></div>
+</div></div>
 <div class="ov" id="cdOv"><div class="cdLbl">Fin du cours</div><div class="cdNum" id="cdNum"></div></div>
 <script>
 const DATA=[{"d": 1, "p": "Renaud Agathe", "s": "08:00", "e": "08:55", "r": "A 103", "c": "TSTI 2", "w": ""}, {"d": 1, "p": "Longuet Cécile", "s": "08:00", "e": "08:55", "r": "A 105", "c": "2 GT 1", "w": ""}, {"d": 1, "p": "Nicouleaud Georges", "s": "08:00", "e": "09:50", "r": "A 107", "c": "1 TS MTE", "w": ""}, {"d": 1, "p": "Rouillé Dominique", "s": "08:55", "e": "09:50", "r": "A 101", "c": "1 STI 1", "w": ""}, {"d": 1, "p": "Longuet Cécile", "s": "08:55", "e": "11:00", "r": "A 105", "c": "T G spé PC", "w": ""}, {"d": 1, "p": "Burlin Meriem", "s": "10:05", "e": "11:00", "r": "A 101", "c": "1 STI 3 gr B", "w": ""}, {"d": 1, "p": "Renaud Agathe", "s": "10:05", "e": "11:00", "r": "A 103", "c": "2 GT2 gr B", "w": ""}, {"d": 1, "p": "Marboeuf Annie", "s": "10:05", "e": "11:00", "r": "A 108", "c": "2 GT 1 gr A", "w": "B"}, {"d": 1, "p": "Burlin Meriem", "s": "11:00", "e": "11:55", "r": "A 101", "c": "1 STI 3 gr A", "w": ""}, {"d": 1, "p": "Renaud Agathe", "s": "11:00", "e": "11:55", "r": "A 103", "c": "2 GT2 gr A", "w": ""}, {"d": 1, "p": "Marboeuf Annie", "s": "11:00", "e": "11:55", "r": "A 108", "c": "2 GT 1 gr B", "w": "B"}, {"d": 1, "p": "Longuet Cécile", "s": "13:10", "e": "14:05", "r": "A 101", "c": "T G spé SI", "w": ""}, {"d": 1, "p": "Burlin Meriem", "s": "13:10", "e": "14:05", "r": "A 103", "c": "2 GT 7 gr B", "w": ""}, {"d": 1, "p": "Blain Frédérick", "s": "13:10", "e": "15:00", "r": "A 105", "c": "2 TS BAT", "w": ""}, {"d": 1, "p": "Renaud Agathe", "s": "13:10", "e": "15:00", "r": "A 107", "c": "T STI3 gr A", "w": "A"}, {"d": 1, "p": "Burlin Meriem", "s": "14:05", "e": "15:00", "r": "A 103", "c": "2 GT 7 gr A", "w": ""}, {"d": 1, "p": "Marboeuf Annie", "s": "15:15", "e": "16:10", "r": "A 101", "c": "T G 1 ES", "w": ""}, {"d": 1, "p": "Nicouleaud Georges", "s": "15:15", "e": "17:05", "r": "A 105", "c": "1 G spé PC gr 1", "w": ""}, {"d": 1, "p": "Renaud Agathe", "s": "15:15", "e": "17:05", "r": "A 107", "c": "T STI3 gr B", "w": "A"}, {"d": 2, "p": "Rouillé Dominique", "s": "08:00", "e": "08:55", "r": "A 101", "c": "1 STI 2 gr A", "w": ""}, {"d": 2, "p": "Lescher Anaïs", "s": "08:00", "e": "08:55", "r": "A 103", "c": "2 GT 5 gr A", "w": ""}, {"d": 2, "p": "Blain Frédérick", "s": "08:00", "e": "08:55", "r": "A 107", "c": "2 TS MV", "w": ""}, {"d": 2, "p": "Rouillé Dominique", "s": "08:55", "e": "09:50", "r": "A 101", "c": "1 STI 2 gr B", "w": ""}, {"d": 2, "p": "Lescher Anaïs", "s": "08:55", "e": "09:50", "r": "A 103", "c": "2 GT 5 gr B", "w": ""}, {"d": 2, "p": "Renaud Agathe", "s": "08:55", "e": "09:50", "r": "A 105", "c": "TSTI 2", "w": ""}, {"d": 2, "p": "Burlin Meriem", "s": "10:05", "e": "11:00", "r": "A 101", "c": "1 STI 4 gr B", "w": ""}, {"d": 2, "p": "Lescher Anaïs", "s": "10:05", "e": "11:00", "r": "A 103", "c": "2 GT 4 gr A", "w": ""}, {"d": 2, "p": "Burlin Meriem", "s": "11:00", "e": "11:55", "r": "A 101", "c": "1 STI 4 gr A", "w": ""}, {"d": 2, "p": "Lescher Anaïs", "s": "11:00", "e": "11:55", "r": "A 103", "c": "2 GT 4 gr B", "w": ""}, {"d": 2, "p": "Blain Frédérick", "s": "11:00", "e": "12:50", "r": "A 107", "c": "1 TS BAT", "w": ""}, {"d": 2, "p": "Rouillé Dominique", "s": "11:55", "e": "12:50", "r": "A 101", "c": "1 STI 1", "w": ""}, {"d": 2, "p": "Nicouleaud Georges", "s": "14:05", "e": "15:00", "r": "A 105", "c": "2 TS MTE", "w": ""}, {"d": 2, "p": "Blain Frédérick", "s": "14:05", "e": "15:00", "r": "A 107", "c": "1 TS MV", "w": ""}, {"d": 2, "p": "Crassat Josette", "s": "14:05", "e": "15:00", "r": "A 108", "c": "2 GT 5 gr A", "w": "A"}, {"d": 2, "p": "Marboeuf Annie", "s": "14:05", "e": "15:00", "r": "A 108", "c": "2 GT 2 gr A", "w": "B"}, {"d": 2, "p": "Longuet Cécile", "s": "15:15", "e": "16:10", "r": "A 103", "c": "2 GT 1 gr A", "w": ""}, {"d": 2, "p": "Nicouleaud Georges", "s": "15:15", "e": "17:05", "r": "A 105", "c": "1 G spé PC gr 2", "w": ""}, {"d": 2, "p": "Blain Frédérick", "s": "15:15", "e": "16:10", "r": "A 107", "c": "1 TS MV gr A", "w": ""}, {"d": 2, "p": "Crassat Josette", "s": "15:15", "e": "16:10", "r": "A 108", "c": "2 GT 5 gr B", "w": "A"}, {"d": 2, "p": "Marboeuf Annie", "s": "15:15", "e": "16:10", "r": "A 108", "c": "2 GT 2 gr B", "w": "B"}, {"d": 2, "p": "Longuet Cécile", "s": "16:10", "e": "17:05", "r": "A 103", "c": "2 GT 1 gr B", "w": ""}, {"d": 2, "p": "Blain Frédérick", "s": "16:10", "e": "17:05", "r": "A 107", "c": "1 TS MV gr B", "w": ""}, {"d": 3, "p": "Rouillé Dominique", "s": "08:00", "e": "09:50", "r": "A 101", "c": "1 STI 2", "w": ""}, {"d": 3, "p": "Burlin Meriem", "s": "08:00", "e": "09:50", "r": "A 103", "c": "T STI 1 gr B", "w": "A"}, {"d": 3, "p": "Blain Frédérick", "s": "08:00", "e": "09:50", "r": "A 107", "c": "2 TS MV gr B", "w": ""}, {"d": 3, "p": "Marboeuf Annie", "s": "08:00", "e": "08:55", "r": "A 108", "c": "2 GT 3 gr A", "w": "B"}, {"d": 3, "p": "Marboeuf Annie", "s": "08:55", "e": "09:50", "r": "A 108", "c": "2 GT 3 gr B", "w": "B"}, {"d": 3, "p": "Blain Frédérick", "s": "10:05", "e": "11:55", "r": "A 107", "c": "2 TS MV gr A", "w": ""}, {"d": 3, "p": "Marboeuf Annie", "s": "10:05", "e": "11:00", "r": "A 108", "c": "2 GT 6 gr A", "w": "B"}, {"d": 3, "p": "Volpi Alexandra", "s": "11:00", "e": "11:55", "r": "A 101", "c": "T G ES", "w": ""}, {"d": 3, "p": "Crassat Josette", "s": "11:00", "e": "11:55", "r": "A 103", "c": "1 G 2 ES", "w": ""}, {"d": 3, "p": "Marboeuf Annie", "s": "11:00", "e": "11:55", "r": "A 108", "c": "2 GT 6 gr B", "w": "B"}, {"d": 3, "p": "Crassat Josette", "s": "14:05", "e": "15:00", "r": "A 103", "c": "1 G 1 ES", "w": ""}, {"d": 4, "p": "Rouillé Dominique", "s": "08:00", "e": "08:55", "r": "A 101", "c": "1 STI 1 gr B", "w": ""}, {"d": 4, "p": "Burlin Meriem", "s": "08:00", "e": "09:50", "r": "A 103", "c": "T STI 1 gr A", "w": "A"}, {"d": 4, "p": "Lescher Anaïs", "s": "08:00", "e": "09:50", "r": "A 105", "c": "1 G spé PC gr 4", "w": ""}, {"d": 4, "p": "Nicouleaud Georges", "s": "08:00", "e": "09:50", "r": "A 107", "c": "2 TS MTE gr A", "w": ""}, {"d": 4, "p": "Rouillé Dominique", "s": "10:05", "e": "11:00", "r": "A 101", "c": "1 STI 1 gr A", "w": ""}, {"d": 4, "p": "Lescher Anaïs", "s": "10:05", "e": "11:00", "r": "A 103", "c": "2 GT 3 gr B", "w": ""}, {"d": 4, "p": "Longuet Cécile", "s": "10:05", "e": "11:55", "r": "A 105", "c": "T G spé PC", "w": ""}, {"d": 4, "p": "Nicouleaud Georges", "s": "10:05", "e": "11:55", "r": "A 107", "c": "2 TS MTE gr B", "w": ""}, {"d": 4, "p": "Lescher Anaïs", "s": "11:00", "e": "11:55", "r": "A 103", "c": "2 GT 3 gr A", "w": ""}, {"d": 4, "p": "Longuet Cécile", "s": "14:05", "e": "15:00", "r": "A 105", "c": "T G spé SI", "w": ""}, {"d": 4, "p": "Renaud Agathe", "s": "14:05", "e": "16:10", "r": "A 107", "c": "T STI2 gr A", "w": "A"}, {"d": 4, "p": "Nicouleaud Georges", "s": "14:05", "e": "16:10", "r": "A 107", "c": "1 TS MTE gr A", "w": "B"}, {"d": 4, "p": "Longuet Cécile", "s": "15:15", "e": "16:10", "r": "A 105", "c": "2 GT 1", "w": ""}, {"d": 4, "p": "Renaud Agathe", "s": "16:10", "e": "18:00", "r": "A 107", "c": "T STI2 gr B", "w": "A"}, {"d": 4, "p": "Nicouleaud Georges", "s": "16:10", "e": "18:00", "r": "A 107", "c": "1 TS MTE gr A", "w": "B"}, {"d": 5, "p": "Rouillé Dominique", "s": "08:00", "e": "08:55", "r": "A 101", "c": "1 STI 2", "w": ""}, {"d": 5, "p": "Lescher Anaïs", "s": "08:00", "e": "09:50", "r": "A 105", "c": "1 G spé PC gr 2", "w": ""}, {"d": 5, "p": "Marboeuf Annie", "s": "08:00", "e": "08:55", "r": "A 108", "c": "2 GT 7 gr A", "w": "B"}, {"d": 5, "p": "Rouillé Dominique", "s": "08:55", "e": "09:50", "r": "A 101", "c": "1 STI 1", "w": ""}, {"d": 5, "p": "Marboeuf Annie", "s": "08:55", "e": "09:50", "r": "A 108", "c": "2 GT 7 gr B", "w": "B"}, {"d": 5, "p": "Longuet Cécile", "s": "10:05", "e": "11:55", "r": "A 105", "c": "T G 2 spé PC", "w": ""}, {"d": 5, "p": "Volpi Alexandra", "s": "10:05", "e": "11:00", "r": "A 107", "c": "T G ES", "w": ""}, {"d": 5, "p": "Marivain Lucie", "s": "10:05", "e": "11:00", "r": "A 108", "c": "2 GT 4", "w": "A"}, {"d": 5, "p": "Marivain Lucie", "s": "11:00", "e": "11:55", "r": "A 108", "c": "2 GT 4", "w": "A"}, {"d": 5, "p": "Blain Frédérick", "s": "13:10", "e": "14:05", "r": "A 103", "c": "2 GT 6 gr A", "w": ""}, {"d": 5, "p": "Blain Frédérick", "s": "14:05", "e": "15:00", "r": "A 103", "c": "2 GT 6 gr B", "w": ""}, {"d": 5, "p": "Marboeuf Annie", "s": "15:15", "e": "16:10", "r": "A 101", "c": "T G 2 ES", "w": ""}, {"d": 5, "p": "Longuet Cécile", "s": "15:15", "e": "17:05", "r": "A 105", "c": "T G 1 spé PC", "w": ""}];
@@ -360,7 +387,8 @@ const t2m=t=>{const m=String(t||"").match(/^(\d{1,2})[:h](\d{2})/);return m?+m[1
 const isoD=t=>{t=String(t||"").trim();let m=t.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return m[0];m=t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?m[3]+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0"):null};
 function onRows(lignes){
   LIGNES=lignes||[];const chg=[],msgs=[];SHIFTS=[];SPECS=[];EXTRAS=[];
-  for(const l of LIGNES){const p=TEACHERS.includes(l.enseignant)?l.enseignant:null,from=isoD(l.du),to=isoD(l.au)||from;
+  applyReg();
+  for(const l of LIGNES){if(l.type==="reglage")continue;const p=TEACHERS.includes(l.enseignant)?l.enseignant:null,from=isoD(l.du),to=isoD(l.au)||from;
     if(l.type==="message"){if(!l.texte)continue;const f=from||isoD(l.horodatage)||ymd(new Date());msgs.push({text:l.texte,p:l.enseignant||"",from:f,to:isoD(l.au)||addDays(f,MSG_DAYS)});continue}
     if(l.type==="special"){const parts=String(l.texte||"").split(" | "),profs=(parts[1]||"").split(",").map(t=>t.trim()).filter(t=>TEACHERS.includes(t));
       if(from&&l.debut&&l.fin)SPECS.push({id:l.id,author:l.enseignant||"",day:from,s:l.debut,e:l.fin,r:l.jusqua||"",titre:parts[0]||"EXAMEN",profs,rem:parts.slice(2).join(" | ")});continue}
@@ -699,7 +727,7 @@ const du=isoD(l.du),au=isoD(l.au);let d=du?fmtD(du):"";if(au&&au!==du)d=(l.type=
   else if(l.type==="message")d="à partir du "+d+" ("+MSG_DAYS+" j)";
   const h=l.debut&&l.fin?" · "+hm(l.debut)+"–"+hm(l.fin):(l.type==="absence"?" · journée":"");return d+h}
 function mgList(){const today=ymd(new Date()),past=$("mgPast").checked;
-  const L=LIGNES.filter(l=>l.type!=="presence").map(l=>{const du=isoD(l.du)||"",end=l.type==="deplacement"?[isoD(l.au)||"",du].sort().pop():isoD(l.au)||(l.type==="message"&&du?addDays(du,MSG_DAYS):du);return{l,du,end,old:end&&end<today}})
+  const L=LIGNES.filter(l=>l.type!=="presence"&&l.type!=="reglage").map(l=>{const du=isoD(l.du)||"",end=l.type==="deplacement"?[isoD(l.au)||"",du].sort().pop():isoD(l.au)||(l.type==="message"&&du?addDays(du,MSG_DAYS):du);return{l,du,end,old:end&&end<today}})
     .filter(o=>past||!o.old).sort((a,b)=>a.du<b.du?-1:a.du>b.du?1:0);
   $("mgList").innerHTML=L.length?L.map(({l,old})=>{const c=COLORS[l.enseignant]||"#cfc8b8",lab={absence:"Absence",annulation:"Cours annulé",salle:"Changement de salle",salle2:"Salle en plus",deplacement:"Cours déplacé",special:"Créneau spécial",message:"Message"}[l.type]||l.type;
     return`<div class="row${old?" past":""}"><span class="dot" style="background:${c}"></span><div><span class="tagT ${esc(l.type)}">${lab}</span><b>${esc(l.enseignant||"—")}</b><div class="meta">${descr(l)}</div>${l.texte&&l.type!=="special"?`<div class="tx">${esc(l.texte)}</div>`:""}</div>
@@ -783,6 +811,56 @@ $("tkSave").onclick=async()=>{if(!CODE){$("tkLogin").style.display="";stat("tkSt
   catch(e){stat("tkStat",e.message==="Failed to fetch"?"Impossible de joindre Google":e.message,"err")}
   $("tkSave").disabled=false};
 $("tech").addEventListener("dblclick",e=>{const d=e.target.closest("[data-tech]");if(!d)return;try{getSelection().removeAllRanges()}catch(_){}tkOpen(d.dataset.tech)});
+
+// ===== Paramètres (roue dentée) : couleurs enregistrées dans le Google Sheet (lignes de type « reglage ») =====
+const COLORS0=Object.assign({},COLORS),TECHC0=TECHS.map(t=>t.c);
+const isHex=c=>/^#[0-9a-f]{6}$/i.test(String(c||""));
+const regLine=n=>LIGNES.find(l=>l.type==="reglage"&&l.enseignant===n&&String(l.debut||"")==="couleur");
+function colorOf(n){const i=TECHNICIENS.indexOf(n);return i>=0?TECHS[i].c:COLORS[n]}
+function color0(n){const i=TECHNICIENS.indexOf(n);return i>=0?TECHC0[i]:COLORS0[n]}
+function applyReg(){for(const t of TEACHERS){const l=regLine(t);COLORS[t]=l&&isHex(l.texte)?l.texte.toUpperCase():COLORS0[t]}
+  TECHNICIENS.forEach((n,i)=>{const l=regLine(n);TECHS[i].c=l&&isHex(l.texte)?l.texte.toUpperCase():TECHC0[i]})}
+const PALETTE=["#FF3399","#F26B67","#FFC000","#9C8F52","#D99694","#92CDDC","#008FFA","#00C060","#B88BE0","#FFEB3B","#455A64","#7B3FB8","#2563EB",
+  "#DC2626","#BE123C","#EC4899","#F472B6","#EA580C","#FB923C","#F59E0B","#FDE68A","#A16207","#78350F","#84CC16","#4D7C0F","#15803D","#34D399",
+  "#0D9488","#06B6D4","#7DD3FC","#1E3A8A","#6366F1","#C4B5FD","#A21CAF","#64748B","#111827"];
+function lab(hex){const v=[1,3,5].map(i=>parseInt(hex.substr(i,2),16)/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4);
+  const X=(v[0]*.4124+v[1]*.3576+v[2]*.1805)/.95047,Y=v[0]*.2126+v[1]*.7152+v[2]*.0722,Z=(v[0]*.0193+v[1]*.1192+v[2]*.9505)/1.08883,f=t=>t>.008856?Math.cbrt(t):7.787*t+16/116;
+  return[116*f(Y)-16,500*(f(X)-f(Y)),200*(f(Y)-f(Z))]}
+const ecart=(a,b)=>{const A=lab(a),B=lab(b);return Math.hypot(A[0]-B[0],A[1]-B[1],A[2]-B[2])};
+const joursDe=t=>[...new Set(DATA.filter(x=>x.p===t).map(x=>x.d))];
+let regDraft={},regOpen=null;
+const regCol=n=>regDraft[n]||colorOf(n);
+const ini=n=>{const w=n.split(" ");return TECHNICIENS.includes(n)?w[1][0]:w[0][0]+(w[1]||"")[0]};
+function regWarn(n){if(TECHNICIENS.includes(n)){const o=TECHNICIENS.find(m=>m!==n&&ecart(regCol(m),regCol(n))<18);return o?`⚠ très proche de ${o.split(" ")[1]}`:""}
+  const J=joursDe(n),L=TEACHERS.filter(t=>t!==n&&ecart(regCol(t),regCol(n))<18&&joursDe(t).some(d=>J.includes(d)));
+  return L.length?"⚠ très proche de "+L.map(t=>t.split(" ")[0]+" ("+joursDe(t).filter(d=>J.includes(d)).map(d=>JOURS[d]).join(", ")+")").join(" ; "):""}
+function regRender(){const tous=TEACHERS.concat(TECHNICIENS),pris={};tous.forEach(n=>{const c=regCol(n).toUpperCase();(pris[c]=pris[c]||[]).push(n)});
+  const row=n=>{const c=regCol(n),w=regWarn(n),mod=regDraft[n]&&regDraft[n]!==colorOf(n);
+    return`<div class="rgRow"><button class="rgDot" data-rg="${esc(n)}" style="background:${c};color:${txt(c)}" title="Changer la couleur">${ini(n)}</button><div><b>${esc(n)}</b>${w?`<small class="warn">${esc(w)}</small>`:c.toUpperCase()!==color0(n).toUpperCase()?`<small>couleur modifiée (origine : <span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:${color0(n)};vertical-align:-1px"></span>)</small>`:""}</div><div>${mod?'<span class="rgMod">à enregistrer</span>':""}</div>
+    ${regOpen===n?`<div class="rgPal">${PALETTE.map(h=>{const o=(pris[h]||[]).filter(m=>m!==n);return`<button data-pc="${h}" class="${c.toUpperCase()===h?"on":""}" style="background:${h};color:${txt(h)}" title="${o.length?"déjà prise : "+esc(o.join(", ")):"libre"}">${o.length?o.map(ini).join(""):""}</button>`}).join("")}<label>Autre couleur <input type="color" data-pcol value="${c}"></label></div>`:""}</div>`};
+  $("regList").innerHTML=`<div class="rgSec">Enseignants</div>`+[...TEACHERS].sort((a,b)=>a.localeCompare(b,"fr")).map(row).join("")+`<div class="rgSec">Techniciens de laboratoire</div>`+TECHNICIENS.map(row).join("");
+  const n=Object.keys(regDraft).filter(k=>regDraft[k]!==colorOf(k)).length;$("regSave").textContent=n?`Enregistrer (${n})`:"Enregistrer"}
+function regOpenWin(){regDraft={};regOpen=null;stat("regStat","");$("regLogin").style.display=CODE?"none":"";regRender();$("regOv").classList.add("show")}
+$("regBtn").onclick=regOpenWin;
+$("regList").onclick=e=>{const d=e.target.closest("[data-rg]");if(d){regOpen=regOpen===d.dataset.rg?null:d.dataset.rg;regRender();return}
+  const pc=e.target.closest("[data-pc]");if(pc&&regOpen){regDraft[regOpen]=pc.dataset.pc;regRender()}};
+$("regList").oninput=e=>{if(e.target.matches("[data-pcol]")&&regOpen){regDraft[regOpen]=e.target.value.toUpperCase();const n=regOpen;clearTimeout(regList.t);regList.t=setTimeout(()=>{if(regOpen===n)regRender()},250)}};
+$("regDef").onclick=()=>{TEACHERS.concat(TECHNICIENS).forEach(n=>{regDraft[n]=color0(n).toUpperCase()});regOpen=null;regRender();stat("regStat","Couleurs d’origine prêtes — pensez à enregistrer","")};
+$("regClose").onclick=()=>{if(Object.keys(regDraft).some(k=>regDraft[k]!==colorOf(k))&&!$("regClose").dataset.sure){$("regClose").dataset.sure=1;stat("regStat","Modifications non enregistrées : cliquez encore sur ✕ pour abandonner","err");return}
+  delete $("regClose").dataset.sure;$("regOv").classList.remove("show")};
+$("regLog").onclick=async()=>{const c=$("regCode").value.trim();if(!c)return;stat("regLogStat","Vérification…");
+  try{const j=await api({code:c,action:"verifier"});if(j.ok){CODE=c;try{localStorage.setItem("edtCode",c)}catch(e){}$("regCode").value="";$("regLogin").style.display="none";stat("regLogStat","")}else stat("regLogStat",j.erreur||"Code refusé","err")}
+  catch(e){stat("regLogStat","Impossible de joindre Google","err")}};
+$("regSave").onclick=async()=>{if(!CODE){$("regLogin").style.display="";stat("regStat","Saisissez d'abord le code secret","err");return}
+  const todo=Object.keys(regDraft).filter(k=>regDraft[k]!==colorOf(k));if(!todo.length){stat("regStat","Rien à enregistrer");return}
+  $("regSave").disabled=true;let i=0;
+  try{for(const n of todo){i++;stat("regStat",`Enregistrement ${i}/${todo.length}…`);const ex=regLine(n),v=regDraft[n].toUpperCase();let j;
+      if(v===color0(n).toUpperCase()){if(ex)j=await api({code:CODE,action:"supprimer",id:ex.id})}
+      else{const l={type:"reglage",enseignant:n,du:"",au:"",debut:"couleur",fin:"",texte:v,jusqua:""};if(ex){l.id=ex.id;j=await send("modifier",l)}else j=await send("ajouter",l)}
+      if(j&&j.ok)onRows(j.lignes);else if(j&&!j.ok)throw new Error(j.erreur||"Erreur")}
+    regDraft={};regOpen=null;regRender();stat("regStat","Enregistré ✓","ok")}
+  catch(e){stat("regStat",e.message==="Failed to fetch"?"Impossible de joindre Google":e.message,"err")}
+  $("regSave").disabled=false};
 
 loadSheet();setInterval(loadSheet,2*60*1000);
 render();
