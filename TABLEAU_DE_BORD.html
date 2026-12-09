@@ -1840,7 +1840,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '08/12/2026 - 10h05';
+const VERSION_PAGE = '09/12/2026 - 10h05';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
@@ -2204,7 +2204,7 @@ async function ouvrirFind(q, date) {
 }
 // Filtres : classes et groupes (un toucher = coché / décoché), date (liste des jours où il y a des copies)
 let FILTRE = { cl: new Set(), date: '' };
-const groupeDe = c => { const k = S && S.classes.find(x => x.nom === c.classe), e = k && k.eleves.find(x => cleNom(x.nom, x.prenom) === cleNom(c.nom, c.prenom)); return e ? (e.groupe === 'B' ? 'B' : 'A') : ''; };
+const groupeDe = c => { const k = S && S.classes.find(x => x.nom === c.classe), e = k && eleveDe(k.eleves, c.nom, c.prenom); return e ? (e.groupe === 'B' ? 'B' : 'A') : ''; };
 function filtresRender() {
   if (!FIND) return;
   const vus = FIND.filter(c => !c.efface), noms = [...new Set((S ? S.classes.map(c => c.nom) : []).concat(vus.map(c => c.classe)))].filter(Boolean);
@@ -2252,8 +2252,8 @@ async function actionCopie(e) {
     b.disabled = true;
     const o = await call('effacer', { test: c.test, nom: c.nom, prenom: c.prenom, date: c.date, fin: c.fin });
     if (!o) { b.disabled = false; if (ligne) ligne.style.display = ''; toast('Effacement impossible'); return; }
-    const ok = v => typeof v === 'number', manque = [['total', 'TOTAL'], ['qrcode', 'QRCODE']].filter(([k]) => !ok(o[k])).map(x => x[1]);
-    toast(manque.length ? 'Copie effacée du tableau de bord (pas de ' + manque.join(' ni de ') + ')' : 'Copie effacée partout');
+    const ok = v => typeof v === 'number', manque = [['total', 'TOTAL'], ['qrcode', 'QRCODE']].filter(([k]) => !ok(o[k])).map(([k, t]) => t + ' : ' + o[k]);
+    toast(manque.length ? 'Copie effacée du tableau de bord, mais pas des Google Sheets ' + manque.join(', ') + ' (voir la notice)' : 'Copie effacée partout');
     try { const k = ((c.test || '') + '|' + c.nom + '|' + c.prenom + '|' + c.classe).toUpperCase(); if (vus && vus.l) { delete vus.l[k]; localStorage.setItem(STORE + '_vus', JSON.stringify(vus)); } } catch (x) {}
     c.efface = true;   // gardée dans la liste (les numéros des boutons restent justes), mais plus affichée
     if (!$('ovFind').hidden) findRender();
@@ -2319,6 +2319,17 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.b
 // ---------- Appel par badge : la classe passe en rouge, chaque carte scannée passe l'élève en vert ----------
 var APPEL = null;   // { cls, nom, presents: Set, stream, raf, last, lastT }
 const normNP = t => sansAccent(String(t || '')).toLowerCase().replace(/\s+/g, ' ').trim(), cleNom = (n, p) => normNP(n) + '|' + normNP(p);   // même clé que le script
+// Élève de la classe correspondant à une copie : nom exact, sinon même prénom et nom écrit en partie
+// (ex. « DEMOLON » pour « DEMOLON GUIGNARD DE SAINTOURS »), seulement s'il n'y a qu'un élève possible
+const nomMots = n => normNP(n).replace(/[-']/g, ' ').split(' ').filter(Boolean);
+function eleveDe(eleves, nom, prenom) {
+  const k = cleNom(nom, prenom), ex = eleves.find(e => cleNom(e.nom, e.prenom) === k); if (ex) return ex;
+  const a = nomMots(nom), p = normNP(prenom); if (!a.length) return null;
+  const debut = (x, y) => x.length <= y.length && x.every((m, i) => m === y[i]);
+  const L = eleves.filter(e => normNP(e.prenom) === p && (b => debut(a, b) || debut(b, a))(nomMots(e.nom)));
+  return L.length === 1 ? L[0] : null;
+}
+const cleCopie = c => { const k = typeof S !== 'undefined' && S && S.classes.find(x => x.nom === c.classe), e = k && eleveDe(k.eleves, c.nom, c.prenom); return e ? cleNom(e.nom, e.prenom) : cleNom(c.nom, c.prenom); };
 // ---------- Photos des élèves (onglet « Photos » du Google Sheet, chargées une fois après la connexion ; jamais dans la page) ----------
 let PHOTOS = null, PHOTOS_ESSAI = false;
 // Photo HD (colonne E de l'onglet Photos) : lue une par une, seulement pour l'affichage en grand et la carte
@@ -2869,7 +2880,7 @@ async function ouvrirFiche(nom, prenom, classe) {
   $('ovFiche').hidden = false;
   const o = await call('recherche'); if (!o) { $('fiList').innerHTML = '<div class="empty">Impossible de charger les copies.</div>'; return; }
   FIND = o.liste || [];
-  const k = cleNom(nom, prenom), L = FIND.filter(c => cleNom(c.nom, c.prenom) === k);
+  const k = cleCopie({ classe, nom, prenom }), L = FIND.filter(c => cleCopie(c) === k);
   const notes = L.map(c => ({ c, v: sur20(c), t: dateNum(c) })).filter(x => !isNaN(x.v)).sort((a, b) => a.t - b.t);
   const moy = notes.length ? notes.reduce((a, x) => a + x.v, 0) / notes.length : NaN;
   const faits = cert => new Set(L.filter(c => /^CERTIFICAT/i.test(c.test) === cert).map(c => c.test.replace(/\s*\(.*\)\s*$/, '').toUpperCase())).size, nbT = faits(false), nbC = faits(true);
@@ -2907,14 +2918,14 @@ const ntBase = t => String(t).replace(/\s*\(.*\)\s*$/, '').trim().toUpperCase();
 const ntPart = cp => { const m = /-P(\d+)$/.exec(String(cp.cle || '').trim()); return m ? +m[1] : 0; };
 const ntCol = cp => { const b = ntBase(cp.test), n = ntPart(cp); if (!n) return b; const L = Array.from({ length: n }, (_, i) => i + 1); return b + ' - ' + (n === 1 ? '1' : L.slice(0, -1).join(', ') + ' & ' + n); };
 // une copie partielle est oubliée si l'élève a aussi une copie complète du même DS
-const ntSansPartielles = l => { const comp = {}; l.forEach(c => { if (!ntPart(c)) comp[cleNom(c.nom, c.prenom) + '#' + ntBase(c.test)] = 1; }); return l.filter(c => !ntPart(c) || !comp[cleNom(c.nom, c.prenom) + '#' + ntBase(c.test)]); };
+const ntSansPartielles = (l, E) => { const kk = c => { const e = E && eleveDe(E, c.nom, c.prenom); return e ? cleNom(e.nom, e.prenom) : cleCopie(c); }, comp = {}; l.forEach(c => { if (!ntPart(c)) comp[kk(c) + '#' + ntBase(c.test)] = 1; }); return l.filter(c => !ntPart(c) || !comp[kk(c) + '#' + ntBase(c.test)]); };
 const ntMs = c => { const m = /(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(c.date || ''), h = /(\d{1,2}):(\d{2})(?::(\d{2}))?/.exec(c.fin || '') || [0, 0, 0, 0]; return m ? new Date(+m[3], m[1 + 1] - 1, +m[1], +h[1], +h[2], +(h[3] || 0)).getTime() : 0; };
 function ntCalcul(liste, carnet, c) {
   const eleves = c.eleves.map(e => ({ nom: e.nom, prenom: e.prenom, k: cleNom(e.nom, e.prenom) })), parK = {};
   eleves.forEach(x => parK[x.k] = x);
   const T = {};
-  ntSansPartielles(liste).forEach(cp => {
-    const x = parK[cleNom(cp.nom, cp.prenom)], v = sur20(cp), t = ntCol(cp), ms = ntMs(cp);
+  ntSansPartielles(liste, c.eleves).forEach(cp => {
+    const e0 = eleveDe(c.eleves, cp.nom, cp.prenom), x = e0 && parK[cleNom(e0.nom, e0.prenom)], v = sur20(cp), t = ntCol(cp), ms = ntMs(cp);
     if (!x || isNaN(v) || ms <= (carnet.suppr[t] || 0)) return;   // copie d'avant la suppression de la colonne : oubliée
     const col = T[t] = T[t] || { t, prem: ms, essais: {} };
     col.prem = Math.min(col.prem, ms); col.dern = Math.max(col.dern || 0, ms);
@@ -3147,7 +3158,7 @@ $('findLot').onclick = async () => {
       ntCalcul(o.liste || [], o.carnet, k).tests.forEach(T => Object.keys(T.cells).forEach(x => { const ms = T.cells[x].ms; if (ms > 0) RET[x + '#' + T.t] = ms; }));
     }
     const G = {};
-    ntSansPartielles(W).forEach(c => { const k = cleNom(c.nom, c.prenom) + '#' + ntCol(c); (G[k] = G[k] || []).push(c); });
+    ntSansPartielles(W).forEach(c => { const k = cleCopie(c) + '#' + ntCol(c); (G[k] = G[k] || []).push(c); });
     const L = Object.entries(G).map(([k, l]) => {
       const ms = RET[k], ch = ms && l.find(c => ntMs(c) === ms);
       if (ch) return ch;
@@ -3155,7 +3166,7 @@ $('findLot').onclick = async () => {
       return l.reduce((o, c) => { const v = sur20(c), w = sur20(o); return (isNaN(w) ? 0 : w) < (isNaN(v) ? 0 : v) || (w === v && dateNum(c) > dateNum(o)) ? c : o; });
     });
     // 2) Dans l'ordre de la liste de classe (comme le relevé de notes), puis par test
-    const rang = c => { const i = S ? S.classes.findIndex(k => k.nom === c.classe) : -1, k = i >= 0 ? S.classes[i] : null, j = k ? k.eleves.findIndex(e => cleNom(e.nom, e.prenom) === cleNom(c.nom, c.prenom)) : -1; return [i < 0 ? 1e4 : i, j < 0 ? 1e4 : j]; };
+    const rang = c => { const i = S ? S.classes.findIndex(k => k.nom === c.classe) : -1, k = i >= 0 ? S.classes[i] : null, j = k ? k.eleves.findIndex(e => cleNom(e.nom, e.prenom) === cleCopie(c)) : -1; return [i < 0 ? 1e4 : i, j < 0 ? 1e4 : j]; };
     L.sort((a, b) => { const ra = rang(a), rb = rang(b); return ra[0] - rb[0] || String(a.classe).localeCompare(String(b.classe), 'fr') || ra[1] - rb[1] || cleNom(a.nom, a.prenom).localeCompare(cleNom(b.nom, b.prenom), 'fr') || a.test.localeCompare(b.test, 'fr', { numeric: true }); });
     await chargerScript('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js', () => window.PDFLib);
     const R = [];
@@ -3200,7 +3211,7 @@ async function mailColonne(T) {
   const J = await call('mailJournal', { classe: N.classe, objet: T.t }); if (!J) { toast('Script à redéployer pour envoyer les mails'); return; }
   const W = ntSansPartielles(f.liste || []).filter(c => c.classe === N.classe && ntCol(c) === T.t);
   const L = N.eleves.map(x => {
-    const e = k.eleves.find(y => cleNom(y.nom, y.prenom) === x.k) || {}, l = W.filter(c => cleNom(c.nom, c.prenom) === x.k), ms = (T.cells[x.k] || {}).ms;
+    const e = k.eleves.find(y => cleNom(y.nom, y.prenom) === x.k) || {}, l = W.filter(c => cleCopie(c) === x.k), ms = (T.cells[x.k] || {}).ms;
     let cp = ms > 0 ? l.find(c => ntMs(c) === ms) : null;
     if (!cp && l.length) cp = l.reduce((o, c) => (sur20(c) || 0) > (sur20(o) || 0) ? c : o);
     const email = String(e.email || '').trim(), deja = (J.deja || {})[cleNom(x.nom, x.prenom)] || '';
