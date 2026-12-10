@@ -3670,9 +3670,31 @@ function idBip() {
   try { const c = idAC; if (c) { const o = c.createOscillator(), g = c.createGain(); o.type = 'square'; o.frequency.value = 1150; g.gain.value = 0.4; o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + 0.15); } } catch (e) {}
   try { navigator.vibrate && navigator.vibrate(80); } catch (e) {}
 }
+// Choix de la webcam, partout : le bouton ⟲ « Changer de caméra » passe à la webcam suivante branchée (PC à plusieurs webcams ou téléphone avant/arrière).
+// La webcam choisie est retenue sur l'appareil et reprise par toutes les fenêtres qui filment.
+window.CAMSEL = window.CAMSEL || (() => {
+  const K = 'dt_camId', S = { id: '', cur: '', suivant: false, compter: async () => {} };
+  try { S.id = localStorage.getItem(K) || ''; } catch (e) {}
+  const md = navigator.mediaDevices; if (!md || !md.getUserMedia) return S;
+  const orig = md.getUserMedia.bind(md);
+  md.getUserMedia = async c => {
+    if (!c || !c.video || (typeof c.video === 'object' && c.video.deviceId)) return orig(c);
+    if (S.suivant) { S.suivant = false;
+      try { const L = (await md.enumerateDevices()).filter(d => d.kind === 'videoinput' && d.deviceId);
+        if (L.length > 1) { const i = L.findIndex(d => d.deviceId === (S.cur || S.id)); S.id = L[(i + 1) % L.length].deviceId; try { localStorage.setItem(K, S.id); } catch (e) {} } } catch (e) {} }
+    let s = null;
+    if (S.id) { const v = Object.assign({}, typeof c.video === 'object' ? c.video : {}); delete v.facingMode; v.deviceId = { exact: S.id };
+      try { s = await orig(Object.assign({}, c, { video: v })); } catch (e) { S.id = ''; } }
+    if (!s) s = await orig(c);
+    try { S.cur = s.getVideoTracks()[0].getSettings().deviceId || S.cur; } catch (e) {}
+    return s;
+  };
+  S.compter = async b => { try { const L = (await md.enumerateDevices()).filter(d => d.kind === 'videoinput'); if (b) b.hidden = L.length < 2; return L.length; } catch (e) { return 0; } };
+  return S;
+})();
 async function idScan(msg) {
   try { idAC = idAC || new (window.AudioContext || window.webkitAudioContext)(); if (idAC.state !== 'running') idAC.resume(); } catch (e) {}
-  idShow('scan', `${IDENT.badgeSeul ? '' : idBack()}<div class="idcam"><video id="idVid" playsinline muted></video><i></i></div><p class="idmsg" id="idMsg">${msg ? idEsc(msg) : ''}</p>${IDENT.badgeSeul ? '<p style="text-align:center;margin:10px 0 0"><button type="button" id="idTape" style="font:inherit;font-weight:800;font-size:16px;border:2px solid #1f2937;border-radius:12px;padding:10px 20px;background:#fff;color:#1f2937;cursor:pointer">Taper mon n° de badge</button></p>' : ''}`);
+  idShow('scan', `${IDENT.badgeSeul ? '' : idBack()}<div class="idcam" style="position:relative"><video id="idVid" playsinline muted></video><i></i><button type="button" id="idCamSw" title="Changer de caméra" aria-label="Changer de caméra" hidden style="position:absolute;right:8px;bottom:8px;z-index:3;width:44px;height:44px;border-radius:50%;border:none;background:#fff;color:#1f2937;font-size:22px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)">⟲</button></div><p class="idmsg" id="idMsg">${msg ? idEsc(msg) : ''}</p>${IDENT.badgeSeul ? '<p style="text-align:center;margin:10px 0 0"><button type="button" id="idTape" style="font:inherit;font-weight:800;font-size:16px;border:2px solid #1f2937;border-radius:12px;padding:10px 20px;background:#fff;color:#1f2937;cursor:pointer">Taper mon n° de badge</button></p>' : ''}`);
   { const tb = document.getElementById('idTape'); if (tb) tb.onclick = () => { idCamStop(); IDENT.classe = ''; idBadge(); }; }
   try {
     const r = await Promise.all([navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false }), idChargerJsQR()]);
@@ -3680,6 +3702,7 @@ async function idScan(msg) {
     if (IDENT.step !== 'scan') { s.getTracks().forEach(x => x.stop()); return; }
     idCam = { s, t: 0 };
     const v = document.getElementById('idVid'); v.srcObject = s;
+    { const sw = document.getElementById('idCamSw'); if (sw) { CAMSEL.compter(sw); sw.onclick = () => { CAMSEL.suivant = true; idCamStop(); idScan(); }; } }   // webcam suivante
     const tr = s.getVideoTracks()[0], st = tr && tr.getSettings ? tr.getSettings() : {};
     if (st.facingMode !== 'environment') v.classList.add('miroir');   // webcam d'ordinateur : image en miroir, plus naturelle
     await v.play();
@@ -3986,7 +4009,8 @@ window.pfAvert = (raison, relancer) => {
   XS.forEach(X => X.addEventListener('click', ouvrirScan));
   async function ouvrirScan(e) {
     if (e) e.stopPropagation(); if (TYPE === 'test' && codeValidated) return; if (document.getElementById('pfScan') || document.getElementById('pfOv')) return;
-    const o = document.createElement('div'); o.id = 'pfScan'; o.innerHTML = '<video playsinline muted></video><button type="button" class="pfkpb">⌨ Saisir le code</button>';
+    const o = document.createElement('div'); o.id = 'pfScan'; o.innerHTML = '<video playsinline muted></video><button type="button" class="pfkpb">⌨ Saisir le code</button><button type="button" class="pfsw" title="Changer de caméra" aria-label="Changer de caméra" hidden style="position:absolute;top:14px;right:14px;z-index:3;width:46px;height:46px;border-radius:50%;border:none;background:#fff;color:#1f2937;font-size:22px;line-height:1;cursor:pointer">⟲</button>';
+    o.querySelector('.pfsw').addEventListener('click', ev => { ev.stopPropagation(); if (window.CAMSEL) CAMSEL.suivant = true; stop(); ouvrirScan(); });   // webcam suivante
     o.querySelector('.pfkpb').addEventListener('click', ev => { ev.stopPropagation(); stop(); mdpProf(); });   // même pavé de 9 touches que le tableau de bord
     let nb = 0, tm = 0;   // 3 clics (ou 3 tapes) rapides sur le scanner : mot de passe du tableau de bord à la place de la carte
     o.addEventListener('click', ev => { nb++; clearTimeout(tm); if (nb >= 3) { nb = 0; stop(); mdpProf(); return; } const fond = ev.target === o; tm = setTimeout(() => { if (fond && nb === 1) stop(); nb = 0; }, 450); });
@@ -3994,7 +4018,7 @@ window.pfAvert = (raison, relancer) => {
     try {
       const r = await Promise.all([navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false }), idChargerJsQR()]);
       if (!document.getElementById('pfScan')) { r[0].getTracks().forEach(t => t.stop()); return; }
-      cam = { s: r[0], t: 0 }; const v = o.querySelector('video'); v.srcObject = r[0];
+      cam = { s: r[0], t: 0 }; const v = o.querySelector('video'); v.srcObject = r[0]; if (window.CAMSEL) CAMSEL.compter(o.querySelector('.pfsw'));
       const st = r[0].getVideoTracks()[0].getSettings ? r[0].getVideoTracks()[0].getSettings() : {}; if (st.facingMode !== 'environment') v.classList.add('miroir');
       await v.play();
       const cv = document.createElement('canvas'), g = cv.getContext('2d', { willReadFrequently: true });
