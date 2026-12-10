@@ -1941,7 +1941,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '10/12/2026 - 16h45';
+const VERSION_PAGE = '10/12/2026 - 17h15';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
@@ -3390,13 +3390,13 @@ const FICHE_CSS = `@page{size:A4;margin:0}*{box-sizing:border-box}html,body{marg
 .fid .e{font:900 15pt/1 Inter,Arial}.fid .e small{font:700 10pt Inter,Arial;color:#475569;margin-left:2mm}
 .vie{display:grid;grid-template-columns:repeat(3,1fr);gap:2.5mm;margin:3.5mm 0 1mm}
 .v{border-radius:2.6mm;border:.3mm solid var(--bd);background:var(--bg);padding:2mm 2.6mm;display:flex;gap:2.4mm;align-items:center}
-.vh{display:flex;align-items:center;gap:1.4mm;flex:none}.vh i{font-style:normal;width:6mm;height:6mm;border-radius:50%;background:var(--c);color:#fff;display:flex;align-items:center;justify-content:center;font-size:8pt;font-weight:900}
+.vh{display:flex;align-items:center;gap:1.4mm;flex:none}.vh i{font-style:normal;width:6.4mm;height:6.4mm;border-radius:50%;background:var(--c);display:flex;align-items:center;justify-content:center;flex:none}.vh i svg{width:4.2mm;height:4.2mm;display:block}
 .vh b{font:900 15pt/1 Inter,Arial;color:var(--c)}.vh small{font:800 5.8pt/1.15 Inter,Arial;letter-spacing:.06em;text-transform:uppercase;color:#475569;max-width:21mm;margin-right:1mm}
 .vc{display:flex;flex-wrap:wrap;gap:1mm}.vc span{background:#fff;border:.25mm solid var(--bd);border-radius:1.2mm;padding:.5mm 1.3mm;font:800 7pt/1.15 Inter,Arial;white-space:nowrap}.vc em{font:600 7pt Inter,Arial;color:#94a3b8}
 h2{font:900 9.5pt/1 Inter,Arial;letter-spacing:.14em;text-transform:uppercase;color:#1e3a8a;margin:4mm 0 2mm}h2 small{font:700 7.5pt Inter,Arial;letter-spacing:.04em;color:#64748b;text-transform:none}
 .r{display:grid;grid-template-columns:22mm 1fr 46mm 12mm;gap:2mm;align-items:center;background:#f8fafc;border-radius:2mm;padding:1.5mm 2.5mm;margin:0 0 1mm;font-size:8.4pt;break-inside:avoid}
 .hd.r{background:none;font:800 6.3pt/1 Inter,Arial;letter-spacing:.12em;text-transform:uppercase;color:#64748b;padding:0 2.5mm;margin:0 0 .8mm}
-.r .dt{font-weight:800;white-space:nowrap}.r .ep b{font-weight:800}.r .hi{font-size:7pt;color:#64748b;margin-left:1.5mm}.r .hi .ret{font-weight:900;color:#0f172a;text-decoration:underline}
+.r .dt{font-weight:800;white-space:nowrap}.r .ep b{font-weight:800}.r .hi{font-size:7pt;color:#64748b;margin-left:1.5mm}.r .hi .ret{font-weight:900;color:#0f172a;text-decoration:none;border-bottom:1.6px solid #0f172a;padding-bottom:1.5px}
 .ty{display:inline-block;color:#fff;font:800 6.3pt/1 Inter,Arial;letter-spacing:.06em;text-transform:uppercase;padding:1mm 1.8mm;border-radius:1.2mm;margin-right:1.2mm;vertical-align:1px}
 .r .n2{white-space:nowrap}.r .n2 b{font-weight:900;font-size:9.5pt}.r .cl{font-weight:800;color:#475569;text-align:right}
 .bar{position:relative;display:inline-block;width:30mm;height:2.6mm;border-radius:2mm;background:#e2e8f0;vertical-align:middle;margin-right:2.2mm}.bar i{display:block;height:100%;border-radius:2mm}
@@ -3426,7 +3426,8 @@ function ficheHTML(c, e, photo, N, moyCl, rec, O, A, sem) {
   const ligne = m => {
     const [ty, tc] = ficheType(m.t), L = m.L;
     const dates = L.length > 1 ? `${L[0].d} → ${L[L.length - 1].d}` : (L[0] ? L[0].d : '');
-    const hist = L.length > 1 ? `<span class="hi">${L.length} essais : ${L.map(y => `<span class="${Math.abs(y.v - m.v) < .05 ? 'ret' : ''}">${f(y.v)}</span>`).join(' → ')}</span>` : '';
+    const iR = (() => { const ix = L.map((y, i) => Math.abs(y.v - m.v) < .05 ? i : -1).filter(i => i >= 0); return ix.length ? (m.regle === 'derniere' ? ix[ix.length - 1] : ix[0]) : -1; })();   // un seul essai souligné
+    const hist = L.length > 1 ? `<span class="hi">${L.length} essais : ${L.map((y, i) => `<span class="${i === iR ? 'ret' : ''}">${f(y.v)}</span>`).join(' → ')}</span>` : '';
     return `<div class="r"><div class="dt">${esc(dates)}</div><div class="ep"><span class="ty" style="background:${tc}">${ty}</span><b>${esc(m.t)}</b>${hist}</div><div class="n2"><div class="bar"><i style="width:${Math.max(2, m.v * 5)}%;background:${col(m.v)}"></i>${m.cl != null ? `<u style="left:${m.cl * 5}%"></u>` : ''}</div><b style="color:${col(m.v)}">${f(m.v)}</b></div><div class="cl">${f(m.cl)}</div></div>`;
   };
   let rows = '';
@@ -3439,8 +3440,8 @@ function ficheHTML(c, e, photo, N, moyCl, rec, O, A, sem) {
   const r = (rec && rec.eleves && rec.eleves[k]) || { dAbs: [], dRet: [] };
   const sig = O && O.v2 ? (O.L[k] || []).filter(x => x.c === 'calc').sort((p, q) => p.t - q.t) : [];
   const jj = t => new Date(t).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' });
-  const bloc = (ic, titre, coul, L) => `<div class="v" style="--c:${coul[0]};--bd:${coul[1]};--bg:${coul[2]}"><div class="vh"><i>${ic}</i><b>${L.length}</b><small>${titre}</small></div><div class="vc">${L.length ? L.map(d => `<span>${esc(d)}</span>`).join('') : '<em>aucun</em>'}</div></div>`;
-  const vie = `<div class="vie">${bloc('✕', 'Absences', ['#dc2626', '#f5c2c2', '#fdf2f2'], (r.dAbs || []).map(jFr))}${bloc('◷', 'Retards', ['#f59e0b', '#fbe2b6', '#fffaf0'], (r.dRet || []).map(jFr))}${bloc('▦', 'Oublis de calculatrice', ['#7c3aed', '#d9c8fa', '#f7f3fe'], sig.map(x => jj(x.t)))}</div>`;
+  const bloc = (ic, titre, coul, L) => `<div class="v" style="--c:${coul[0]};--bd:${coul[1]};--bg:${coul[2]}"><div class="vh"><i>${ic}</i><b>${L.length}</b><small>${L.length > 1 ? titre[1] : titre[0]}</small></div><div class="vc">${L.map(d => `<span>${esc(d)}</span>`).join('')}</div></div>`;
+  const vie = `<div class="vie">${bloc('<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>', ['Absence', 'Absences'], ['#dc2626', '#f5c2c2', '#fdf2f2'], (r.dAbs || []).map(jFr))}${bloc('<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.2"/><path d="M12 7.3V12l3.3 2"/></svg>', ['Retard', 'Retards'], ['#f59e0b', '#fbe2b6', '#fffaf0'], (r.dRet || []).map(jFr))}${bloc('<svg viewBox="0 0 24 24" fill="none"><rect x="5" y="2.8" width="14" height="18.4" rx="2.4" stroke="#fff" stroke-width="2"/><rect x="7.9" y="5.6" width="8.2" height="3.4" rx=".7" fill="#fff"/><g fill="#fff"><circle cx="8.9" cy="12.4" r="1.15"/><circle cx="12" cy="12.4" r="1.15"/><circle cx="15.1" cy="12.4" r="1.15"/><circle cx="8.9" cy="15.4" r="1.15"/><circle cx="12" cy="15.4" r="1.15"/><circle cx="15.1" cy="15.4" r="1.15"/><circle cx="8.9" cy="18.3" r="1.15"/><circle cx="12" cy="18.3" r="1.15"/><circle cx="15.1" cy="18.3" r="1.15"/></g></svg>', ['Oubli de calculatrice', 'Oublis de calculatrice'], ['#7c3aed', '#d9c8fa', '#f7f3fe'], sig.map(x => jj(x.t)))}</div>`;
   const ap = String(((A || {})[sem] || {})[k] || '').trim();
   const regles = [...new Set(mine.filter(m => m.L.length > 1).map(m => m.regle))];
   const an = new Date().getMonth() >= 7 ? new Date().getFullYear() : new Date().getFullYear() - 1;
@@ -3456,21 +3457,32 @@ ${ap ? `<div class="ap"><div class="aph"><b>Appréciation provisoire</b><span>${
 </div>`;
 }
 let FICHES_EN_COURS = false;
+// Arrêt possible à tout moment (bouton « Arrêter ») et délai maximal pour chaque lecture du Google Sheet
+const fpStop = tok => { if (tok && tok.stop) throw new Error('ABANDON'); };
+function fpAttendre(p, tok, ms, quoi) {
+  return Promise.race([p, new Promise((_, rej) => {
+    const t0 = Date.now(), iv = setInterval(() => { if (tok && tok.stop) { clearInterval(iv); rej(new Error('ABANDON')); } else if (ms && Date.now() - t0 > ms) { clearInterval(iv); rej(new Error(quoi || 'le Google Sheet ne répond pas')); } }, 250);
+    Promise.resolve(p).then(() => clearInterval(iv), () => clearInterval(iv));
+  })]);
+}
 // Prépare les fiches dans une page cachée (iframe) ; renvoie { fr, d, sheets } (une feuille .sheet par élève, dans l'ordre)
-async function fichesPreparer(c, eleves, msg) {
+async function fichesPreparer(c, eleves, msg, tok) {
   const sem = semDefaut();
-  const [car, rec, D] = await Promise.all([call('carnet', { classe: c.nom, sansAttente: 1 }), call('recapAppels', { classe: c.nom, sansAttente: 1 }), donLire(['appr|' + c.nom, 'obs|' + c.nom], true)]);
+  const [car, rec, D] = await fpAttendre(Promise.all([call('carnet', { classe: c.nom, sansAttente: 1 }), call('recapAppels', { classe: c.nom, sansAttente: 1 }), donLire(['appr|' + c.nom, 'obs|' + c.nom], true)]), tok, 90000, 'le Google Sheet ne répond pas (notes, appel ou appréciations)');
   if (!car || !car.carnet) throw new Error('notes illisibles pour l’instant, réessayez');
   car.carnet.fait = car.carnet.fait || {};
   const N = ntCalcul(car.liste || [], car.carnet, c), moyCl = {};
   N.tests.forEach(T => { const v = Object.values(T.cells).map(x => parseFloat(String(x.v).replace(',', '.'))).filter(x => !isNaN(x)); moyCl[T.t] = v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; });
   const A = (D && D['appr|' + c.nom]) || {}, O = (D && D['obs|' + c.nom]) || {};
+  // Photos HD : 3 à la fois ; une photo qui ne vient pas en 20 s est remplacée par la petite photo
+  const phs = new Array(eleves.length); let fait = 0, suiv = 0;
+  const travail = async () => { while (suiv < eleves.length) { const i = suiv++, e = eleves[i]; fpStop(tok);
+    let ph = ''; try { ph = await fpAttendre(photoHD(c.nom, e.nom, e.prenom), tok, 20000, 'photo'); } catch (er) { if (er && er.message === 'ABANDON') throw er; }
+    phs[i] = ph || photoDe(c.nom, e.nom, e.prenom); fait++; msg(`Photo de ${e.prenom} ${String(e.nom).toUpperCase()} (${fait}/${eleves.length})`, fait / eleves.length * .5); } };
+  await Promise.all([travail(), travail(), travail()]);
+  fpStop(tok);
   let pages = '';
-  for (let i = 0; i < eleves.length; i++) {
-    const e = eleves[i]; msg(`Photo de ${e.prenom} ${String(e.nom).toUpperCase()} (${i + 1}/${eleves.length})`, i / eleves.length * .5);
-    let ph = ''; try { ph = await photoHD(c.nom, e.nom, e.prenom); } catch (er) {} if (!ph) ph = photoDe(c.nom, e.nom, e.prenom);
-    pages += ficheHTML(c, e, ph, N, moyCl, rec, O, A, sem);
-  }
+  for (let i = 0; i < eleves.length; i++) pages += ficheHTML(c, eleves[i], phs[i], N, moyCl, rec, O, A, sem);
   const fr = document.createElement('iframe');
   fr.style.cssText = 'position:fixed;left:-260mm;top:0;width:210mm;height:297mm;border:0;pointer-events:none';
   document.body.appendChild(fr);
@@ -3484,36 +3496,38 @@ async function fichesPreparer(c, eleves, msg) {
   return { fr, d, sheets: [...d.querySelectorAll('.sheet')] };
 }
 // Feuilles → un PDF A4 (images à 240 dpi : QR codes nets, cartes en taille réelle)
-async function fichesPdf(sheets, msg, p0) {
+async function fichesPdf(sheets, msg, p0, tok) {
   await chargerH2C(); await chargerScript('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js', () => window.PDFLib);
   const out = await PDFLib.PDFDocument.create();
   for (let i = 0; i < sheets.length; i++) {
+    fpStop(tok); await new Promise(r => setTimeout(r, 30));   // laisse respirer le tableau de bord entre deux pages
     if (msg) msg(`Mise en page de la fiche ${i + 1}/${sheets.length}`, p0 + (1 - p0) * i / sheets.length);
     const cv = await html2canvas(sheets[i], { scale: 240 / 96, backgroundColor: '#ffffff', logging: false, useCORS: true });
     const jpg = await out.embedJpg(await new Promise(r => cv.toBlob(b => b.arrayBuffer().then(r), 'image/jpeg', .9)));
     out.addPage([595.28, 841.89]).drawImage(jpg, { x: 0, y: 0, width: 595.28, height: 841.89 });
   }
-  return out.save();
+  fpStop(tok); return out.save();
 }
 const ficheNom = (c, e) => ('Fiche_' + String(e.nom).toUpperCase() + '_' + e.prenom + '_' + c.nom).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w-]+/g, '_').slice(0, 90) + '.pdf';
 function fichesAttente(titre) {
-  const att = document.createElement('div'); att.id = 'fpAtt';
-  att.innerHTML = `<div><b>🪪 ${esc(titre)}</b><span id="fpMsg">Lecture des notes, de l’appel et des appréciations…</span><i><u id="fpBar"></u></i></div>`;
+  const tok = { stop: false }, att = document.createElement('div'); att.id = 'fpAtt';
+  att.innerHTML = `<div class="mlbt"><span><i class="fpi">🪪</i><b>${esc(titre)}</b></span><button type="button" class="fpx" title="Arrêter et abandonner">Arrêter</button></div><div class="fpm" id="fpMsg">Lecture des notes, de l’appel et des appréciations…</div><div class="mlbb"><i id="fpBar" style="width:3%"></i></div>`;
   document.body.appendChild(att);
-  return { msg: (t, p) => { const m = document.getElementById('fpMsg'), b = document.getElementById('fpBar'); if (m) m.textContent = t; if (b && p != null) b.style.width = Math.round(p * 100) + '%'; }, fin: () => att.remove() };
+  att.querySelector('.fpx').onclick = () => { tok.stop = true; const m = document.getElementById('fpMsg'); if (m) m.textContent = 'Arrêt en cours…'; };
+  return { tok, msg: (t, p) => { if (tok.stop) return; const m = document.getElementById('fpMsg'), b = document.getElementById('fpBar'); if (m) m.textContent = t; if (b && p != null) b.style.width = Math.max(3, Math.round(p * 100)) + '%'; }, fin: () => att.remove() };
 }
 // Télécharger les fiches (une classe entière ou un seul élève) en un PDF
 async function fichesTelecharger(c, eleves) {
   if (FICHES_EN_COURS) { toast('Des fiches sont déjà en préparation'); return; } FICHES_EN_COURS = true;
   const A = fichesAttente(eleves.length === 1 ? 'Fiche de ' + eleves[0].prenom : 'Fiches de la classe ' + c.nom); let P = null;
   try {
-    P = await fichesPreparer(c, eleves, A.msg);
-    const b = await fichesPdf(P.sheets, A.msg, .5);
+    P = await fichesPreparer(c, eleves, A.msg, A.tok);
+    const b = await fichesPdf(P.sheets, A.msg, .5, A.tok);
     const nom = eleves.length === 1 ? ficheNom(c, eleves[0]) : ('Fiches_' + c.nom).replace(/[^\w-]+/g, '_') + '.pdf';
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([b], { type: 'application/pdf' })); a.download = nom; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 10000);
     toast(eleves.length === 1 ? 'Fiche prête : ' + nom : eleves.length + ' fiches dans ' + nom);
-  } catch (er) { toast('Fiches impossibles : ' + (er && er.message || er)); }
+  } catch (er) { toast(er && er.message === 'ABANDON' ? 'Fiches abandonnées' : 'Fiches impossibles : ' + (er && er.message || er), 6000); }
   finally { if (P) P.fr.remove(); A.fin(); FICHES_EN_COURS = false; }
 }
 // ✉️ Envoyer à chaque élève sa fiche par e-mail (même fonctionnement que l'envoi des copies)
@@ -3538,40 +3552,43 @@ async function fichesMail(c) {
   tous.addEventListener('change', () => { possibles().forEach(x => { x.checked = tous.checked; }); maj(); });
   o.addEventListener('change', maj); maj();
   const msgO = t => { o.querySelector('.mlm').innerHTML = t; };
-  const envoyer = async (r, sheet, essai) => {
-    const b = await fichesPdf([sheet]); call.err = '';
-    const rr = await call('mail', { to: r.email, essai: essai ? '1' : '', objet, texte: ficheTexte(), fichier: ficheNom(c, r.e), pdf: octetsB64(b), classe: c.nom, nom: r.e.nom, prenom: r.e.prenom });
+  const envoyer = async (r, sheet, essai, tok) => {
+    const b = await fichesPdf([sheet], null, 0, tok); call.err = '';
+    const rr = await fpAttendre(call('mail', { to: r.email, essai: essai ? '1' : '', objet, texte: ficheTexte(), fichier: ficheNom(c, r.e), pdf: octetsB64(b), classe: c.nom, nom: r.e.nom, prenom: r.e.prenom }), tok, 120000, 'le Google Sheet ne répond pas');
     return rr && rr.ok ? '' : (call.err === 'action' ? 'script pas encore redéployé' : call.err || 'envoi refusé');
   };
-  let occupe = false;
+  let occupe = false, tokE = null;
   o.addEventListener('click', async ev => {
-    const a = ev.target.closest('[data-a]'); if (!a || occupe) return;
-    if (a.dataset.a === 'x') { o.remove(); return; }
+    const a = ev.target.closest('[data-a]'); if (!a) return;
+    if (a.dataset.a === 'x') { if (tokE) tokE.stop = true; o.remove(); return; }
+    if (occupe) return;
     const C = coches(); if (!C.length) { msgO('<b>Coche au moins un élève.</b>'); return; }
     if (FICHES_EN_COURS) { msgO('<b>Des fiches sont déjà en préparation : patiente un instant.</b>'); return; }
     if (a.dataset.a === 'essai') {
       occupe = true; FICHES_EN_COURS = true; msgO('Préparation de l’essai (fiche de ' + esc(C[0].e.prenom) + ')…'); let P = null, err = '';
-      try { P = await fichesPreparer(c, [C[0].e], () => {}); err = await envoyer(C[0], P.sheets[0], true); } catch (er) { err = String(er && er.message || er); }
-      if (P) P.fr.remove(); occupe = false; FICHES_EN_COURS = false;
+      try { tokE = { stop: false }; P = await fichesPreparer(c, [C[0].e], () => {}, tokE); err = await envoyer(C[0], P.sheets[0], true, tokE); } catch (er) { err = String(er && er.message || er); }
+      if (P) P.fr.remove(); occupe = false; FICHES_EN_COURS = false; const abandon = tokE && tokE.stop; tokE = null; if (abandon) return;
       msgO(err ? '<b>Essai non envoyé : ' + esc(err) + '.</b>' : '✅ Essai envoyé à l’adresse du Google Sheet (fiche de ' + esc(C[0].e.prenom + ' ' + C[0].e.nom) + ').');
       return;
     }
     if (!(await confirmer('Envoyer ' + C.length + ' fiche' + (C.length > 1 ? 's' : '') + ' par mail ?', C.map(r => String(r.e.nom).toUpperCase() + ' ' + r.e.prenom + ' → ' + r.email)))) return;
     o.remove();   // l'envoi continue en arrière-plan : le tableau de bord reste utilisable
     MAIL_EN_COURS = true; FICHES_EN_COURS = true;
-    const ko = [], titre = 'Fiches · ' + c.nom; let faits = 0, P = null;
+    const ko = [], titre = 'Fiches · ' + c.nom, tok = { stop: false }; let faits = 0, P = null;
     const bg = document.createElement('div'); bg.id = 'mlBg'; document.body.appendChild(bg);
-    const majB = t => { bg.innerHTML = `<div class="mlbt"><span>✉️ ${esc(t || 'Envoi des fiches · ' + c.nom)}</span><b>${faits} / ${C.length}</b></div><div class="mlbb"><i style="width:${Math.round(faits / C.length * 100)}%"></i></div>`; };
+    const majB = t => { bg.innerHTML = `<div class="mlbt"><span>✉️ ${esc(t || 'Envoi des fiches · ' + c.nom)}</span><b>${faits} / ${C.length}</b><button type="button" class="fpx" title="Arrêter : les fiches déjà envoyées restent envoyées">${tok.stop ? 'Arrêt…' : 'Arrêter'}</button></div><div class="mlbb"><i style="width:${Math.round(faits / C.length * 100)}%"></i></div>`; };
+    bg.addEventListener('click', ev => { if (ev.target.closest('.fpx') && !tok.stop) { tok.stop = true; ev.target.textContent = 'Arrêt…'; } });
     majB('Préparation des fiches · ' + c.nom);
+    const raison = er => er && er.message === 'ABANDON' ? 'arrêté' : String(er && er.message || er);
     try {
-      P = await fichesPreparer(c, C.map(r => r.e), t => majB(t));
+      P = await fichesPreparer(c, C.map(r => r.e), t => majB(t), tok);
       majB();
-      for (let i = 0; i < C.length; i++) { let err = ''; try { err = await envoyer(C[i], P.sheets[i], false); } catch (er) { err = String(er && er.message || er); } if (err) ko.push(String(C[i].e.nom).toUpperCase() + ' ' + C[i].e.prenom + ' (' + err + ')'); faits++; majB(); }
-    } catch (er) { C.slice(faits).forEach(r => ko.push(String(r.e.nom).toUpperCase() + ' ' + r.e.prenom + ' (' + (er && er.message || er) + ')')); }
+      for (let i = 0; i < C.length; i++) { fpStop(tok); let err = ''; try { err = await envoyer(C[i], P.sheets[i], false, tok); } catch (er) { if (er && er.message === 'ABANDON') throw er; err = raison(er); } if (err) ko.push(String(C[i].e.nom).toUpperCase() + ' ' + C[i].e.prenom + ' (' + err + ')'); faits++; majB(); }
+    } catch (er) { C.slice(faits).forEach(r => ko.push(String(r.e.nom).toUpperCase() + ' ' + r.e.prenom + ' (' + raison(er) + ')')); }
     if (P) P.fr.remove(); MAIL_EN_COURS = false; FICHES_EN_COURS = false;
     const ok = C.length - ko.length;
     bg.className = ko.length ? 'ko' : 'ok';
-    bg.innerHTML = `<div class="mlbt"><span>${ko.length ? '⚠️' : '✅'} ${esc(titre)} : ${ok} fiche${ok > 1 ? 's' : ''} envoyée${ok > 1 ? 's' : ''}${ko.length ? `, ${ko.length} non envoyée${ko.length > 1 ? 's' : ''}` : ''}</span><button type="button" title="Fermer">✕</button></div>${ko.length ? `<div class="mlbk">${ko.map(esc).join('<br>')}</div>` : ''}`;
+    bg.innerHTML = `<div class="mlbt"><span>${tok.stop ? '⏹' : ko.length ? '⚠️' : '✅'} ${esc(titre)}${tok.stop ? ' (arrêté)' : ''} : ${ok} fiche${ok > 1 ? 's' : ''} envoyée${ok > 1 ? 's' : ''}${ko.length ? `, ${ko.length} non envoyée${ko.length > 1 ? 's' : ''}` : ''}</span><button type="button" title="Fermer">✕</button></div>${ko.length ? `<div class="mlbk">${ko.map(esc).join('<br>')}</div>` : ''}`;
     bg.querySelector('button').onclick = () => bg.remove();
     if (!ko.length) setTimeout(() => bg.remove(), 12000);
   });
@@ -4451,10 +4468,14 @@ window.tdbScan = addPayload;                              // (essais)
 #clFicM{position:fixed;z-index:950;background:#fff;border-radius:14px;box-shadow:0 18px 50px rgba(15,23,42,.3);padding:6px;width:min(322px,calc(100vw - 16px));font-family:var(--f)}
 #clFicM button{display:block;width:100%;text-align:left;border:0;background:none;border-radius:10px;padding:11px 12px;font:700 14.5px var(--f);color:#0f172a;cursor:pointer}#clFicM button:hover{background:#eef2ff}
 #clFicM small{display:block;padding:6px 12px 8px;font:600 12px var(--f);color:#64748b;border-top:1px solid #eef0f4;margin-top:4px}
-#fpAtt{position:fixed;inset:0;z-index:990;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:16px}
-#fpAtt>div{background:#fff;border-radius:16px;padding:18px 20px;width:min(380px,100%);box-shadow:0 30px 80px rgba(0,0,0,.35);font-family:var(--f)}
-#fpAtt b{display:block;font:800 16px var(--f);color:#1e3a8a}#fpAtt span{display:block;margin:6px 0 10px;font:600 13.5px var(--f);color:#475569}
-#fpAtt i{display:block;height:6px;border-radius:3px;background:#e2e8f0;overflow:hidden}#fpAtt u{display:block;height:100%;width:3%;background:#1d4ed8;transition:width .3s}
+#fpAtt{position:fixed;right:16px;bottom:16px;z-index:941;width:min(360px,calc(100vw - 32px));background:#fff;border-radius:14px;box-shadow:0 14px 40px rgba(15,23,42,.28);padding:10px 14px;font:600 13.5px var(--f);color:#0f172a}
+#fpAtt .mlbt{display:flex;align-items:center;gap:10px}#fpAtt .mlbt span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#fpAtt .mlbt b{color:#1e3a8a}
+#fpAtt .fpi{font-style:normal;display:inline-block;margin-right:8px}
+#fpAtt .fpm{margin-top:4px;font:500 12.5px var(--f);color:#475569;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#fpAtt .mlbb{height:5px;border-radius:3px;background:#e2e8f0;margin-top:7px;overflow:hidden}#fpAtt .mlbb i{display:block;height:100%;background:#1d4ed8;transition:width .3s}
+.fpx{border:0;background:#fee2e2;color:#b91c1c;border-radius:8px;padding:0 10px;height:28px;font:700 12.5px var(--f);cursor:pointer;flex:none}.fpx:hover{background:#fecaca}
+#mlBg .mlbt .fpx{width:auto;background:#fee2e2;padding:0 10px}
+body:has(#mlBg) #fpAtt{bottom:96px}
 #clOutM{position:fixed;z-index:950;background:#fff;border-radius:14px;box-shadow:0 18px 50px rgba(15,23,42,.3);padding:6px;width:240px;font-family:var(--f)}
 #clOutM button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:10px 12px;border-radius:10px;font:600 14.5px var(--f);color:#0f172a;cursor:pointer;text-align:left}#clOutM button:hover{background:#eff6ff}
 .tov{position:fixed;inset:0;z-index:960;background:rgba(15,23,42,.55);backdrop-filter:blur(3px);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:14px}
