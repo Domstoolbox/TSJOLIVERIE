@@ -3115,7 +3115,7 @@ async function identStart(code) {
     if (!o || !o.ok) { idManuel(); return; }
     if (!o.ouvert) { idFerme(); return; }
     if (o.mobile && window.pfTelephone && window.pfTelephone()) { idStop('Pas sur un téléphone : fais-le sur un ordinateur ou une tablette.'); return; }   // téléphones interdits pour cette page (espace enseignant)
-    IDENT.classes = o.classes || []; IDENT.fermees = o.fermees || []; IDENT.autre = !!o.autre;
+    IDENT.classes = o.classes || []; IDENT.fermees = o.fermees || []; IDENT.autre = !!o.autre; IDENT.badgeSeul = !!o.badge; idBadgeMemo(IDENT.badgeSeul);
     idClasses();
   } catch (e) { idManuel(); }
 }
@@ -3153,7 +3153,8 @@ function idBip() {
 }
 async function idScan(msg) {
   try { idAC = idAC || new (window.AudioContext || window.webkitAudioContext)(); if (idAC.state !== 'running') idAC.resume(); } catch (e) {}
-  idShow('scan', `${idBack()}<div class="idcam"><video id="idVid" playsinline muted></video><i></i></div><p class="idmsg" id="idMsg">${msg ? idEsc(msg) : ''}</p>`);
+  idShow('scan', `${IDENT.badgeSeul ? '' : idBack()}<div class="idcam"><video id="idVid" playsinline muted></video><i></i></div><p class="idmsg" id="idMsg">${msg ? idEsc(msg) : ''}</p>${IDENT.badgeSeul ? '<p style="text-align:center;margin:10px 0 0"><button type="button" id="idTape" style="font:inherit;font-weight:800;font-size:16px;border:2px solid #1f2937;border-radius:12px;padding:10px 20px;background:#fff;color:#1f2937;cursor:pointer">Taper mon n° de badge</button></p>' : ''}`);
+  { const tb = document.getElementById('idTape'); if (tb) tb.onclick = () => { idCamStop(); IDENT.classe = ''; idBadge(); }; }
   try {
     const r = await Promise.all([navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false }), idChargerJsQR()]);
     const s = r[0];
@@ -3176,7 +3177,7 @@ async function idScan(msg) {
       idCam.t = setTimeout(boucle, 150);
     };
     boucle();
-  } catch (e) { idCamStop(); if (IDENT.step === 'scan') { IDENT.classes.length ? idClasses() : idManuel(); } }   // caméra refusée ou absente
+  } catch (e) { idCamStop(); if (IDENT.step === 'scan') { if (IDENT.badgeSeul) { IDENT.sansCam = true; IDENT.classe = ''; idBadge(); } else IDENT.classes.length ? idClasses() : idManuel(); } }   // caméra refusée ou absente
 }
 async function idCheckScan(b) {
   IDENT.step = 'wait';
@@ -3191,6 +3192,7 @@ async function idCheckScan(b) {
   idConfirm();
 }
 function idClasses() {
+  if (IDENT.badgeSeul) { if (!IDENT.sansCam && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) idScan(); else { IDENT.classe = ''; idBadge(); } return; }   // BADGE : directement le scanner (ou le pavé du n° de badge)
   idShow('classes', '<div class="idgrid">' + (navigator.mediaDevices && navigator.mediaDevices.getUserMedia ? '<button type="button" class="idtile idscan" data-scan="1">' + ID_SCAN_SVG + '<span>SCANNER<br>MA CARTE</span></button>' : '') + IDENT.classes.map(c => `<button type="button" class="idtile" data-c="${idEsc(c)}" style="background:${idGrad(c)}">${idEsc(c)}</button>`).join('') +
     '<button type="button" class="idtile idautre" data-autre="1">AUTRE</button></div>');
 }
@@ -3198,7 +3200,7 @@ function idClasses() {
 function idBadge(err) {
   IDENT.badge = '';
   const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'];
-  idShow('badge', `${idBack()}<div class="idchip" style="background:${idGrad(IDENT.classe)}">${idEsc(IDENT.classe)}</div>
+  idShow('badge', `${IDENT.badgeSeul && IDENT.sansCam ? '' : idBack()}<div class="idchip" style="background:${IDENT.classe ? idGrad(IDENT.classe) : '#475569'}">${IDENT.classe ? idEsc(IDENT.classe) : 'N° DE BADGE'}</div>
     <div class="idpin${err ? ' err' : ''}" id="idPin">${'<span></span>'.repeat(6)}</div>
     <p class="idmsg" id="idMsg">${err ? 'Badge inconnu' : ''}</p>
     <div class="idpad">${keys.map(k => k === '' ? '<span></span>' : `<button type="button" data-k="${k}" ${k === 'del' ? 'aria-label="Effacer"' : ''}>${k === 'del' ? ID_SVG.del : k}</button>`).join('')}</div>`);
@@ -3217,7 +3219,15 @@ function idKey(k) {
   idPinDraw();
   if (IDENT.badge.length === 6) idCheckBadge();
 }
+// BADGE (tableau de bord) : identification seulement par carte, QR code Joliverie ou n° de badge.
+// Si Google ne répond pas, pas de saisie du nom : « Connexion impossible » et un bouton pour réessayer.
+function idBadgeMemo(v) { try { if (v === undefined) return localStorage.getItem('pf_badge') === '1'; localStorage.setItem('pf_badge', v ? '1' : '0'); } catch (e) {} return false; }
+function idRetry() {
+  idShow('retry', `<div class="idstop">${ID_SVG.stop}<span>Connexion impossible : réessaie</span></div><p style="text-align:center;margin:14px 0 0"><button type="button" id="idRetry" style="font:inherit;font-weight:800;font-size:17px;border:none;border-radius:12px;padding:12px 26px;background:#2563eb;color:#fff;cursor:pointer">Réessayer</button></p>`);
+  const b = document.getElementById('idRetry'); if (b) b.onclick = () => { const f = typeof identStart === 'function' ? identStart : window.certIdentStart; if (f) f(IDENT.code); };
+}
 function idManuel(autre) {
+  if (IDENT.badgeSeul || (!autre && idBadgeMemo())) { idRetry(); return; }
   IDENT.mode = autre ? 'autre' : 'manuel';
   const cls = autre || !IDENT.classes.length ? ID_CLASSES_SECOURS.concat(IDENT.classes).filter((c, i, a) => a.indexOf(c) === i) : IDENT.classes;
   idShow('manuel', `${autre ? idBack() : ''}<div class="idform">
