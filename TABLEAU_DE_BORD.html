@@ -1941,7 +1941,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '10/12/2026 - 17h15';
+const VERSION_PAGE = '10/12/2026 - 17h25';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
@@ -3382,8 +3382,8 @@ async function mailColonne(T) {
 // ---------- 🪪 Fiches élèves (PDF) : une page A4 par élève — cartes en taille réelle, vie de classe, toutes les épreuves, appréciation provisoire ----------
 const FICHE_CSS = `@page{size:A4;margin:0}*{box-sizing:border-box}html,body{margin:0;padding:0}body{font-family:Inter,Arial,sans-serif;color:#0f172a;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .sheet{width:210mm;height:297mm;padding:9mm 10mm 8mm;position:relative;overflow:hidden;break-after:page}.sheet:last-child{break-after:auto}
-.cards{display:grid;grid-template-columns:85.6mm 85.6mm;gap:0 8.8mm;justify-content:center}
-.cut{padding:1.6mm;border:.25mm dashed #94a3b8;border-radius:4.4mm}
+.cards{display:grid;grid-template-columns:89.1mm 89.1mm;gap:0 6mm;justify-content:center}
+.cut{padding:1.5mm;border:.25mm dashed #94a3b8;border-radius:4.4mm;width:89.1mm}
 .cap{font:700 6.5pt/1 Inter,Arial;letter-spacing:.12em;text-transform:uppercase;color:#94a3b8;margin:1.4mm 0 0 1mm}
 .fid{margin:5mm 0 0;display:flex;align-items:baseline;justify-content:space-between;border-bottom:.8mm solid #1e3a8a;padding-bottom:2mm}
 .fid .m{font:800 8.5pt/1 Inter,Arial;letter-spacing:.14em;text-transform:uppercase;color:#1e3a8a}.fid .m span{color:#7c3aed}
@@ -3481,6 +3481,13 @@ async function fichesPreparer(c, eleves, msg, tok) {
     phs[i] = ph || photoDe(c.nom, e.nom, e.prenom); fait++; msg(`Photo de ${e.prenom} ${String(e.nom).toUpperCase()} (${fait}/${eleves.length})`, fait / eleves.length * .5); } };
   await Promise.all([travail(), travail(), travail()]);
   fpStop(tok);
+  // html2canvas ne sait pas faire « object-fit: cover » (photo déformée) : on recadre chaque photo au format du cadre (22 × 28,2 mm)
+  const recadrer = src => new Promise(ok => { if (!src) return ok(src); const im = new Image(); im.onload = () => { try {
+      const W = 440, H = 564, r = W / H, iw = im.naturalWidth, ih = im.naturalHeight; if (!iw || !ih) return ok(src);
+      let sw = iw, sh = ih, sx = 0, sy = 0; if (iw / ih > r) { sw = ih * r; sx = (iw - sw) / 2; } else { sh = iw / r; sy = (ih - sh) / 2; }
+      const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, sx, sy, sw, sh, 0, 0, W, H); ok(cv.toDataURL('image/jpeg', .92));
+    } catch (er) { ok(src); } }; im.onerror = () => ok(src); im.src = src; });
+  for (let i = 0; i < phs.length; i++) phs[i] = await recadrer(phs[i]);
   let pages = '';
   for (let i = 0; i < eleves.length; i++) pages += ficheHTML(c, eleves[i], phs[i], N, moyCl, rec, O, A, sem);
   const fr = document.createElement('iframe');
