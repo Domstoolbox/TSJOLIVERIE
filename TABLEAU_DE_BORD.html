@@ -644,6 +644,22 @@ td.n{font-family:var(--fm);color:var(--muted)}
 #cfOv button{flex:1;border:0;border-radius:12px;padding:12px;font:800 15px var(--f);cursor:pointer}#cfOv .cfn{background:#f1f5f9;color:#334155}#cfOv .cfo{background:#dc2626;color:#fff}
 #cfOv button:hover{filter:brightness(.95)}
 table.nt .acts button.ntmail{width:auto!important;padding:0 8px!important;background:#1d4ed8!important;color:#fff!important;border-color:#1d4ed8!important;font:700 12px var(--f)!important;white-space:nowrap}table.nt .acts button.ntmail:hover{background:#1e40af!important}
+.nt .thbt{border:0;background:none;font:inherit;color:inherit;cursor:pointer;padding:2px 6px;border-radius:7px;width:100%}.nt .thbt:hover{background:#eef2ff;color:#1d4ed8}
+.nt .thc{display:block;margin:-2px auto 6px;max-width:100%;border:1px solid #99f6e4;background:#f0fdfa;color:#0f766e;font:700 11.5px/1.25 var(--f);border-radius:10px;padding:3px 9px;cursor:pointer;white-space:normal}
+.nt .thc.vide{border:1px dashed #cbd5e1;background:none;color:#94a3b8;font-weight:600}.nt .thc:hover{border-color:#0f766e}.nt .thc.vide:hover{color:#0f766e}
+.frow .tst .thf{display:block;font:700 11.5px var(--f);color:#0f766e;margin-top:2px}
+#thOv{position:fixed;inset:0;z-index:965;background:rgba(15,23,42,.55);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:14px}
+#thOv .thw{margin:auto 0;background:#fff;border-radius:18px;width:min(520px,100%);padding:18px;box-shadow:0 30px 80px rgba(0,0,0,.35);font-family:var(--f)}
+#thOv h3{margin:0 0 4px;font:800 18px var(--f);color:#0f766e}#thOv .thh{margin:0 0 12px;font:500 13px/1.4 var(--f);color:#64748b}
+#thOv .thl{max-height:min(46vh,380px);overflow:auto;border:1px solid #e2e8f0;border-radius:12px;padding:4px}
+#thOv .thr{display:flex;align-items:center;gap:8px;padding:3px 6px;border-radius:9px}#thOv .thr:hover{background:#f8fafc}
+#thOv .thr input[type=checkbox]{width:19px;height:19px;accent-color:#0f766e;flex:none;cursor:pointer}
+#thOv .thn{flex:1;min-width:0;border:1px solid transparent;background:none;border-radius:8px;padding:7px 8px;font:600 14.5px var(--f);color:#0f172a;cursor:text}#thOv .thn:hover{border-color:#e2e8f0}#thOv .thn:focus{outline:0;border-color:#0f766e;background:#fff}
+#thOv .thx{border:0;background:none;color:#cbd5e1;width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:14px;flex:none}#thOv .thx:hover{background:#fee2e2;color:#dc2626}
+#thOv .tha{display:flex;gap:8px;margin-top:10px}#thOv .tha input,#thOv .thlib input{flex:1;min-width:0;border:1px solid #cbd5e1;border-radius:10px;padding:9px 10px;font:500 14px var(--f)}
+#thOv .tha button{border:0;background:#ccfbf1;color:#0f766e;font:700 14px var(--f);border-radius:10px;padding:0 14px;cursor:pointer;white-space:nowrap}
+#thOv .thlib{display:flex;flex-direction:column;gap:5px;margin-top:12px;font:700 13.5px var(--f);color:#334155}#thOv .thlib small{font-weight:500;color:#94a3b8}
+#thOv .thb{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}#thOv .thb button{border:0;border-radius:10px;padding:10px 16px;font:700 14px var(--f);cursor:pointer;background:#f1f5f9;color:#334155}#thOv .thb .go{background:#0f766e;color:#fff}
 #mlOv{position:fixed;inset:0;z-index:960;background:rgba(15,23,42,.55);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:14px}
 #mlOv .mlw{margin:auto 0;background:#fff;border-radius:18px;width:min(640px,100%);padding:18px;box-shadow:0 30px 80px rgba(0,0,0,.35);font-family:var(--f)}
 #mlOv h3{margin:0 0 10px;font:800 18px var(--fh);color:#1e3a8a}
@@ -1941,7 +1957,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '10/12/2026 - 17h25';
+const VERSION_PAGE = '10/12/2026 - 17h55';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
@@ -2980,7 +2996,7 @@ async function ouvrirFiche(nom, prenom, classe) {
   $('fiT').innerHTML = fph ? `${fph}<span>${esc(String(nom).toLocaleUpperCase('fr-FR'))} ${esc(prenom)}<small>${esc(classe)}</small></span>` : `${esc(String(nom).toLocaleUpperCase('fr-FR'))} ${esc(prenom)}<small>${esc(classe)}</small>`;
   $('fiStats').innerHTML = ''; $('fiCurve').innerHTML = ''; $('fiList').innerHTML = '<div class="empty">Chargement…</div>';
   $('ovFiche').hidden = false;
-  const o = await call('recherche'); if (!o) { $('fiList').innerHTML = '<div class="empty">Impossible de charger les copies.</div>'; return; }
+  const [o] = await Promise.all([call('recherche'), thmCharger().catch(() => null)]); if (!o) { $('fiList').innerHTML = '<div class="empty">Impossible de charger les copies.</div>'; return; }
   FIND = o.liste || [];
   const k = cleCopie({ classe, nom, prenom }), L = FIND.filter(c => cleCopie(c) === k);
   const notes = L.map(c => ({ c, v: sur20(c), t: dateNum(c) })).filter(x => !isNaN(x.v)).sort((a, b) => a.t - b.t);
@@ -2989,7 +3005,7 @@ async function ouvrirFiche(nom, prenom, classe) {
   $('fiStats').innerHTML = `<div><b>${L.length}</b><span>copie${L.length > 1 ? 's' : ''}</span></div><div><b>${nbT}</b><span>test${nbT > 1 ? 's' : ''}</span></div><div><b>${nbC}</b><span>certificat${nbC > 1 ? 's' : ''}</span></div><div><b class="nt">${isNaN(moy) ? '—' : fmt1(moy)}</b><span>moyenne sur 20</span></div><div><b class="nt">${notes.length ? fmt1(Math.max(...notes.map(x => x.v))) : '—'}</b><span>meilleure note</span></div>`;
   $('fiCurve').innerHTML = notes.length > 1 ? courbe(notes) : '';
   ficheSignalements(nom, prenom, classe);
-  $('fiList').innerHTML = L.map(c => `<div class="frow"><div class="tst">${esc(c.test)}</div><div class="who"><span>${esc(c.classe)}</span></div><div class="cl"></div><div class="dt">${esc(c.date)}<br>${esc(c.fin)}</div><div class="nte nt">${esc(String(c.note).replace(/\s/g, ''))}</div><div class="acts">${actsCopie(c)}</div></div>`).join('') || '<div class="empty">Aucune copie pour cet élève.</div>';
+  $('fiList').innerHTML = L.map(c => `<div class="frow"><div class="tst">${esc(c.test)}${thmDe(c.test) ? `<small class="thf">${esc(thmDe(c.test))}</small>` : ''}</div><div class="who"><span>${esc(c.classe)}</span></div><div class="cl"></div><div class="dt">${esc(c.date)}<br>${esc(c.fin)}</div><div class="nte nt">${esc(String(c.note).replace(/\s/g, ''))}</div><div class="acts">${actsCopie(c)}</div></div>`).join('') || '<div class="empty">Aucune copie pour cet élève.</div>';
 }
 $('fiList').addEventListener('click', actionCopie);
 async function ficheSignalements(nom, prenom, classe) {   // signalements faits depuis le plan de classe (oublis, bavardages…)
@@ -3060,17 +3076,74 @@ function ntFaitHtml(T, j) {
   const h = NT.carnet.fait && NT.carnet.fait[T.t], revoir = h && T.dern > h;
   return `<label class="ntfait${h ? ' on' : ''}${revoir ? ' revoir' : ''}" title="${revoir ? 'Une note a changé depuis que vous avez coché' : 'Notes recopiées sur École Directe'}"><input type="checkbox" data-fait="${j}"${h ? ' checked' : ''}> ${revoir ? 'École Directe : à revoir' : 'École Directe'}</label>`;
 }
+// ---------- Thématiques des tests (enregistrées dans le Google Sheet : regl|themes) ----------
+// THM = { L: [{ id, nom }] (intitulés à cocher), T: { 'TEST 007': { ids: [...], libre: '' } }, n }
+// Renommer un intitulé le change partout (les tests gardent l'identifiant, pas le texte).
+const THM_DEF = ['Énergie & puissance', 'Électricité', 'Mesures et incertitudes', 'Combustion', 'Oxydo-réduction', 'Ondes sonores', 'Ondes électromagnétiques', 'Mécanique'];
+let THM = null;
+async function thmCharger() {
+  const d = await donLire(['regl|themes'], true), v = d && d['regl|themes'];
+  if (v && Array.isArray(v.L)) THM = Object.assign({ T: {}, n: v.L.length }, v);
+  else if (!THM) THM = { L: THM_DEF.map((x, i) => ({ id: 't' + (i + 1), nom: x })), T: {}, n: THM_DEF.length };
+  return THM;
+}
+const thmCle = t => ntBase(t).replace(/\s+-\s+[\d ,&]+$/, '').trim();   // « DS 001 - 1 & 2 » → « DS 001 »
+function thmDe(t) {
+  if (!THM) return ''; const x = THM.T[thmCle(t)]; if (!x) return '';
+  const L = (x.ids || []).map(id => (THM.L.find(l => l.id === id) || {}).nom).filter(Boolean);
+  if (x.libre) L.push(x.libre); return L.join(' · ');
+}
+async function thmFenetre(test, apres) {
+  await thmCharger();
+  const cle = thmCle(test), W = JSON.parse(JSON.stringify(THM)), cur = W.T[cle] || { ids: [], libre: '' };
+  const coches = new Set(cur.ids || []);
+  const o = document.createElement('div'); o.id = 'thOv';
+  const ligne = l => `<div class="thr" data-id="${l.id}"><input type="checkbox" data-ck${coches.has(l.id) ? ' checked' : ''} aria-label="Cocher"><input type="text" class="thn" value="${esc(l.nom)}" maxlength="60" title="Cliquez pour changer la formulation (elle change partout)"><button type="button" class="thx" data-del title="Supprimer cet intitulé de la liste" aria-label="Supprimer">✕</button></div>`;
+  o.innerHTML = `<div class="thw" role="dialog" aria-modal="true"><h3>🏷️ Thématique · ${esc(cle)}</h3>
+    <p class="thh">Cochez une ou plusieurs thématiques. Cliquez sur un intitulé pour changer sa formulation : il changera partout, pour tous les tests.</p>
+    <div class="thl">${W.L.map(ligne).join('')}</div>
+    <div class="tha"><input type="text" id="thNew" maxlength="60" placeholder="Nouvel intitulé"><button type="button" data-add>+ Ajouter</button></div>
+    <label class="thlib"><span>Précision libre <small>(pour ce test seulement)</small></span><input type="text" id="thLib" maxlength="80" value="${esc(cur.libre || '')}" placeholder="Ce que vous voulez (facultatif)"></label>
+    <div class="thb"><button type="button" data-x>Annuler</button><button type="button" class="go" data-ok>Enregistrer</button></div></div>`;
+  document.body.appendChild(o);
+  const liste = o.querySelector('.thl');
+  const ajouter = () => { const i = o.querySelector('#thNew'), v = i.value.trim(); if (!v) { i.focus(); return; }
+    if (W.L.some(l => l.nom.toLowerCase() === v.toLowerCase())) { toast('Cet intitulé existe déjà'); return; }
+    W.n = (W.n || W.L.length) + 1; let id = 't' + W.n; while (W.L.some(l => l.id === id)) id = 't' + (++W.n);
+    const l = { id, nom: v }; W.L.push(l); liste.insertAdjacentHTML('beforeend', ligne(l)); liste.lastElementChild.querySelector('[data-ck]').checked = true; i.value = ''; liste.scrollTop = liste.scrollHeight; };
+  o.querySelector('#thNew').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ajouter(); } });
+  o.addEventListener('click', async e => {
+    if (e.target === o || e.target.closest('[data-x]')) { o.remove(); return; }
+    if (e.target.closest('[data-add]')) { ajouter(); return; }
+    const del = e.target.closest('[data-del]');
+    if (del) { const r = del.closest('.thr'), id = r.dataset.id, nom = r.querySelector('.thn').value;
+      const util = Object.keys(W.T).filter(k => k !== cle && (W.T[k].ids || []).includes(id));
+      if (!(await confirmer('Supprimer l’intitulé « ' + nom + ' » de la liste ?' + (util.length ? ' Il sera aussi retiré de : ' + util.join(', ') + '.' : '')))) return;
+      W.L = W.L.filter(l => l.id !== id); Object.values(W.T).forEach(x => { x.ids = (x.ids || []).filter(i => i !== id); }); r.remove(); return; }
+    if (e.target.closest('[data-ok]')) {
+      const vides = [];
+      liste.querySelectorAll('.thr').forEach(r => { const l = W.L.find(x => x.id === r.dataset.id), v = r.querySelector('.thn').value.trim(); if (!l) return; if (v) l.nom = v; else vides.push(l.nom); });
+      if (vides.length) { toast('Un intitulé ne peut pas être vide'); return; }
+      const ids = [...liste.querySelectorAll('.thr')].filter(r => r.querySelector('[data-ck]').checked).map(r => r.dataset.id), libre = o.querySelector('#thLib').value.trim();
+      if (ids.length || libre) W.T[cle] = { ids, libre }; else delete W.T[cle];
+      THM = W; donEcrire('regl|themes', THM, true); o.remove();
+      toast(thmDe(cle) ? cle + ' : ' + thmDe(cle) : 'Pas de thématique pour ' + cle);
+      if (apres) apres();
+    }
+  });
+  setTimeout(() => { const t = o.querySelector('[data-ck]:checked') || o.querySelector('[data-ck]'); if (t) t.focus(); }, 30);
+}
 function ntRender() {
   const N = NT, w = $('ntWrap'); if (!N) return;
   $('ntT').textContent = 'Notes · ' + N.classe;
   if (!N.tests.length) { w.innerHTML = '<div class="ntvide">Aucune note pour cette classe.</div>'; return; }
-  w.innerHTML = `<table class="nt"><thead><tr><th class="el">Élève</th>${N.tests.map((T, j) => `<th colspan="2"><span class="ttl">${esc(T.t)}</span>${ntFaitHtml(T, j)}<select class="ntrg" data-rg="${j}" title="Note retenue quand l’élève a fait le test plusieurs fois" aria-label="Note retenue">${[['meilleure', 'Meilleure'], ['derniere', 'Dernière'], ['premiere', 'Première'], ['moyenne', 'Moyenne']].map(([v, t]) => `<option value="${v}"${T.regle === v ? ' selected' : ''}>${t}</option>`).join('')}</select><span class="acts"><button type="button" class="ntmail" data-ml="${j}" title="Envoyer à chaque élève sa copie par e-mail" aria-label="Envoyer par e-mail"><svg viewBox="0 0 24 24" style="stroke:#fff"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>Mail</button><button type="button" data-cp="${j}" title="Copier la colonne pour École Directe" aria-label="Copier la colonne">${ntIco.copy}</button><button type="button" data-sp="${j}" title="Supprimer la colonne" aria-label="Supprimer la colonne">${ntIco.del}</button></span></th>`).join('')}</tr></thead><tbody>` +
+  w.innerHTML = `<table class="nt"><thead><tr><th class="el">Élève</th>${N.tests.map((T, j) => `<th colspan="2"><button type="button" class="ttl thbt" data-th="${j}" title="Choisir la thématique évaluée">${esc(T.t)}</button>${thmDe(T.t) ? `<button type="button" class="thc" data-th="${j}" title="Changer la thématique">${esc(thmDe(T.t))}</button>` : `<button type="button" class="thc vide" data-th="${j}" title="Ajouter une thématique">+ thématique</button>`}${ntFaitHtml(T, j)}<select class="ntrg" data-rg="${j}" title="Note retenue quand l’élève a fait le test plusieurs fois" aria-label="Note retenue">${[['meilleure', 'Meilleure'], ['derniere', 'Dernière'], ['premiere', 'Première'], ['moyenne', 'Moyenne']].map(([v, t]) => `<option value="${v}"${T.regle === v ? ' selected' : ''}>${t}</option>`).join('')}</select><span class="acts"><button type="button" class="ntmail" data-ml="${j}" title="Envoyer à chaque élève sa copie par e-mail" aria-label="Envoyer par e-mail"><svg viewBox="0 0 24 24" style="stroke:#fff"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>Mail</button><button type="button" data-cp="${j}" title="Copier la colonne pour École Directe" aria-label="Copier la colonne">${ntIco.copy}</button><button type="button" data-sp="${j}" title="Supprimer la colonne" aria-label="Supprimer la colonne">${ntIco.del}</button></span></th>`).join('')}</tr></thead><tbody>` +
     N.eleves.map((x, i) => `<tr><td class="el">${phImg(N.classe, x.nom, x.prenom, 'pnt')}<b>${esc(String(x.nom).toUpperCase())}</b> ${esc(x.prenom)}</td>${N.tests.map((T, j) => { const c = T.cells[x.k] || { v: '' }; return `<td class="v${c.bl ? ' bl' : ''}${c.mn ? ' mn' : ''}${c.ch ? ' ch' : ''}${/^abs$/i.test(c.v) ? ' abs' : ''}" data-i="${i}" data-j="${j}">${esc(c.v)}${c.n > 1 ? `<sup class="ntx">×${c.n}</sup>` : ''}</td><td class="dt">${esc(c.d || '')}</td>`; }).join('')}</tr>`).join('') + '</tbody></table>';
 }
 async function ntOuvrir() {
   const c = S && S.classes[curCls]; if (!c) return;
   $('ntT').textContent = 'Notes · ' + c.nom; $('ntWrap').innerHTML = '<div class="ntvide">Chargement…</div>'; $('ovNotes').hidden = false;
-  const o = await call('carnet', { classe: c.nom });
+  const [o] = await Promise.all([call('carnet', { classe: c.nom }), thmCharger().catch(() => null)]);
   if (!o || !o.carnet) { $('ntWrap').innerHTML = '<div class="ntvide">Carnet indisponible : le script du tableau de bord doit être redéployé.</div>'; return; }
   o.carnet.fait = o.carnet.fait || {};
   NT = ntCalcul(o.liste || [], o.carnet, c); NT.liste = o.liste || []; ntRender();
@@ -3156,6 +3229,8 @@ $('ntWrap').addEventListener('change', async e => {
 });
 $('ntWrap').addEventListener('click', async e => {
   const N = NT; if (!N) return;
+  const th = e.target.closest('[data-th]');
+  if (th) { thmFenetre(N.tests[+th.dataset.th].t, ntRender); return; }
   const cp = e.target.closest('[data-cp]');
   if (cp) {   // une note par ligne, dans l'ordre des élèves ; « abs » tel quel ; vide si pas de note
     const j = +cp.dataset.cp; NTSEL = { j, a: 0, b: N.eleves.length - 1 }; ntSelPeindre();
@@ -3396,7 +3471,7 @@ const FICHE_CSS = `@page{size:A4;margin:0}*{box-sizing:border-box}html,body{marg
 h2{font:900 9.5pt/1 Inter,Arial;letter-spacing:.14em;text-transform:uppercase;color:#1e3a8a;margin:4mm 0 2mm}h2 small{font:700 7.5pt Inter,Arial;letter-spacing:.04em;color:#64748b;text-transform:none}
 .r{display:grid;grid-template-columns:22mm 1fr 46mm 12mm;gap:2mm;align-items:center;background:#f8fafc;border-radius:2mm;padding:1.5mm 2.5mm;margin:0 0 1mm;font-size:8.4pt;break-inside:avoid}
 .hd.r{background:none;font:800 6.3pt/1 Inter,Arial;letter-spacing:.12em;text-transform:uppercase;color:#64748b;padding:0 2.5mm;margin:0 0 .8mm}
-.r .dt{font-weight:800;white-space:nowrap}.r .ep b{font-weight:800}.r .hi{font-size:7pt;color:#64748b;margin-left:1.5mm}.r .hi .ret{font-weight:900;color:#0f172a;text-decoration:none;border-bottom:1.6px solid #0f172a;padding-bottom:1.5px}
+.r .dt{font-weight:800;white-space:nowrap}.r .ep b{font-weight:800}.ep .th{display:inline-block;margin-left:1.5mm;font:700 6.4pt/1.2 Inter,Arial;color:#0f766e;background:#f0fdfa;border:.2mm solid #99f6e4;border-radius:1mm;padding:.3mm 1.2mm;vertical-align:1px}.r .hi{font-size:7pt;color:#64748b;margin-left:1.5mm}.r .hi .ret{font-weight:900;color:#0f172a;text-decoration:none;border-bottom:1.6px solid #0f172a;padding-bottom:1.5px}
 .ty{display:inline-block;color:#fff;font:800 6.3pt/1 Inter,Arial;letter-spacing:.06em;text-transform:uppercase;padding:1mm 1.8mm;border-radius:1.2mm;margin-right:1.2mm;vertical-align:1px}
 .r .n2{white-space:nowrap}.r .n2 b{font-weight:900;font-size:9.5pt}.r .cl{font-weight:800;color:#475569;text-align:right}
 .bar{position:relative;display:inline-block;width:30mm;height:2.6mm;border-radius:2mm;background:#e2e8f0;vertical-align:middle;margin-right:2.2mm}.bar i{display:block;height:100%;border-radius:2mm}
@@ -3428,7 +3503,7 @@ function ficheHTML(c, e, photo, N, moyCl, rec, O, A, sem) {
     const dates = L.length > 1 ? `${L[0].d} → ${L[L.length - 1].d}` : (L[0] ? L[0].d : '');
     const iR = (() => { const ix = L.map((y, i) => Math.abs(y.v - m.v) < .05 ? i : -1).filter(i => i >= 0); return ix.length ? (m.regle === 'derniere' ? ix[ix.length - 1] : ix[0]) : -1; })();   // un seul essai souligné
     const hist = L.length > 1 ? `<span class="hi">${L.length} essais : ${L.map((y, i) => `<span class="${i === iR ? 'ret' : ''}">${f(y.v)}</span>`).join(' → ')}</span>` : '';
-    return `<div class="r"><div class="dt">${esc(dates)}</div><div class="ep"><span class="ty" style="background:${tc}">${ty}</span><b>${esc(m.t)}</b>${hist}</div><div class="n2"><div class="bar"><i style="width:${Math.max(2, m.v * 5)}%;background:${col(m.v)}"></i>${m.cl != null ? `<u style="left:${m.cl * 5}%"></u>` : ''}</div><b style="color:${col(m.v)}">${f(m.v)}</b></div><div class="cl">${f(m.cl)}</div></div>`;
+    return `<div class="r"><div class="dt">${esc(dates)}</div><div class="ep"><span class="ty" style="background:${tc}">${ty}</span><b>${esc(m.t)}</b>${thmDe(m.t) ? `<span class="th">${esc(thmDe(m.t))}</span>` : ''}${hist}</div><div class="n2"><div class="bar"><i style="width:${Math.max(2, m.v * 5)}%;background:${col(m.v)}"></i>${m.cl != null ? `<u style="left:${m.cl * 5}%"></u>` : ''}</div><b style="color:${col(m.v)}">${f(m.v)}</b></div><div class="cl">${f(m.cl)}</div></div>`;
   };
   let rows = '';
   ['S1', 'S2'].forEach(s => {
@@ -3450,8 +3525,7 @@ function ficheHTML(c, e, photo, N, moyCl, rec, O, A, sem) {
 <div class="fid"><div class="m">Physique-chimie · <span>Lycée La Joliverie</span> · ${an}-${an + 1}</div><div class="e">${esc(ec.nom)}<small>${esc(ec.prenom)} · ${esc(c.nom)}</small></div></div>
 ${vie}
 <h2>Toutes les épreuves <small>· ${mine.length} au total</small></h2>
-${mine.length ? `<div class="hd r"><div>Date</div><div>Épreuve</div><div>Note retenue /20</div><div>Classe</div></div><div class="${cls}">${rows}</div>
-<div class="fnote">${regles.length ? 'Plusieurs essais : note retenue selon la règle du carnet de notes (' + regles.map(x => ({ meilleure: 'la meilleure', derniere: 'la dernière', premiere: 'la première', moyenne: 'la moyenne' })[x] || x).join(', ') + '). ' : ''}<u></u> = moyenne de la classe.</div>` : '<div class="vide">Aucune épreuve enregistrée pour l’instant.</div>'}
+${mine.length ? `<div class="hd r"><div>Date</div><div>Épreuve</div><div>Note retenue /20</div><div>Classe</div></div><div class="${cls}">${rows}</div>` : '<div class="vide">Aucune épreuve enregistrée pour l’instant.</div>'}
 ${ap ? `<div class="ap"><div class="aph"><b>Appréciation provisoire</b><span>${sem === 'S1' ? 'Semestre 1' : 'Semestre 2'} · semestre en cours</span></div><p>${esc(ap)}</p><div class="apn">Provisoire : elle peut encore évoluer d’ici le conseil de classe.</div></div>` : ''}
 <div class="foot"><span>Données du tableau de bord Domstoolbox · ${esc(ec.prenom)} ${esc(ec.nom)} · ${esc(c.nom)}</span><span>Imprimé le ${new Date().toLocaleDateString('fr-FR')}</span></div>
 </div>`;
@@ -3468,7 +3542,7 @@ function fpAttendre(p, tok, ms, quoi) {
 // Prépare les fiches dans une page cachée (iframe) ; renvoie { fr, d, sheets } (une feuille .sheet par élève, dans l'ordre)
 async function fichesPreparer(c, eleves, msg, tok) {
   const sem = semDefaut();
-  const [car, rec, D] = await fpAttendre(Promise.all([call('carnet', { classe: c.nom, sansAttente: 1 }), call('recapAppels', { classe: c.nom, sansAttente: 1 }), donLire(['appr|' + c.nom, 'obs|' + c.nom], true)]), tok, 90000, 'le Google Sheet ne répond pas (notes, appel ou appréciations)');
+  const [car, rec, D] = await fpAttendre(Promise.all([call('carnet', { classe: c.nom, sansAttente: 1 }), call('recapAppels', { classe: c.nom, sansAttente: 1 }), donLire(['appr|' + c.nom, 'obs|' + c.nom], true), thmCharger().catch(() => null)]), tok, 90000, 'le Google Sheet ne répond pas (notes, appel ou appréciations)');
   if (!car || !car.carnet) throw new Error('notes illisibles pour l’instant, réessayez');
   car.carnet.fait = car.carnet.fait || {};
   const N = ntCalcul(car.liste || [], car.carnet, c), moyCl = {};
