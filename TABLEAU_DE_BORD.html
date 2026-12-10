@@ -856,7 +856,7 @@ img.ph{object-fit:cover;border-radius:50%;flex:none;background:#e2e8f0}
       <div class="caph">
         <div class="cafr"><canvas id="caCanvas" width="250" height="320"></canvas><video id="caCam" playsinline muted hidden></video></div>
         <input type="range" id="caZoom" min="1" max="4" step="0.01" value="1" aria-label="Zoom">
-        <div class="cabtns"><button type="button" class="btn sec" id="caBtnCam">📷 Webcam</button><button type="button" class="btn sec" id="caBtnFile">📁 Fichier</button></div>
+        <div class="cabtns"><button type="button" class="btn sec" id="caBtnCam">📷 Webcam</button><button type="button" class="btn sec" id="caBtnSw" title="Changer de caméra" aria-label="Changer de caméra" hidden>⟲</button><button type="button" class="btn sec" id="caBtnFile">📁 Fichier</button></div>
         <input type="file" id="caFile" accept="image/*" hidden>
       </div>
       <div class="caright">
@@ -910,6 +910,30 @@ img.ph{object-fit:cover;border-radius:50%;flex:none;background:#e2e8f0}
 <div class="toast" id="toast" hidden></div>
 
 <script>
+// Choix de la webcam, partout : le bouton ⟲ « Changer de caméra » passe à la webcam suivante branchée (PC à plusieurs webcams ou téléphone avant/arrière).
+// La webcam choisie est retenue sur l'appareil et reprise par toutes les fenêtres qui filment.
+window.CAMSEL = window.CAMSEL || (() => {
+  const K = 'dt_camId', S = { id: '', cur: '', suivant: false, compter: async () => {} };
+  try { S.id = localStorage.getItem(K) || ''; } catch (e) {}
+  const md = navigator.mediaDevices; if (!md || !md.getUserMedia) return S;
+  const orig = md.getUserMedia.bind(md);
+  md.getUserMedia = async c => {
+    if (!c || !c.video || (typeof c.video === 'object' && c.video.deviceId)) return orig(c);
+    if (S.suivant) { S.suivant = false;
+      try { const L = (await md.enumerateDevices()).filter(d => d.kind === 'videoinput' && d.deviceId);
+        if (L.length > 1) { const i = L.findIndex(d => d.deviceId === (S.cur || S.id)); S.id = L[(i + 1) % L.length].deviceId; try { localStorage.setItem(K, S.id); } catch (e) {} } } catch (e) {} }
+    let s = null;
+    if (S.id) { const v = Object.assign({}, typeof c.video === 'object' ? c.video : {}); delete v.facingMode; v.deviceId = { exact: S.id };
+      try { s = await orig(Object.assign({}, c, { video: v })); } catch (e) { S.id = ''; } }
+    if (!s) s = await orig(c);
+    try { S.cur = s.getVideoTracks()[0].getSettings().deviceId || S.cur; } catch (e) {}
+    return s;
+  };
+  S.compter = async b => { try { const L = (await md.enumerateDevices()).filter(d => d.kind === 'videoinput'); if (b) b.hidden = L.length < 2; return L.length; } catch (e) { return 0; } };
+  return S;
+})();
+// Un clic sur un bouton « Changer de caméra » (sauf le scanner, qui choisit lui-même) demande la webcam suivante au prochain démarrage de la caméra
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[title^="Changer de caméra"]'); if (b && b.id !== 'camSwitch') CAMSEL.suivant = true; }, true);
 // Adresse /exec du script du fichier « Tableau de Bord - TESTS et CERTIFICATS »
 const API = 'https://script.google.com/macros/s/AKfycbwxg9K8-EDTUVq2_KI4VOTDCJBAR2KaAxQzLOPMRFgpHfDwQHT6-aB-m7Kf6egNPojh2w/exec';
 const REFRESH_S = 20;                 // actualisation automatique (secondes)
@@ -1917,7 +1941,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '10/12/2026 - 08h15';
+const VERSION_PAGE = '10/12/2026 - 10h05';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
@@ -2176,6 +2200,7 @@ function carteImage(src) {
     carteStopCam(); const im = new Image(); im.onload = () => carteImage(im); im.src = URL.createObjectURL(f);
   });
   $('caBtnFile').onclick = () => $('caFile').click();
+  $('caBtnSw').onclick = () => { if (!CA) return; carteStopCam(); $('caBtnCam').click(); };   // webcam suivante
   $('caBtnCam').onclick = async () => {
     if (CA.stream) {   // 2e clic : on prend la photo
       const v = $('caCam'), c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight;
@@ -2184,7 +2209,7 @@ function carteImage(src) {
     try {
       CA.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false });
       const v = $('caCam'); v.srcObject = CA.stream; await v.play();
-      $('caCanvas').hidden = true; v.hidden = false; $('caBtnCam').textContent = '📸 Prendre'; $('caBtnCam').classList.add('pri');
+      $('caCanvas').hidden = true; v.hidden = false; $('caBtnCam').textContent = '📸 Prendre'; $('caBtnCam').classList.add('pri'); CAMSEL.compter($('caBtnSw'));
     } catch (err) { CA.stream = null; toast('Webcam inaccessible'); }
   };
   $('caNew').onclick = () => { carteNouveauBadge(); cartePreview(); };
