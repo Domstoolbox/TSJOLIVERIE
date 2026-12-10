@@ -521,7 +521,13 @@ td.n{font-family:var(--fm);color:var(--muted)}
 .cxr .a{font-weight:700;min-width:0}.cxr .a small{display:block;color:#6b7080;font-weight:600;font-size:12.5px;overflow-wrap:anywhere}
 .cxr .b{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
 .cxbg{font-size:11px;font-weight:900;border-radius:6px;padding:2px 7px;white-space:nowrap;background:#eceef3;color:#3f3f46}
-.cxbg.nv{background:#f59e0b;color:#1b1b1f}.cxbg.moi{background:#2563eb;color:#fff}
+.cxbg.nv{background:#f59e0b;color:#1b1b1f}.cxbg.moi{background:#2563eb;color:#fff}.cxbg.nom{background:#e0e7ff;color:#1e3a8a}
+.cxbg.moi.clig{animation:cxclig 1s steps(1) infinite}
+@keyframes cxclig{50%{opacity:.2}}
+.cxid{font:inherit;font-size:inherit;font-weight:800;color:#2563eb;background:none;border:none;padding:0;cursor:pointer;text-decoration:underline dotted;text-underline-offset:2px}
+.cxid:hover{color:#1e3a8a}
+#ovNomApp .win{width:min(420px,100%)}
+#ovNomApp input{width:100%;font:inherit;font-size:18px;font-weight:700;border:2px solid #d6dae4;border-radius:10px;padding:10px 12px}
 @media (max-width:600px){.cxr{grid-template-columns:minmax(0,1fr) auto}.cxr .a{grid-column:1/-1;grid-row:2}}
 .set .add{border:1.5px dashed #b9bfce;background:transparent;border-radius:10px;padding:9px 12px;font-weight:700;color:var(--violet-ink)}
 .crow{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
@@ -835,6 +841,13 @@ img.ph{object-fit:cover;border-radius:50%;flex:none;background:#e2e8f0}
     <div class="wbody"><div class="cxtop"><span id="cxInfo"></span><label><input type="checkbox" id="cxNv"> Nouveaux appareils seulement</label></div><div id="cxList"></div></div>
   </div>
 </div>
+<div class="ov" id="ovNomApp" hidden>
+  <div class="win" role="dialog" aria-modal="true" aria-labelledby="naT">
+    <div class="whead" style="background:linear-gradient(135deg,#1e3a8a,#2563eb)"><h3 id="naT">Nom de l’appareil</h3><button type="button" class="x" data-close aria-label="Fermer">✕</button></div>
+    <div class="wbody"><input type="text" id="naIn" maxlength="30" placeholder="ex. PC DOM" autocomplete="off"></div>
+    <div class="wfoot"><button type="button" class="btn" id="naEff">Effacer le nom</button><button type="button" class="btn primary" id="naOk">Enregistrer</button></div>
+  </div>
+</div>
 
 <div class="ov" id="ovCarte" hidden>
   <div class="win cawin" role="dialog" aria-modal="true" aria-labelledby="caT">
@@ -1046,17 +1059,26 @@ function appareilTxt() {
   return os + ' · ' + nav;
 }
 function noterConnexion() { call('connexion', { sansAttente: 1, appareil: appareilId(), nav: appareilTxt(), ecran: screen.width + '×' + screen.height, mode: CNX_MODE }).catch(() => {}); }
-let CNX = [];
+let CNX = [], CNX_NOMS = {}, CNX_ID = '';
 function cnxRender() {
   const moi = appareilId(), seuls = $('cxNv').checked, L = seuls ? CNX.filter(c => c.nouveau) : CNX;
   $('cxInfo').textContent = CNX.length + ' connexion' + (CNX.length > 1 ? 's' : '') + ' · ' + new Set(CNX.map(c => c.id)).size + ' appareil' + (new Set(CNX.map(c => c.id)).size > 1 ? 's' : '') + (CNX.length >= 300 ? ' (300 dernières)' : '');
-  $('cxList').innerHTML = L.length ? L.map(c => `<div class="cxr${c.nouveau ? ' nv' : ''}"><div class="d">${esc(c.date)}<small>${esc(c.heure)}</small></div><div class="a">${esc(c.nav)}<small>${esc(c.ecran)} · n° ${esc(c.court)} · ${esc(c.mode)}</small></div><div class="b">${c.nouveau ? '<span class="cxbg nv">NOUVEL APPAREIL</span>' : ''}${c.id === moi ? '<span class="cxbg moi">cet appareil</span>' : ''}</div></div>`).join('') : '<div class="empty">Aucune connexion enregistrée.</div>';
+  $('cxList').innerHTML = L.length ? L.map(c => `<div class="cxr${c.nouveau ? ' nv' : ''}"><div class="d">${esc(c.date)}<small>${esc(c.heure)}</small></div><div class="a">${esc(c.nav)}<small>${esc(c.ecran)} · <button type="button" class="cxid" data-app="${esc(c.id)}" title="Donner un nom à cet appareil">n° ${esc(c.court)}</button> · ${esc(c.mode)}</small></div><div class="b">${c.nouveau ? '<span class="cxbg nv">NOUVEL APPAREIL</span>' : ''}${c.id === moi ? `<span class="cxbg moi clig">${esc(CNX_NOMS[c.id] || 'cet appareil')}</span>` : CNX_NOMS[c.id] ? `<span class="cxbg nom">${esc(CNX_NOMS[c.id])}</span>` : ''}</div></div>`).join('') : '<div class="empty">Aucune connexion enregistrée.</div>';
 }
 async function ouvrirConnexions() {
   const o = await call('connexions'); if (!o || !o.connexions) { toast(call.err === 'action' ? 'Script à redéployer pour l’historique' : 'Historique illisible pour l’instant'); return; }
-  CNX = o.connexions; $('cxNv').checked = false; cnxRender(); $('ovCnx').hidden = false;
+  CNX = o.connexions; const d = await donLire(['regl|appareils'], true); CNX_NOMS = (d && d['regl|appareils']) || {};
+  $('cxNv').checked = false; cnxRender(); $('ovCnx').hidden = false;
 }
 $('cxNv').onchange = cnxRender;
+// Nom d'un appareil (ex. « PC DOM ») : clic sur son n° ; enregistré dans le Google Sheet (onglet Données)
+$('cxList').addEventListener('click', e => { const b = e.target.closest('[data-app]'); if (!b) return;
+  CNX_ID = b.dataset.app; $('naIn').value = CNX_NOMS[CNX_ID] || ''; $('naT').textContent = 'Nom de l’appareil n° ' + CNX_ID.slice(0, 6); $('ovNomApp').hidden = false; setTimeout(() => $('naIn').focus(), 50); });
+function nomAppEnr(v) { v = String(v || '').trim().slice(0, 30); if (v) CNX_NOMS[CNX_ID] = v; else delete CNX_NOMS[CNX_ID];
+  donEcrire('regl|appareils', CNX_NOMS, true); $('ovNomApp').hidden = true; cnxRender(); toast(v ? 'Nom enregistré : ' + v : 'Nom effacé'); }
+$('naOk').onclick = () => nomAppEnr($('naIn').value);
+$('naEff').onclick = () => nomAppEnr('');
+$('naIn').onkeydown = e => { if (e.key === 'Enter') nomAppEnr($('naIn').value); };
 async function inscrireAppareil() {   // après une connexion par le code : cet appareil devient « de confiance »
   try { if (localStorage.getItem('tdb_appareil_ok') === '1') return; } catch (e) {}
   const o = await call('appareil', { appareil: appareilId(), nomApp: navigator.userAgent });
@@ -1895,7 +1917,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '09/12/2026 - 23h30';
+const VERSION_PAGE = '10/12/2026 - 08h15';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
