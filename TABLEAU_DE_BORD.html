@@ -68,6 +68,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #2563eb;outline-offse
 .switch b{font:700 19px/1 var(--fh);letter-spacing:.04em}
 .switch.autre.on{background:#16a34a} .switch.autre.off{background:#dc2626}
 .switch.autre{min-width:0;padding-right:12px} .switch.autre b{font-size:15px}
+.switch.autre.dim{opacity:.4}
 .gap{width:6px}
 .idt{font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 8px}
 .idt.badge{background:var(--green-bg);color:var(--green-ink)} .idt.autre{background:#fef3c7;color:#92400e} .idt.manuel{background:#ffedd5;color:#9a3412}
@@ -604,7 +605,10 @@ td.n{font-family:var(--fm);color:var(--muted)}
   #ovSet .set{grid-template-columns:minmax(0,1fr)}
   #ovSet .wfoot{gap:8px;padding:10px 12px}
   #ovSet .wfoot{justify-content:stretch}
-  #ovSet .wfoot .btn{padding:0 6px;white-space:nowrap;flex:1 1 auto;min-width:0;font-size:13.5px}
+  #ovSet .wfoot{flex-wrap:wrap}
+  #ovSet .wfoot .btn{padding:6px 8px;white-space:normal;line-height:1.15;flex:1 1 0;min-width:0;min-height:42px;height:auto;font-size:13.5px}
+  #ovSet .wfoot #btnRaz{flex:1 1 100%}
+  .wfoot{flex-wrap:wrap}.wfoot .btn{max-width:100%}
   #ovSet .wfoot .grow{display:none}
   .whead{padding:12px 14px} .wbody{padding:12px 14px}
   .wbody.ntbody{padding:0}   /* carnet : sans marge, sinon les lignes défilent visibles au-dessus et à gauche des en-têtes figés */
@@ -723,6 +727,7 @@ img.ph{object-fit:cover;border-radius:50%;flex:none;background:#e2e8f0}
     <span class="code b2" id="base2" aria-label="Base 2">—</span>
     <button type="button" class="switch unk" id="switch" aria-pressed="false"><span class="knob"></span><b id="swTitle">…</b></button>
     <button type="button" class="switch autre unk" id="swAutre" aria-pressed="false" title="Bouton « AUTRE » dans les tests"><span class="knob"></span><b>AUTRE</b></button>
+    <button type="button" class="switch autre unk" id="swBadge" aria-pressed="false" title="BADGE : identification seulement par carte, QR code Joliverie ou n° de badge"><span class="knob"></span><b>BADGE</b></button>
     <button type="button" class="bloqpill" id="btnBloq" hidden></button><button type="button" class="bloqpill on" id="btnForceOn" hidden></button><button type="button" class="bloqpill gris" id="btnJ" hidden>🔐 Journal</button>
     <span class="gap"></span>
     <button type="button" id="alarmBtn" title="Alerte" aria-label="Alerte">🚨</button>
@@ -1113,7 +1118,9 @@ function render() {
   // Interrupteur
   const sw = $('switch');
   const sa = $('swAutre');
-  sa.className = 'switch autre ' + (!S ? 'unk' : S.autre ? 'on' : 'off'); sa.setAttribute('aria-pressed', !!(S && S.autre));
+  sa.className = 'switch autre ' + (!S ? 'unk' : S.autre ? 'on' : 'off') + (S && S.badge ? ' dim' : ''); sa.setAttribute('aria-pressed', !!(S && S.autre));
+  sa.title = S && S.badge ? 'AUTRE est sans effet tant que BADGE est activé' : 'Bouton « AUTRE » dans les tests';
+  const sbg = $('swBadge'); sbg.className = 'switch autre ' + (!S ? 'unk' : S.badge ? 'on' : 'off'); sbg.setAttribute('aria-pressed', !!(S && S.badge));
   if (!S) { sw.className = 'switch unk'; $('swTitle').textContent = '…'; }
   else {
     sw.className = 'switch ' + (S.ouvert ? 'on' : 'off'); sw.setAttribute('aria-pressed', S.ouvert);
@@ -1712,6 +1719,11 @@ $('switch').onclick = async () => {
     await call('ouvert', { valeur: S.ouvert });
 };
 
+$('swBadge').onclick = async () => {
+  if (!S) { askLogin(''); return; }
+  S.badge = !S.badge; render();
+  await call('badgeSeul', { valeur: S.badge });
+};
 $('swAutre').onclick = async () => {
   if (!S) { askLogin(''); return; }
   S.autre = !S.autre; render();
@@ -1883,7 +1895,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '09/12/2026 - 17h45';
+const VERSION_PAGE = '09/12/2026 - 23h30';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
