@@ -200,6 +200,24 @@ footer{margin-top:26px;color:var(--muted);font-size:13px;font-weight:600}
 #mgType button[data-t=message]{--c:#b45309;--p:#fef3c7}
 .tagT.absence{background:#dc2626}.tagT.annulation{background:#7c3aed}.tagT.salle{background:#0284c7}.tagT.deplacement{background:#ea580c}.tagT.salle2{background:#0d9488}.tagT.special{background:#334155}.tagT.message{background:#b45309;color:#fff}
 @media (max-width:700px){#mgType{grid-template-columns:repeat(2,1fr)}#mgType button{font-size:14px!important;padding:10px 6px!important}}
+/* Historique des connexions (roue dentée) */
+#cxOv{background:rgba(20,18,30,.6);z-index:90;align-items:flex-start;overflow-y:auto}
+.cxw{background:#fff;border-radius:22px;width:min(760px,100%);margin:30px auto;padding:22px 24px}
+.cxTop{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 8px;font-weight:800;color:var(--muted);font-size:14px}
+.cxTop label{display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--ink)}.cxTop input{width:18px;height:18px;accent-color:#1d1b2e}
+.cxr{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:9px 6px;border-top:1px solid #eee9de}
+.cxr.nv{background:#fff4e0}
+.cxr .d{font-weight:900;font-variant-numeric:tabular-nums;line-height:1.2}.cxr .d small{display:block;font-weight:700;color:var(--muted)}
+.cxr .a{font-weight:800;min-width:0}.cxr .a small{display:block;color:var(--muted);font-weight:700;font-size:12.5px;overflow-wrap:anywhere}
+.cxr .b{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.cxbg{font-size:11px;font-weight:900;border-radius:6px;padding:2px 7px;white-space:nowrap;background:#eee9de;color:#3f3f46}
+.cxbg.nv{background:#f59e0b;color:#1b1b1f}.cxbg.moi{background:#2563eb;color:#fff}.cxbg.nom{background:#e0e7ff;color:#1e3a8a}
+.cxbg.moi.clig{animation:cxclig 1s steps(1) infinite}@keyframes cxclig{50%{opacity:.25}}
+.cxid{font:inherit;font-size:inherit;font-weight:900;color:#2563eb;background:none;border:none;padding:0;cursor:pointer;text-decoration:underline dotted;text-underline-offset:2px}
+.cxNom{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#f4f1ea;border-radius:14px;padding:10px 12px;margin:8px 0}
+.cxNom input{font:inherit;font-weight:800;font-size:16px;border:2px solid #d6d0c2;border-radius:10px;padding:8px 10px;flex:1;min-width:160px}
+.cxEmpty{padding:18px 6px;color:var(--muted);font-weight:700}
+@media (max-width:600px){.cxw{padding:16px 14px;margin:10px auto}.cxr{grid-template-columns:100px minmax(0,1fr)}.cxr .d{font-size:14.5px}.cxr .b{grid-column:1/-1;justify-content:flex-start}}
 /* Paramètres (roue dentée) */
 .nav button.gear{font-size:20px;line-height:1;padding:6px 10px;border-color:#d6d0c2}
 .nav button.gear:hover{background:#f4f1ea;color:var(--ink);border-color:var(--ink)}
@@ -286,7 +304,7 @@ footer{margin-top:26px;color:var(--muted);font-size:13px;font-weight:600}
 <div id="msgs"></div>
 <div id="now"></div>
 <div id="main"></div>
-<footer>Semaine A = semaine paire (numéro de semaine ISO), semaine B = semaine impaire. Vacances et jours fériés : zone B (Nantes), calendrier officiel 2026-2027. Source : EDT_Joliverie_2026-2027.xlsx. · Version du 09/12/2026 - 20h50</footer>
+<footer>Semaine A = semaine paire (numéro de semaine ISO), semaine B = semaine impaire. Vacances et jours fériés : zone B (Nantes), calendrier officiel 2026-2027. Source : EDT_Joliverie_2026-2027.xlsx. · Version du 11/12/2026 - 07h45</footer>
 </div>
 <div class="ov" id="mgOv"><div class="mg">
   <div class="mgHead"><h3>Gérer les changements</h3><button class="mgX" id="mgClose" aria-label="Fermer">✕</button></div>
@@ -346,6 +364,17 @@ footer{margin-top:26px;color:var(--muted);font-size:13px;font-weight:600}
   <div style="font-weight:700;color:var(--muted);font-size:14px">Cliquez sur un rond pour choisir une autre couleur. Les réglages sont enregistrés dans le Google Sheet.</div>
   <div id="regList"></div>
   <div class="mgActs"><button class="mgBtn" id="regSave">Enregistrer</button><button class="mgBtn ghost" id="regDef">Rétablir les couleurs d’origine</button><span class="mgStat" id="regStat"></span></div>
+  <div class="mgTitle" style="margin-top:26px">Historique des connexions</div>
+  <div style="font-weight:700;color:var(--muted);font-size:14px">Chaque ouverture de l’emploi du temps est notée (date, heure, appareil) dans le Google Sheet de l’EDT, onglet « Connexions ».</div>
+  <div class="mgActs"><button class="mgBtn ghost" id="cxBtn">🕘 Historique des connexions</button></div>
+</div></div>
+<div class="ov" id="cxOv"><div class="cxw">
+  <div class="mgHead"><h3>🕘 Historique des connexions</h3><button class="mgX" id="cxClose" aria-label="Fermer">✕</button></div>
+  <div id="cxLogin" class="mgLogin" style="display:none;margin:4px 0 12px"><label>Code secret<input type="password" id="cxMdp" autocomplete="off"></label><button class="mgBtn" id="cxLog">Valider</button><span class="mgStat" id="cxLogStat"></span></div>
+  <div class="cxTop"><span id="cxInfo"></span><label><input type="checkbox" id="cxNv"> Nouveaux appareils seulement</label></div>
+  <div id="cxNomBox" class="cxNom" style="display:none"><b id="cxNomT"></b><input id="cxNomIn" maxlength="30" placeholder="ex. : PC DOM, téléphone de Cécile…"><button class="mgBtn" id="cxNomOk">Enregistrer</button><button class="mgBtn ghost" id="cxNomEff">Effacer le nom</button></div>
+  <div style="font-weight:700;color:var(--muted);font-size:13px;margin-bottom:4px">Cliquez sur le n° d’un appareil pour lui donner un nom.</div>
+  <div id="cxList"></div>
 </div></div>
 <div class="ov" id="cdOv"><div class="cdLbl">Fin du cours</div><div class="cdNum" id="cdNum"></div></div>
 <script>
@@ -861,6 +890,38 @@ $("regSave").onclick=async()=>{if(!CODE){$("regLogin").style.display="";stat("re
     regDraft={};regOpen=null;regRender();stat("regStat","Enregistré ✓","ok")}
   catch(e){stat("regStat",e.message==="Failed to fetch"?"Impossible de joindre Google":e.message,"err")}
   $("regSave").disabled=false};
+
+// ===== Historique des connexions : une ligne à chaque ouverture (Google Sheet de l'EDT, onglet « Connexions ») =====
+function appId(){let id="";try{id=localStorage.getItem("tdb_appareil")||""}catch(e){}   // le même n° que dans le tableau de bord (même site)
+  if(!/^[A-Za-z0-9]{20,64}$/.test(id)){const a="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789",r=crypto.getRandomValues(new Uint8Array(32));id=Array.from(r,x=>a[x%62]).join("");try{localStorage.setItem("tdb_appareil",id)}catch(e){}}
+  return id}
+function appTxt(){const u=navigator.userAgent||"",t=navigator.maxTouchPoints>1;
+  const os=/iPad/.test(u)||(/Macintosh/.test(u)&&t)?"iPad":/iPhone/.test(u)?"iPhone":/Android/.test(u)?(/Mobile/.test(u)?"Téléphone Android":"Tablette Android"):/Windows/.test(u)?"PC Windows":/CrOS/.test(u)?"Chromebook":/Mac OS X/.test(u)?"Mac":/Linux/.test(u)?"Linux":"Appareil";
+  const nav=/Edg\//.test(u)?"Edge":/OPR\//.test(u)?"Opera":/Firefox\//.test(u)?"Firefox":/Chrome\//.test(u)?"Chrome":/Safari\//.test(u)?"Safari":"navigateur";return os+" · "+nav}
+setTimeout(()=>{api({action:"connexion",appareil:appId(),nav:appTxt(),ecran:screen.width+"×"+screen.height,mode:CODE?"code secret mémorisé":"consultation"}).catch(()=>{})},1500);
+let CX=[],CXN={},CXID="";
+function cxRender(){const moi=appId(),seuls=$("cxNv").checked,L=seuls?CX.filter(c=>c.nouveau):CX,na=new Set(CX.map(c=>c.id)).size;
+  $("cxInfo").textContent=CX.length+" connexion"+(CX.length>1?"s":"")+" · "+na+" appareil"+(na>1?"s":"")+(CX.length>=300?" (300 dernières)":"");
+  $("cxList").innerHTML=L.length?L.map(c=>`<div class="cxr${c.nouveau?" nv":""}"><div class="d">${esc(c.date)}<small>${esc(c.heure)}</small></div><div class="a">${esc(c.nav)}<small>${esc(c.ecran)} · <button type="button" class="cxid" data-app="${esc(c.id)}" title="Donner un nom à cet appareil">n° ${esc(c.court)}</button> · ${esc(c.mode)}</small></div><div class="b">${c.nouveau?'<span class="cxbg nv">NOUVEL APPAREIL</span>':""}${c.id===moi?`<span class="cxbg moi clig">${esc(CXN[c.id]||"cet appareil")}</span>`:CXN[c.id]?`<span class="cxbg nom">${esc(CXN[c.id])}</span>`:""}</div></div>`).join(""):'<div class="cxEmpty">Aucune connexion enregistrée.</div>'}
+function cxLoginShow(msg){$("cxLogin").style.display="";$("cxList").innerHTML="";$("cxInfo").textContent="";stat("cxLogStat",msg||"",msg?"err":"");setTimeout(()=>$("cxMdp").focus(),50)}
+async function cxCharger(){if(!CODE){cxLoginShow();return}
+  $("cxList").innerHTML='<div class="cxEmpty">Lecture du Google Sheet…</div>';
+  try{const j=await api({code:CODE,action:"connexions"});
+    if(!j.ok&&/code/i.test(j.erreur||"")){CODE="";try{localStorage.removeItem("edtCode")}catch(e){}cxLoginShow("Code secret à saisir (il a changé ?)");return}
+    if(!j.ok||!Array.isArray(j.connexions)){$("cxList").innerHTML='<div class="cxEmpty">'+(/inconnue/i.test(j.erreur||"")?"Le script de l’EDT doit être redéployé (version 2.1).":"Historique illisible pour l’instant : réessayez.")+'</div>';return}
+    $("cxLogin").style.display="none";CX=j.connexions;CXN=j.noms||{};cxRender()}
+  catch(e){$("cxList").innerHTML='<div class="cxEmpty">Impossible de joindre Google.</div>'}}
+$("cxBtn").onclick=()=>{$("cxNv").checked=false;$("cxNomBox").style.display="none";$("cxLogin").style.display="none";stat("cxLogStat","");$("cxOv").classList.add("show");cxCharger()};
+$("cxClose").onclick=()=>$("cxOv").classList.remove("show");
+$("cxNv").onchange=cxRender;
+$("cxLog").onclick=async()=>{const c=$("cxMdp").value.trim();if(!c)return;stat("cxLogStat","Vérification…");
+  try{const j=await api({code:c,action:"verifier"});if(j.ok){CODE=c;try{localStorage.setItem("edtCode",c)}catch(e){}$("cxMdp").value="";stat("cxLogStat","");cxCharger()}else stat("cxLogStat",j.erreur||"Code refusé","err")}
+  catch(e){stat("cxLogStat","Impossible de joindre Google","err")}};
+$("cxMdp").onkeydown=e=>{if(e.key==="Enter")$("cxLog").click()};
+$("cxList").onclick=e=>{const b=e.target.closest("[data-app]");if(!b)return;CXID=b.dataset.app;$("cxNomT").textContent="Nom de l’appareil n° "+CXID.slice(0,6)+" :";$("cxNomIn").value=CXN[CXID]||"";$("cxNomBox").style.display="";$("cxNomIn").focus()};
+async function cxNomEnr(v){v=String(v||"").trim().slice(0,30);if(v)CXN[CXID]=v;else delete CXN[CXID];$("cxNomBox").style.display="none";cxRender();
+  try{const j=await api({code:CODE,action:"nomAppareil",appareil:CXID,nom:v});if(j.ok&&j.noms){CXN=j.noms;cxRender()}else $("cxInfo").textContent="⚠️ Nom non enregistré"+(/inconnue/i.test(j.erreur||"")?" (script de l’EDT à redéployer)":"")}catch(e){$("cxInfo").textContent="⚠️ Nom non enregistré (Google ne répond pas)"}}
+$("cxNomOk").onclick=()=>cxNomEnr($("cxNomIn").value);$("cxNomEff").onclick=()=>cxNomEnr("");$("cxNomIn").onkeydown=e=>{if(e.key==="Enter")cxNomEnr($("cxNomIn").value)};
 
 loadSheet();setInterval(loadSheet,2*60*1000);
 render();
