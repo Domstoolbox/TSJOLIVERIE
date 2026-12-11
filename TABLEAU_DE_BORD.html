@@ -660,6 +660,10 @@ table.nt .acts button.ntmail{width:auto!important;padding:0 8px!important;backgr
 #thOv .tha button{border:0;background:#ccfbf1;color:#0f766e;font:700 14px var(--f);border-radius:10px;padding:0 14px;cursor:pointer;white-space:nowrap}
 #thOv .thlib{display:flex;flex-direction:column;gap:5px;margin-top:12px;font:700 13.5px var(--f);color:#334155}#thOv .thlib small{font-weight:500;color:#94a3b8}
 #thOv .thb{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}#thOv .thb button{border:0;border-radius:10px;padding:10px 16px;font:700 14px var(--f);cursor:pointer;background:#f1f5f9;color:#334155}#thOv .thb .go{background:#0f766e;color:#fff}
+.frRow{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;padding:10px 12px;margin:0 0 12px;border:1px solid #fecaca;background:#fff5f5;border-radius:14px}
+.frT{font:800 14px var(--f);color:#7f1d1d}.frB{display:inline-flex;border-radius:10px;overflow:hidden;border:1px solid #fca5a5}
+.frB button{border:0;background:#fff;color:#7f1d1d;font:800 15px var(--f);width:38px;height:34px;cursor:pointer;border-left:1px solid #fecaca}.frB button:first-child{border-left:0}
+.frB button.on{background:#dc2626;color:#fff}.frB button:disabled{opacity:.5;cursor:wait}.frI{flex-basis:100%;font:600 12.5px/1.35 var(--f);color:#64748b}
 #mlOv{position:fixed;inset:0;z-index:960;background:rgba(15,23,42,.55);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:14px}
 #mlOv .mlw{margin:auto 0;background:#fff;border-radius:18px;width:min(640px,100%);padding:18px;box-shadow:0 30px 80px rgba(0,0,0,.35);font-family:var(--f)}
 #mlOv h3{margin:0 0 10px;font:800 18px var(--fh);color:#1e3a8a}
@@ -842,6 +846,7 @@ img.ph{object-fit:cover;border-radius:50%;flex:none;background:#e2e8f0}
   <div class="win" role="dialog" aria-modal="true" aria-labelledby="stT">
     <div class="whead" style="background:linear-gradient(135deg,#1b1b1f,#3f3f46)"><h3 id="stT">Classes et élèves</h3><span class="ver" id="setVer"></span><button type="button" class="x" data-close aria-label="Fermer">✕</button></div>
     <div class="wbody">
+      <div class="frRow" id="frRow"><span class="frT">🛡️ Tentatives de fraude tolérées avant effacement</span><span class="frB" id="frB" role="group" aria-label="Tentatives de fraude tolérées"><button type="button" data-fr="0">0</button><button type="button" data-fr="1">1</button><button type="button" data-fr="2">2</button><button type="button" data-fr="3">3</button><button type="button" data-fr="4">4</button><button type="button" data-fr="5">5</button></span><small class="frI" id="frI"></small></div>
       <div class="set">
         <div class="tabs" id="setTabs"></div>
         <div id="setPane"></div>
@@ -1834,8 +1839,26 @@ const mailBad = v => !!String(v || '').trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$
 $('btnGear').onclick = async () => {
   if (!S) { askLogin(''); return; }
   if (!JOLI || Date.now() - JOLI_T > 120000) { await chargerJoli(true); if (!S) return; }   // badges Joliverie relus s'ils datent de plus de 2 min (sinon : ouverture immédiate)
-  draft = JSON.parse(JSON.stringify(S.classes)); draft.forEach(c => c.eleves.forEach(e => { e.joliverie = (JOLI && JOLI[joliCle(c.nom, e)]) || ''; })); curTab = 0; $('setInfo').textContent = ''; $('setVer').innerHTML = 'Page : ' + VERSION_PAGE + '<br>Script : ' + esc(S.version || 'ancienne version'); renderSet(); $('ovSet').hidden = false;
+  draft = JSON.parse(JSON.stringify(S.classes)); draft.forEach(c => c.eleves.forEach(e => { e.joliverie = (JOLI && JOLI[joliCle(c.nom, e)]) || ''; })); curTab = 0; $('setInfo').textContent = ''; $('setVer').innerHTML = 'Page : ' + VERSION_PAGE + '<br>Script : ' + esc(S.version || 'ancienne version'); frAff(); renderSet(); $('ovSet').hidden = false;
 };
+// ---------- Roue dentée : tentatives de fraude tolérées (même règle pour tous les tests, DS et certificats) ----------
+function frAff() {
+  const n = S && /^[0-5]$/.test(String(S.fraude)) ? +S.fraude : 3;
+  $('frB').querySelectorAll('[data-fr]').forEach(b => b.classList.toggle('on', +b.dataset.fr === n));
+  $('frI').textContent = !S || S.fraude == null ? 'Script à redéployer pour que ce réglage s’applique (3 par défaut).'
+    : n === 0 ? 'Aucun avertissement : la 1re tentative annule le test et efface toutes les réponses.'
+    : `${n} avertissement${n > 1 ? 's' : ''} (encart rouge, l’élève relance) ; la ${n + 1}e tentative annule et efface tout. S’applique à l’ouverture de chaque page.`;
+}
+$('frB').addEventListener('click', async e => {
+  const b = e.target.closest('[data-fr]'); if (!b || !S || S.fraude == null) return;
+  const v = +b.dataset.fr, avant = S.fraude; if (v === +avant) return;
+  S.fraude = v; frAff(); $('frB').querySelectorAll('button').forEach(x => x.disabled = true);
+  const o = await call('fraude', { valeur: v });
+  $('frB').querySelectorAll('button').forEach(x => x.disabled = false);
+  if (!o || !o.ok) { S.fraude = avant; toast('Réglage non enregistré : Google ne répond pas'); }
+  else toast(v === 0 ? 'Fraude : effacement dès la 1re tentative' : `Fraude : ${v} avertissement${v > 1 ? 's' : ''} avant effacement`);
+  frAff();
+});
 function renderSet() {
   $('setTabs').innerHTML = draft.map((c, i) => `<button type="button" class="tab ${i === curTab ? 'on' : ''}" data-t="${i}"><span>${esc(c.nom || 'Sans nom')}</span><small>${c.eleves.length}</small></button>`).join('') +
     '<button type="button" class="add" id="addCls">＋ Ajouter une classe</button><button type="button" class="cnxb" id="cnxBtn">🕘 Historique des connexions</button>';
@@ -1960,7 +1983,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '11/12/2026 - 19h40';
+const VERSION_PAGE = '11/12/2026 - 22h30';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');

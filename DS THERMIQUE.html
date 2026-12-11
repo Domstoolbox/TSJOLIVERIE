@@ -723,7 +723,7 @@ function attente4(txt) {
     </div>
   </div>
 
-  <footer class="foot"><span>Faire du camping avec un professeur de physique-chimie, c'est bien pratique !</span><span>Domstoolbox · Version du 04/12/2026 - 17h45</span></footer>
+  <footer class="foot"><span>Faire du camping avec un professeur de physique-chimie, c'est bien pratique !</span><span>Domstoolbox · Version du 11/12/2026 - 22h30</span></footer>
 </div>
 
 <script>
@@ -3791,11 +3791,14 @@ document.addEventListener('keydown', e => {
 // ===== Alarme en 3 avertissements (tests, certificats, DS) =====
 // Aux 3 premières alarmes : encart rouge + bouton « Relancer » (rien n'est effacé). À la 4e : l'alarme d'origine (tout est effacé).
 // Chaque alerte est envoyée au tableau de bord (« En direct ») et notée sur la copie (window.pfAlertes).
+// Tentatives de fraude tolérées avant effacement : réglées dans la roue dentée du tableau de bord (0 à 5), reçues du script à l'ouverture ; 3 par défaut
+window.pfFraudeSet = v => { v = parseInt(v, 10); if (v >= 0 && v <= 5) { window.PF_MAX = v; try { localStorage.setItem('pf_fraude', String(v)); } catch (e) {} } };
+window.pfMax = () => { if (window.PF_MAX == null) { let v = null; try { v = localStorage.getItem('pf_fraude'); } catch (e) {} window.PF_MAX = v !== null && /^[0-5]$/.test(v) ? +v : 3; } return window.PF_MAX; };
 window.pfAlertes = window.pfAlertes || [];
 window.pfAlertesTxt = () => (window.pfAlertes || []).map(a => a.r + (a.h ? ' (' + a.h + ')' : '')).join(' ; ');
 window.pfAvert = (raison, relancer) => {
-  const L = window.pfAlertes;
-  if (L.filter(a => !a.av).length >= 3 || typeof relancer !== 'function') return false;   // av : alertes d'avant une reprise (DS 001), notées mais non comptées
+  const L = window.pfAlertes, M = window.pfMax();
+  if (L.filter(a => !a.av).length >= M || typeof relancer !== 'function') return false;   // av : alertes d'avant une reprise (DS 001), notées mais non comptées
   L.push({ r: String(raison || 'Alarme'), h: new Date().toLocaleTimeString('fr-FR').slice(0, 5) });
   const n = L.filter(a => !a.av).length, NOMP = typeof ID_TEST !== 'undefined' ? ID_TEST : window.ID_TEST || '';
   const quoi = /^DS /i.test(NOMP) ? 'le DS' : /^CERTIFICAT/i.test(NOMP) ? 'le certificat' : 'le test';
@@ -3809,7 +3812,7 @@ window.pfAvert = (raison, relancer) => {
   const o = document.createElement('div'); o.id = 'pfAv'; o.setAttribute('role', 'alertdialog'); o.setAttribute('aria-modal', 'true');
   o.innerHTML = `<h1>⚠️ TENTATIVE DE FRAUDE DÉTECTÉE</h1><p class="pfav-r"></p>
     <p class="pfav-i">${envoye ? 'Ton enseignant a été informé de cette alerte.' : 'Cette alerte est notée sur ta copie : ton enseignant la verra.'}</p>
-    <p class="pfav-n">${n < 3 ? `Alerte ${n} sur 3. Tu peux reprendre là où tu en étais. Après 3 alertes, la suivante annulera ${quoi} et effacera toutes tes réponses.` : `Alerte 3 sur 3 : dernier avertissement ! À la prochaine alerte, ${quoi} sera annulé et toutes tes réponses seront effacées.`}</p>
+    <p class="pfav-n">${n < M ? `Alerte ${n} sur ${M}. Tu peux reprendre là où tu en étais. Après ${M} alerte${M > 1 ? 's' : ''}, la suivante annulera ${quoi} et effacera toutes tes réponses.` : `Alerte ${M} sur ${M} : dernier avertissement ! À la prochaine alerte, ${quoi} sera annulé et toutes tes réponses seront effacées.`}</p>
     <button type="button">Relancer ${quoi}</button><p class="pfav-m"></p>`;
   o.querySelector('.pfav-r').textContent = String(raison || '');
   o.querySelector('button').onclick = () => {
@@ -4053,7 +4056,7 @@ window.pfAvert = (raison, relancer) => {
       try { const o = await idCall({ action: 'ramasserTest', jeton, test: NOM }); suiviAff(o); m.textContent = o && o.ok ? (o.ramasses ? o.ramasses + ' copie(s) seront validées dans les 10 s (téléphones avec Internet).' : 'Personne en cours.') : 'Refusé'; m.style.color = '#166534'; }
       catch (x) { m.textContent = 'Pas de réponse (Internet ?)'; m.style.color = '#b91c1c'; }
     };
-    { const n0 = SEQ; idCall({ action: 'libreEtat', test: NOM }).then(o => { if (n0 === SEQ) etatLibre(o); }).catch(() => { if (n0 === SEQ) etatLibre(null); }); }   // ignoré si un réglage a été fait entre-temps
+    { const n0 = SEQ; idCall({ action: 'libreEtat', test: NOM }).then(o => { if (o) window.pfFraudeSet(o.fraude); if (n0 === SEQ) etatLibre(o); }).catch(() => { if (n0 === SEQ) etatLibre(null); }); }   // ignoré si un réglage a été fait entre-temps
     suivre(); clearInterval(SUIVI); SUIVI = setInterval(() => { if (!document.getElementById('pfOv')) { clearInterval(SUIVI); return; } suivre(); }, 10000);
   }
   if (location.hash === '#essai') {
@@ -4089,7 +4092,7 @@ window.pfAvert = (raison, relancer) => {
     const visible = () => TYPE === 'test' ? !G.hidden && !(typeof codeValidated !== 'undefined' && codeValidated) : document.body.classList.contains('need-code');
     const aff = v => { G.classList.toggle('pf-libre', v); if (v) sous.innerHTML = T_LIBRE; else sous.textContent = T_CODE; };
     const verif = async () => {
-      try { if (!visible() || navigator.onLine === false) return; const o = await idCall({ action: 'libreEtat', test: NOM }); if (o && o.ok) aff(!!o.ouvert); } catch (e) {}
+      try { if (!visible() || navigator.onLine === false) return; const o = await idCall({ action: 'libreEtat', test: NOM }); if (o) window.pfFraudeSet(o.fraude); if (o && o.ok) aff(!!o.ouvert); } catch (e) {}
       finally { if (!window.pfInitOk) { window.pfInitOk = true; window.dispatchEvent(new Event('pf-init')); } }   // 1re réponse reçue : fin de « Initialisation en cours… »
     };
     setTimeout(verif, 300); setInterval(verif, 30000);
@@ -4098,6 +4101,7 @@ window.pfAvert = (raison, relancer) => {
     MSG('Vérification…', true);
     const att = (t, pr) => window.attenteReelle ? window.attenteReelle(t, pr) : pr;   // encart d'attente (si la page l'a)
     let o = null; try { o = await att(TYPE === 'ds' ? 'Ouverture du DS…' : TYPE === 'cert' ? 'Ouverture du certificat…' : 'Ouverture du test…', idCall({ action: 'libreEtat', test: NOM })); } catch (e) {}
+    if (o) window.pfFraudeSet(o.fraude);
     if (o && o.ok && o.ouvert) { MSGOFF(); window.__libre = true; window.__codeInterne = B2() + (/^[ABC]W?X?$/.test(o.niveau || '') ? (TYPE === 'ds' ? o.niveau : o.niveau.replace('X', '')) : 'AW'); BTN().click(); }
     else MSG(o && o.ok && o.acces === false ? (TYPE === 'ds' ? 'Ce DS' : TYPE === 'cert' ? 'Ce certificat' : 'Ce test') + ' n’est pas ouvert pour le moment.' : o ? 'Entre le code d’accès donné par ton professeur.' : 'Entre le code d’accès (ou vérifie ta connexion Internet).', false);
   };
