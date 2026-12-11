@@ -1833,7 +1833,7 @@ let draft = null, curTab = 0;
 const mailBad = v => !!String(v || '').trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(v).trim());
 $('btnGear').onclick = async () => {
   if (!S) { askLogin(''); return; }
-  await chargerJoli(true); if (!S) return;   // badges Joliverie relus (peut-être complétés sur un autre poste)
+  if (!JOLI || Date.now() - JOLI_T > 120000) { await chargerJoli(true); if (!S) return; }   // badges Joliverie relus s'ils datent de plus de 2 min (sinon : ouverture immédiate)
   draft = JSON.parse(JSON.stringify(S.classes)); draft.forEach(c => c.eleves.forEach(e => { e.joliverie = (JOLI && JOLI[joliCle(c.nom, e)]) || ''; })); curTab = 0; $('setInfo').textContent = ''; $('setVer').innerHTML = 'Page : ' + VERSION_PAGE + '<br>Script : ' + esc(S.version || 'ancienne version'); renderSet(); $('ovSet').hidden = false;
 };
 function renderSet() {
@@ -1875,7 +1875,7 @@ const JOLI_K = 'regl|joliverie';   // le script n'accepte que les clés appr|, o
 let JOLI = null, JOLI_T = 0, JOCAM = null;   // JOLI = { 'classe|nom|prénom': code } ; null = pas encore lu
 const joliCle = (classe, e) => String(classe).trim() + '|' + cleNom(e.nom, e.prenom);
 async function chargerJoli(frais) {
-  if (!S || (!frais && Date.now() - JOLI_T < 240000)) return; JOLI_T = Date.now();
+  if (!S || (!frais && Date.now() - JOLI_T < 75000)) return; JOLI_T = Date.now();
   if (frais) delete DON_CACHE[JOLI_K];
   const D = await donLire([JOLI_K], !frais); if (D) JOLI = D[JOLI_K] || {}; else if (frais) JOLI = null;   // lecture impossible : champs grisés, rien ne sera écrasé
 }
@@ -1960,7 +1960,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '11/12/2026 - 11h40';
+const VERSION_PAGE = '11/12/2026 - 19h40';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
