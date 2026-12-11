@@ -1018,7 +1018,10 @@ async function call(action, extra) {
       return null;
     }
     if (o.liste) { setSync('ok', '' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })); return o; }   // recherche de copies
-    const perime = lecture ? (MODIFS_EN_COURS > 0 || seq < DERNIERE_MODIF) : seq < DERNIERE_MODIF;
+    // Réponse « périmée » : une modification est partie pendant la lecture. Mais au lancement (S vide), il n'y a rien à protéger :
+    // on affiche quand même la réponse (avant : elle était jetée et « Le Google Sheet ne répond pas » s'affichait à tort).
+    const perime = !S && action === 'admin' ? false : lecture ? (MODIFS_EN_COURS > 0 || seq < DERNIERE_MODIF) : seq < DERNIERE_MODIF;
+    if (perime && action === 'admin') console.info('Tableau de bord : lecture ignorée (une modification était en cours)');
     if (!perime) { (o.classes || []).forEach(c => triEleves(c.eleves)); S = o; render(); }
     if (S && FIND_DEMANDE) { const q = FIND_DEMANDE; FIND_DEMANDE = ''; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} setTimeout(() => ouvrirFind(q), 0); }
     if (window.apFusion && o.appels) window.apFusion(o.appels);
@@ -1957,7 +1960,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '10/12/2026 - 17h55';
+const VERSION_PAGE = '10/12/2026 - 21h40';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
@@ -4040,7 +4043,7 @@ async function demarrer() {
   try {
     for (let i = 0; i < 5 && mdp && !S; i++) {
       if (i && att) att.firstChild.textContent = 'Connexion… (nouvel essai ' + (i + 1) + '/5)';
-      call.detail = ''; const o = await call('admin', { sansAttente: 1 }); if (o || !mdp || call.err === 'mdp') break;
+      call.detail = ''; const o = await call('admin', { sansAttente: 1 }); if (S || !mdp || call.err === 'mdp') break;
       if (call.detail) console.warn('Tableau de bord : essai ' + (i + 1) + '/5 sans réponse —', call.detail);
       await new Promise(r => setTimeout(r, [2000, 4000, 6000, 8000][i] || 8000));
     }
