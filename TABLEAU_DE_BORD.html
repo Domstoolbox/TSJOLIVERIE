@@ -1960,7 +1960,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '11/12/2026 - 10h35';
+const VERSION_PAGE = '11/12/2026 - 11h40';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
@@ -4065,10 +4065,17 @@ async function pageDeGarde(doc, R, StandardFonts, rgb) {
     for (let c = 1; c <= n; c++) { const r = Math.ceil(n / c), w = (W - gap * (c - 1)) / c, h = (H - gap * (r - 1)) / r, sc = Math.min(w / 2.6, h); if (!best || sc > best.sc) best = { c, r, h, sc }; }
     G.style.gridTemplateColumns = `repeat(${best.c},minmax(0,1fr))`; G.style.gridAutoRows = Math.floor(best.h) + 'px';
     T.forEach(t => t.querySelectorAll('small').forEach(x => { x.style.display = ''; if (x.classList.contains('plus')) x.remove(); }));
-    const coupe = t => [...t.querySelectorAll(':scope > b, :scope > span')].some(x => x.scrollWidth > x.clientWidth + 1);   // nom ou prénom coupé
-    const trop = () => T.some(t => coupe(t) || (t.querySelectorAll('small').length <= 3 && t.scrollHeight > t.clientHeight + 1));   // une tuile très chargée ne fait pas rapetisser toute la classe : elle aura « +n »
-    let z = Math.max(1, Math.min(2.4, best.h / 62)); G.style.setProperty('--z', z);
-    while (z > .85 && trop()) { z -= 0.05; G.style.setProperty('--z', z); }
+    const coupe = t => [...t.querySelectorAll(':scope > b, :scope > span')].some(x => x.scrollWidth > x.clientWidth + 1 || (x.tagName === 'B' && x.offsetHeight > parseFloat(getComputedStyle(x).fontSize) * 2.45));   // mot coupé ou nom sur plus de 2 lignes
+    const trop = () => T.some(t => coupe(t) || (t.querySelectorAll('small').length <= 1 && t.scrollHeight > t.clientHeight + 1));   // une tuile très chargée ne fait pas rapetisser toute la classe : elle aura « +n »
+    const wc = (W - gap * (best.c - 1)) / best.c;
+    // photo : toute la hauteur de la tuile, au plus 36 % de sa largeur ; si les noms deviennent trop petits, la photo rétrécit un peu
+    const zMax = Math.max(1, Math.min(2.4, best.h / 62)); let z = zMax;
+    for (const fr of [.36, .31, .27]) {
+      G.style.setProperty('--ph', Math.round(Math.max(36, Math.min(best.h - 16, wc * fr))) + 'px');
+      z = zMax; G.style.setProperty('--z', z);
+      while (z > .85 && trop()) { z -= 0.05; G.style.setProperty('--z', z); }
+      if (z >= Math.min(1.15, zMax)) break;
+    }
     T.forEach(t => {                                         // encore trop : on garde les derniers tests et on affiche « +n »
       const L = [...t.querySelectorAll('small')]; let k = 0;
       while (t.scrollHeight > t.clientHeight + 1 && k < L.length) { L[k++].style.display = 'none';
@@ -4077,7 +4084,7 @@ async function pageDeGarde(doc, R, StandardFonts, rgb) {
     });
   }
   function on() { ov.classList.add('fs'); const r = ov.requestFullscreen && ov.requestFullscreen(); if (r && r.catch) r.catch(() => {}); setTimeout(fit, 60); }
-  function off() { ov.classList.remove('fs'); G.style.gridTemplateColumns = G.style.gridAutoRows = ''; G.style.removeProperty('--z');
+  function off() { ov.classList.remove('fs'); G.style.gridTemplateColumns = G.style.gridAutoRows = ''; G.style.removeProperty('--z'); G.style.removeProperty('--ph');
     G.querySelectorAll('small').forEach(x => { x.style.display = ''; if (x.classList.contains('plus')) x.remove(); });
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
   $('clFs').onclick = () => ov.classList.contains('fs') ? off() : on();
@@ -4663,6 +4670,15 @@ body:has(#mlBg) #fpAtt{bottom:96px}
 .stu .ph,.apt .ph{top:10px;transform:none}
 #ovClass.fs .stu .ph{top:.55em}
 #ovClass.fs .stu b,#ovClass.fs .stu span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;-webkit-line-clamp:unset;min-width:0;max-width:100%}
+/* plein écran : grande photo à gauche, nom et étiquettes à droite, tout calé en haut (jamais coupé) */
+#ovClass.fs .stu{display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:min-content;align-content:start;justify-items:start;row-gap:.12em}
+#ovClass.fs .stu.hasph{padding-left:calc(var(--ph,48px) + 1.15em)!important}
+#ovClass.fs .stu > *{max-width:100%}
+#ovClass.fs .stu b,#ovClass.fs .stu span{justify-self:stretch}
+#ovClass.fs .stu b{white-space:normal;word-break:keep-all;overflow-wrap:normal;line-height:1.15;text-overflow:clip}   /* un nom composé peut passer sur 2 lignes, jamais coupé au milieu d'un mot */
+#ovClass.fs .stu .ph{position:absolute;left:.55em;top:.55em;transform:none;width:var(--ph,48px);height:var(--ph,48px);border-radius:12%;object-fit:cover;align-self:start;box-shadow:0 0 0 2px rgba(255,255,255,.85)}
+#ovClass.fs .stu .ph.noph{font-size:calc(var(--ph,48px) * .42)}
+#ovClass.fs .stu .gb{position:absolute;top:.45em;right:.5em}
 #ovAp .apgr{grid-auto-rows:1fr;align-items:stretch}@media (max-width:760px){#ovAp .apgr{grid-auto-rows:auto}}#ovAp .apt span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ovAp .apt b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .stu .noph,.apt .noph{display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(255,255,255,.22);color:#fff;font:800 17px var(--fh)}
 #mlBg{position:fixed;right:16px;bottom:16px;z-index:940;width:min(360px,calc(100vw - 32px));background:#fff;border-radius:14px;box-shadow:0 14px 40px rgba(15,23,42,.28);padding:10px 14px;font:600 13.5px var(--f);color:#0f172a}
