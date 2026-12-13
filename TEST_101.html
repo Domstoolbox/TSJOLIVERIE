@@ -479,7 +479,7 @@ function attente4(txt) {
     <div class="res ko" id="codeMsg" hidden style="background:#fde8e6;color:#b42318;margin-top:10px;max-width:300px;margin-left:auto;margin-right:auto;">Code incorrect.</div>
   </div>
 
-  <div id="codeCredit">By Domstoolbox pour La Joliverie<br><small>Version du 11/12/2026 - 22h30</small></div>
+  <div id="codeCredit">By Domstoolbox pour La Joliverie<br><small>Version du 13/12/2026 - 09h30</small></div>
 
   <div id="idwarning" hidden>
     <div id="idStep"></div>
@@ -1564,7 +1564,7 @@ function numRender(i) {
   const v = inp.value.replace(/,/g, '.').replace(/e/g, 'E'), iE = v.indexOf('E');
   const cval = row.querySelector('.cval'), pv = row.querySelector('.numprev');
   const mant = (iE < 0 ? v : v.slice(0, iE)).replace('-', '−');
-  if (!v) cval.innerHTML = '<span class="ph">Touche les chiffres ci-dessous</span>';
+  if (!v) cval.innerHTML = '<span class="ph"></span>';
   else if (iE < 0) cval.textContent = mant;
   else { const ex = v.slice(iE + 1).replace('-', '−'); cval.innerHTML = (mant || '') + ' × 10<sup>' + (/\d/.test(ex) ? ex : ex + '<span class="box"></span>') + '</sup>'; }
   pv.classList.remove('warn');
@@ -2132,7 +2132,7 @@ function startTest(n) {
   RES.length = 0;
   quiz.innerHTML = '';
   Q.forEach((q, i) => {
-    let body = isNumQ(q) ? `<div class="numrow calcin" data-i="${i}"><div class="cdisp" tabindex="0" role="textbox" aria-label="Réponse" onkeydown="numKeydown(event, ${i})"><span class="cval"><span class="ph">Touche les chiffres ci-dessous</span></span>${q.u ? `<span class="cunit">${q.u}</span>` : ''}</div><input type="text" class="numans plain" name="q${i}" data-sig="3" tabindex="-1" aria-hidden="true"><p class="numprev">&nbsp;</p><div class="numpad" onpointerdown="event.preventDefault()">${NUMPAD_KEYS.map(([k, c]) => `<button type="button" class="${c || ''}" onclick="numKey(${i}, '${k}')">${k}</button>`).join('')}</div><p class="numhelp">Exemple : 9,876 × 10<sup>−4</sup> → tape 9.876 puis ×10ˣ puis (−) puis 4</p></div>` : q.o.map((o, j) => `<div class="optrow"><label class="opt"><input type="${isMultiQ(q) ? 'checkbox' : 'radio'}"${isMultiQ(q) ? ' class="mq"' : ''} name="q${i}" value="${j}" onchange="testStarted=true;markAnswerStart()">${String.fromCharCode(65 + j)} : ${o}</label>${TTS_OK ? `<button type="button" class="tts sm" aria-label="Lire la réponse ${String.fromCharCode(65 + j)}" title="Lire la réponse" onclick="speakOption(this)">${TTS_ICON}</button>` : ''}</div>`).join("");
+    let body = isNumQ(q) ? `<div class="numrow calcin" data-i="${i}"><div class="cdisp" tabindex="0" role="textbox" aria-label="Réponse" onkeydown="numKeydown(event, ${i})"><span class="cval"><span class="ph"></span></span>${q.u ? `<span class="cunit">${q.u}</span>` : ''}</div><input type="text" class="numans plain" name="q${i}" data-sig="3" tabindex="-1" aria-hidden="true"><p class="numprev">&nbsp;</p><div class="numpad" onpointerdown="event.preventDefault()">${NUMPAD_KEYS.map(([k, c]) => `<button type="button" class="${c || ''}" onclick="numKey(${i}, '${k}')">${k}</button>`).join('')}</div><p class="numhelp">Exemple : 9,876 × 10<sup>−4</sup> → tape 9.876 puis ×10ˣ puis (−) puis 4</p></div>` : q.o.map((o, j) => `<div class="optrow"><label class="opt"><input type="${isMultiQ(q) ? 'checkbox' : 'radio'}"${isMultiQ(q) ? ' class="mq"' : ''} name="q${i}" value="${j}" onchange="testStarted=true;markAnswerStart()">${String.fromCharCode(65 + j)} : ${o}</label>${TTS_OK ? `<button type="button" class="tts sm" aria-label="Lire la réponse ${String.fromCharCode(65 + j)}" title="Lire la réponse" onclick="speakOption(this)">${TTS_ICON}</button>` : ''}</div>`).join("");
     quiz.insertAdjacentHTML('beforeend', `<section class="q" data-i="${i}"><h2><span class="n">${String(i + 1).padStart(2, '0')}</span><span>${noBreak(q.t)}${q.img ? `<img class="qimg" src="${q.img}" alt="Graphiques du document" draggable="false">` : ''}</span>${TTS_OK ? `<button type="button" class="tts" aria-label="Lire la question à voix haute" title="Lire la question" onclick="speakQuestion(${i}, this)">${TTS_ICON}</button>` : ''}${q.calc === false ? '' : `<button type="button" class="calcbtn" aria-label="Ouvrir la calculatrice" title="Calculatrice" onclick="openCalc(${i}, this)">${CALC_ICON}</button>`}</h2>${body}<div class="res" id="r${i}" hidden></div></section>`);
   });
   showQ(0);

@@ -613,7 +613,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     </div>
   </div>
 
-  <footer class="foot"><span>Avant de calculer, convertis dans les unités légales !</span><span>Domstoolbox · Version du 19/11/2026 - 09h20</span></footer>
+  <footer class="foot"><span>Avant de calculer, convertis dans les unités légales !</span><span>Domstoolbox · Version du 13/12/2026 - 09h30</span></footer>
 </div>
 
 <script>
@@ -2414,7 +2414,7 @@ body.locked #npad{display:none!important}
     const v = window.ficheRaw ? window.ficheRaw(cur.value) : cur.value, iE = v.indexOf('E');
     const cval = pad.querySelector('.cval'), pv = pad.querySelector('.numprev');
     pv.classList.remove('warn');
-    if (!v) { cval.innerHTML = '<span class="ph">Touche les chiffres ci-dessous</span>'; pv.innerHTML = sig ? 'Réponse avec <b>' + sig + ' chiffres significatifs</b>' : '&nbsp;'; return; }
+    if (!v) { cval.innerHTML = '<span class="ph"></span>'; pv.innerHTML = sig ? 'Réponse avec <b>' + sig + ' chiffres significatifs</b>' : '&nbsp;'; return; }
     if (iE >= 0 && !/\d$/.test(v)) { cval.innerHTML = typed(v); pv.classList.add('warn'); pv.textContent = 'Tape l’exposant de la puissance de 10'; return; }
     const x = readNum(v);
     if (x === null || !sig) { cval.innerHTML = typed(v); pv.innerHTML = '&nbsp;'; return; }
