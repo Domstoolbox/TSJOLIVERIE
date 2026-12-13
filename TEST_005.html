@@ -455,7 +455,7 @@ function attente4(txt) {
     <div class="res ko" id="codeMsg" hidden style="background:#fde8e6;color:#b42318;margin-top:10px;max-width:300px;margin-left:auto;margin-right:auto;">Code incorrect.</div>
   </div>
 
-  <div id="codeCredit">By Domstoolbox pour La Joliverie<br><small>Version du 11/12/2026 - 22h30</small></div>
+  <div id="codeCredit">By Domstoolbox pour La Joliverie<br><small>Version du 13/12/2026 - 10h45</small></div>
 
   <div id="idwarning" hidden>
     <div id="idStep"></div>
@@ -3137,14 +3137,14 @@ document.getElementById('idStep').addEventListener('click', e => {
   if (t.dataset.autre) { if (IDENT.autre) idManuel(true); else idStop(ID_REFUS); return; }
   if (t.dataset.c) { IDENT.classe = t.dataset.c; if (IDENT.fermees.includes(IDENT.classe)) idStop(ID_REFUS); else idBadge(); return; }
   if (t.id === 'idBack') { IDENT.classes.length ? idClasses() : idManuel(); return; }
-  if (t.id === 'idYes') { idValide(IDENT.who.nom, IDENT.who.prenom, IDENT.who.classe, 'badge'); return; }
+  if (t.id === 'idYes') { pfDejaFait(IDENT.who.nom, IDENT.who.prenom, IDENT.who.classe, () => idValide(IDENT.who.nom, IDENT.who.prenom, IDENT.who.classe, 'badge')); return; }
   if (t.id === 'idNo') { IDENT.who = null; if (IDENT.parScan) { IDENT.parScan = false; idClasses(); } else idBadge(); return; }
   if (t.id === 'idManOk') {
     const v = id => (document.getElementById(id).value || '').trim().replace(/\s+/g, ' ');
     const vide = ['idNom', 'idPre', 'idCls'].filter(id => !v(id));
     document.querySelectorAll('.idform input').forEach(i => i.classList.toggle('err', vide.includes(i.id)));
     if (vide.length) return;
-    idValide(v('idNom'), v('idPre'), v('idCls').toUpperCase(), IDENT.mode);
+    { const a = [v('idNom'), v('idPre'), v('idCls').toUpperCase()]; pfDejaFait(a[0], a[1], a[2], () => idValide(a[0], a[1], a[2], IDENT.mode)); }
   }
 });
 // Clavier de l'ordinateur : chiffres et effacement pour le badge, Entrée pour valider
@@ -3953,5 +3953,49 @@ window.pfAvert = (raison, relancer) => {
   };
 })();
 </script>
+<!-- DEJA FAIT : début -->
+<style>
+#idwarning .pfdj{gap:12px}
+#idwarning .pfdjT{font-size:clamp(1.25rem,4.2vw,1.6rem);font-weight:800;color:#0f172a;text-align:center}
+#idwarning .pfdjL{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;width:min(100%,520px);max-height:min(38vh,300px);overflow:auto}
+#idwarning .pfdjL li{display:flex;align-items:center;gap:10px;background:#f1f5f9;border-radius:12px;padding:9px 14px;font-size:clamp(1rem,3.4vw,1.15rem);color:#334155}
+#idwarning .pfdjL li span{flex:1;min-width:0;text-align:left}
+#idwarning .pfdjL li b{flex:none;font-size:clamp(1.1rem,3.8vw,1.3rem);color:#0f172a;white-space:nowrap}
+#idwarning .pfdjL li i{font-style:normal;font-weight:700;color:#6f42c1}
+#idwarning .pfdjQ{font-size:clamp(1.15rem,3.8vw,1.4rem);font-weight:800;color:#0f172a;margin-top:4px}
+</style>
+<script>
+// Élève identifié : s'il a déjà fait ce test (certificat, DS), fenêtre avec tous ses passages (date, heure, note)
+// et « Veux-tu le refaire ? ». ✗ : retour à l'écran du code d'accès, rien n'est envoyé. ✓ : le test continue.
+// Pas de fenêtre sans réseau, en reprise de DS, ou si le Google Sheet ne répond pas dans les 5 s.
+const pfIdCtxGlobal = () => ({ IDENT, idShow, idCall, idEsc, ID_SVG, idRetourCode, ID_TEST });
+window.pfDejaFait = async (nom, prenom, classe, suite) => {
+  let o = null, C = null;
+  try {   // certificats et DS : identification dans un bloc privé, donnée par pfIdCtx ; tests : variables globales
+    C = (window.pfIdCtx || pfIdCtxGlobal)();
+    if (window.DS_REPRISE || !navigator.onLine || !C.IDENT.code) { suite(); return; }
+    o = await attenteReelle('Recherche de tes résultats…', Promise.race([
+      C.idCall({ action: 'dejaFait', code: C.IDENT.code, nom, prenom, classe }).catch(() => null),
+      new Promise(r => setTimeout(() => r(null), 5000))]));
+  } catch (e) { o = null; }
+  const L = o && o.ok && Array.isArray(o.copies) ? o.copies : [];
+  if (!L.length) { suite(); return; }
+  const { IDENT, idShow, idEsc, ID_SVG, idRetourCode, ID_TEST } = C;
+  const quoi = /^CERTIFICAT/i.test(ID_TEST) ? 'ce certificat' : /^DS /i.test(ID_TEST) ? 'ce DS' : 'ce test';
+  const h = t => { const m = /^(\d{1,2}):(\d{2})/.exec(t || ''); return m ? ` à ${+m[1]}h${m[2]}` : ''; };
+  const parts = n => n ? (n === 1 ? ' <i>(partie 1 envoyée)</i>' : ` <i>(parties ${Array.from({ length: n }, (_, i) => i + 1).join(', ').replace(/, (\d+)$/, ' et $1')} envoyées)</i>`) : '';
+  const li = L.map(c => `<li><span>Le ${idEsc(c.date || '?')}${h(c.heure)}${parts(+c.parties || 0)}</span><b>${idEsc(String(c.note || '').replace(/\s*\/\s*/, ' / ') || '—')}</b></li>`).join('');
+  idShow('deja', `<div class="idcard pfdj">
+    <div class="pfdjT">Tu as déjà fait ${quoi}${L.length > 1 ? ` ${L.length} fois` : ''}</div>
+    <ul class="pfdjL">${li}</ul>
+    <div class="pfdjQ">Veux-tu le refaire ?</div>
+    <div class="idact"><button type="button" class="idround no" id="pfdjNon" aria-label="Non">${ID_SVG.no}</button><button type="button" class="idround ok" id="pfdjOui" aria-label="Oui">${ID_SVG.ok}</button></div></div>`);
+  const L2 = document.querySelector('#idwarning .pfdjL'); if (L2) L2.scrollTop = L2.scrollHeight;   // le plus récent visible
+  document.getElementById('pfdjOui').addEventListener('click', e => { e.stopPropagation(); suite(); });
+  document.getElementById('pfdjNon').addEventListener('click', e => { e.stopPropagation(); IDENT.step = 'stop'; idRetourCode(); });
+  try { document.getElementById('pfdjOui').focus(); } catch (e) {}
+};
+</script>
+<!-- DEJA FAIT : fin -->
 </body>
 </html>
