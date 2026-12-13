@@ -636,7 +636,9 @@ td.n{font-family:var(--fm);color:var(--muted)}
 #ovClass.fs .stu b{font-size:1.05em}#ovClass.fs .stu span{font-size:1em}
 #ovClass.fs .stu small{font-size:.88em;margin-top:.25em}#ovClass.fs .stu .stap{font-size:.8em}
 #ovClass.fs .stu .gb{width:1.7em;height:1.7em;font-size:1em;line-height:1.7em}#ovClass.fs .stu b{padding-right:2em}
-#ovClass.fs .stu small.plus{background:rgba(255,255,255,.75);color:#334155}
+#ovClass.fs .stu small .qd{font-style:normal;font-weight:600;opacity:.75}.stu small .hn{font-style:normal;font-weight:900}
+.stu small.hist{font-size:.92em}.stu small .hw,.stu small .hw i{font-style:normal;white-space:nowrap}
+.stu small.plus{background:rgba(255,255,255,.75);color:#334155}
 #cfOv{position:fixed;inset:0;z-index:20000;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;animation:cfin .12s ease-out}
 #cfOv .cfw{background:#fff;border-radius:18px;padding:22px 26px 18px;width:min(380px,92vw);text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.35)}
 #cfOv .cfw>svg{width:44px;height:44px;fill:none;stroke:#dc2626;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;background:#fee2e2;border-radius:50%;padding:10px;box-sizing:content-box}
@@ -1810,20 +1812,41 @@ $('classes').addEventListener('click', async e => {
   await call('classes', { classes: S.classes });
 });
 $('classes').addEventListener('click', e => { const b = e.target.closest('[data-cls]'); if (!b) return; curCls = +b.dataset.cls; $('clHead').className = 'whead c' + (curCls % 6); $('ovClass').hidden = false; renderClass(); });
+// Copies de tous les jours (pour l'affichage hors cours), relues au plus toutes les 2 minutes
+let HIST = null, HIST_T = 0, HIST_EN = false;
+async function histCharger() {
+  if (HIST_EN) return; HIST_EN = true; HIST_T = Date.now();
+  try { const o = await call('recherche'); if (o && Array.isArray(o.liste)) { HIST = o.liste; if (!$('ovClass').hidden) renderClass(); } } finally { HIST_EN = false; }
+}
 function renderClass() {
   const c = S && S.classes[curCls]; if (!c) { $('ovClass').hidden = true; return; }
   $('clT').textContent = c.nom;
   // Tests faits PENDANT un cours de cette classe aujourd'hui (agenda) ; sans agenda : tous ceux du jour
   const cr = EDT ? edtMesCours(new Date()).filter(x => edtClasse(x.c).i === curCls) : null;
   const mn = h => { const m = /^(\d{1,2})\D(\d{2})/.exec(String(h || '')); return m ? +m[1] * 60 + +m[2] : -1; };
-  const act = {};
-  (S.activite || []).forEach(a => { const t = mn(a.debut || a.heure); if (cr && !cr.some(x => t >= x.s - 5 && t <= x.e)) return;
+  const act = {}, nw = new Date(), nmin = nw.getHours() * 60 + nw.getMinutes();
+  // Hors d'une heure de cours de cette classe : les 4 dernières épreuves de chaque élève (tous jours), + ce qu'il fait EN CE MOMENT (chez lui, en temps réel)
+  const hors = !!cr && !cr.some(x => nmin >= x.s - 5 && nmin <= x.e);
+  if (hors && (!HIST || Date.now() - HIST_T > 120000)) histCharger();
+  if (!hors) (S.activite || []).forEach(a => { const t = mn(a.debut || a.heure); if (cr && !cr.some(x => t >= x.s - 5 && t <= x.e)) return;
     (act[cleEl(a.classe, a.nom, a.prenom)] = act[cleEl(a.classe, a.nom, a.prenom)] || []).push(a); });
-  $('students').innerHTML = c.eleves.map((e, i) => { const L = (act[cleEl(c.nom, e.nom, e.prenom)] || []).sort((x, y) => mn(x.debut || x.heure) - mn(y.debut || y.heure));
+  else {
+    const auj = nw.toLocaleDateString('fr-FR'), hier = new Date(nw.getTime() - 864e5).toLocaleDateString('fr-FR');
+    const quand = d => d === auj ? 'aujourd’hui' : d === hier ? 'hier' : String(d || '').slice(0, 5);
+    const cle = d => { const m = /^(\d\d)\/(\d\d)\/(\d{4})/.exec(String(d.date || '')); return (m ? m[3] + m[2] + m[1] : '0') + String(d.fin || '').slice(0, 8); };
+    const H = {};
+    (HIST || []).forEach(x => { const k = cleEl(x.classe, x.nom, x.prenom); (H[k] = H[k] || []).push({ test: x.test, note: x.note, date: x.date, fin: x.fin }); });
+    (S.activite || []).forEach(a => { const k = cleEl(a.classe, a.nom, a.prenom);
+      if (a.etat === 'encours' || a.etat === 'alarme' || a.etat === 'ramassage') { (act[k] = act[k] || []).push(a); return; }   // en train de travailler : clignote, comme en classe
+      if (a.etat === 'fini' && !(H[k] || []).some(x => x.test === a.test && x.date === auj)) (H[k] = H[k] || []).push({ test: a.test, note: a.note, date: auj, fin: a.fin || a.heure }); });
+    Object.keys(H).forEach(k => { H[k].sort((p, q) => cle(q).localeCompare(cle(p)));
+      act[k] = (act[k] || []).concat(H[k].slice(0, 4).map(x => ({ etat: 'fini', test: x.test, note: x.note, _quand: quand(x.date) }))); });
+  }
+  $('students').innerHTML = c.eleves.map((e, i) => { const L = (act[cleEl(c.nom, e.nom, e.prenom)] || []).sort((x, y) => hors ? 0 : mn(x.debut || x.heure) - mn(y.debut || y.heure));
     const pr = APPEL && APPEL.cls === curCls ? (APPEL.presents.has(cleNom(e.nom, e.prenom)) ? ' present' : APPEL.concernes.has(cleNom(e.nom, e.prenom)) ? '' : ' horsgrp')
       : VUE && VUE.cls === curCls && !VUE.st[cleNom(e.nom, e.prenom)] ? ' horsgrp' : '';
     const ph = phImg(c.nom, e.nom, e.prenom) || (PHOTOS && PHOTOS.length ? `<span class="ph noph">${esc(String(e.prenom || '?').charAt(0).toUpperCase())}</span>` : '');   // sans photo : pastille à l'initiale, pour garder l'alignement
-    return `<button type="button" class="stu ${e.ok ? 'ok' : 'no'}${pr}${ph ? ' hasph' : ''}" data-i="${i}" aria-pressed="${e.ok}">${ph}<i class="gb g${e.groupe === 'B' ? 'B' : 'A'}">${e.groupe === 'B' ? 'B' : 'A'}</i><b title="${esc(e.nom)} ${esc(e.prenom)}">${esc(e.nom)}</b><span>${esc(e.prenom)}</span>${window.apStatut ? window.apStatut(c.nom, e) : ''}${L.map(a => `<small class="${etatCls(a)}">${esc(a.test)} · ${etatTxt(a)}</small>`).join('')}</button>`; }).join('') || '<div class="empty">Aucun élève dans cette classe.</div>';
+    return `<button type="button" class="stu ${e.ok ? 'ok' : 'no'}${pr}${ph ? ' hasph' : ''}" data-i="${i}" aria-pressed="${e.ok}">${ph}<i class="gb g${e.groupe === 'B' ? 'B' : 'A'}">${e.groupe === 'B' ? 'B' : 'A'}</i><b title="${esc(e.nom)} ${esc(e.prenom)}">${esc(e.nom)}</b><span>${esc(e.prenom)}</span>${window.apStatut ? window.apStatut(c.nom, e) : ''}${L.map(a => a._quand ? `<small class="fini hist"><i class="hw">${esc(a.test)} ·</i> <i class="hw"><i class="hn">${esc(String(a.note || '✓').replace(/\s/g, ''))}</i> <i class="qd">· ${esc(a._quand)}</i></i></small>` : `<small class="${etatCls(a)}">${esc(a.test)} · ${etatTxt(a)}</small>`).join('')}</button>`; }).join('') || '<div class="empty">Aucun élève dans cette classe.</div>';
 }
 $('students').addEventListener('click', async e => {
   const b = e.target.closest('[data-i]'); if (!b) return;
@@ -1983,7 +2006,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '13/12/2026 - 09h15';
+const VERSION_PAGE = '13/12/2026 - 09h45';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
