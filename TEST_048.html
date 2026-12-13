@@ -442,7 +442,10 @@ label.opt{padding:1px 4px;margin:1px 0}
 .qimgtip{font-size:.8rem;color:var(--mut);margin:0 0 6px}
 @media (min-width:900px){.qwrap{display:flex;gap:18px;align-items:flex-start}.qwrap>.qimg{flex:0 1 56%;width:56%;max-width:56%;max-height:calc(100vh - 300px);object-fit:contain;margin-top:6px}.qwrap>.qans{flex:1 1 44%;min-width:0}}   /* ordinateur : document à gauche, réponses à droite (bouton « Question suivante » visible) */
 /* Test fait de diapositives (énoncé = image) : sur ordinateur, page presque pleine largeur, diapositive en grand à gauche, réponses à droite ; hauteur limitée pour garder « Question suivante » visible */
-@media (min-width:900px){html.diapo main{max-width:min(96vw,1800px)}html.diapo .qwrap{gap:24px}html.diapo .qwrap>.qimg{flex:0 1 auto;width:auto;max-width:68%;max-height:calc(100vh - 215px);object-fit:contain}html.diapo .qwrap>.qans{flex:1 1 0;min-width:280px}html.diapo .qans label.opt{font-size:clamp(1rem,1.25vw,1.3rem);padding-top:12px;padding-bottom:12px}}
+.qslide{position:relative;container-type:inline-size;width:100%;max-width:620px;margin:10px 0 4px}.qslide .qimg{width:100%;max-width:none;margin:0}
+.qsnum{position:absolute;left:9.77%;top:16.3%;transform:translate(-50%,-50%);font:900 10.6cqw/1 "Arial Black","Archivo Black","Helvetica Neue",Arial,sans-serif;color:#000;letter-spacing:-.02em;pointer-events:none}
+.q.diapoq h2 .n{display:none}
+@media (min-width:900px){html.diapo main{max-width:min(96vw,1800px)}html.diapo .qwrap{gap:24px}html.diapo .qwrap>.qslide{flex:0 0 auto;width:min(68%, calc((100vh - 215px) * 1.7778));max-width:none;margin-top:6px}html.diapo .qwrap>.qans{flex:1 1 0;min-width:280px}html.diapo .qans label.opt{font-size:clamp(1rem,1.25vw,1.3rem);padding-top:12px;padding-bottom:12px}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
@@ -488,7 +491,7 @@ function attente4(txt) {
     <div class="res ko" id="codeMsg" hidden style="background:#fde8e6;color:#b42318;margin-top:10px;max-width:300px;margin-left:auto;margin-right:auto;">Code incorrect.</div>
   </div>
 
-  <div id="codeCredit">By Domstoolbox pour La Joliverie<br><small>Version du 13/12/2026 - 16h45</small></div>
+  <div id="codeCredit">By Domstoolbox pour La Joliverie<br><small>Version du 13/12/2026 - 17h15</small></div>
 
   <div id="idwarning" hidden>
     <div id="idStep"></div>
@@ -1390,7 +1393,7 @@ setInterval(() => {
 });
 
 // BANQUE DE 30 QUESTIONS : VITESSE, ACCÉLÉRATION, ÉNERGIES CINÉTIQUE ET POTENTIELLE
-const ALL_QUESTIONS = [   // questions = diapositives (images du dossier TS048/, chargées dans la page au démarrage pour les PDF)
+const ALL_QUESTIONS = [   // questions = diapositives PowerPoint (dossier TS048/ : G-044 puis G-042), chargées dans la page au démarrage pour les PDF
   {t:"",img:"TS048/q01.jpg",imgR:0.5625,o:["Augmente", "Diminue", "Est nulle", "Est constante et différente de 0"],a:[0],fixed:true,e:"a = 5,54 m/s² > 0 : la vitesse augmente."},
   {t:"",img:"TS048/q02.jpg",imgR:0.5625,o:["Augmente", "Diminue", "Est nulle", "Est constante et différente de 0"],a:[1],fixed:true,e:"a = −3,12 m/s² < 0 : la vitesse diminue."},
   {t:"",img:"TS048/q03.jpg",imgR:0.5625,n:(23.5-30.0)/1.34,u:"m/s²",d:"−4,85",sf:[3],e:"a = Δv / Δt = (23,5 − 30,0) / 1,34 = −4,85 m/s²."},
@@ -1401,6 +1404,26 @@ const ALL_QUESTIONS = [   // questions = diapositives (images du dossier TS048/,
   {t:"",img:"TS048/q08.jpg",imgR:0.5625,o:["Augmente", "Diminue", "Est nulle", "Est constante et différente de 0"],a:[0],fixed:true,e:"L’accélération diminue mais reste positive : la vitesse augmente (de moins en moins vite)."},
   {t:"",img:"TS048/q09.jpg",imgR:0.5625,o:["Augmente", "Diminue", "Est nulle", "Est constante et différente de 0"],a:[3],fixed:true,e:"L’accélération est nulle : la vitesse ne varie pas ; la feuille tombe, sa vitesse est constante et différente de 0."},
   {t:"",img:"TS048/q10.jpg",imgR:0.5625,o:["Augmente", "Diminue", "Est nulle", "Est constante et différente de 0"],a:[1],fixed:true,e:"Entre A et B, l’accélération est négative : la vitesse diminue."},
+  {t:"",img:"TS048/q11.jpg",imgR:0.5625,n:40075e3,u:"m",d:"4,01×10<sup>7</sup>",sf:[3],e:"40 075 km = 40 075 000 m = 4,01×10<sup>7</sup> m."},
+  {t:"",img:"TS048/q12.jpg",imgR:0.5625,n:15095,u:"kg",d:"1,51×10<sup>4</sup>",sf:[3],e:"Le kilogramme est déjà l’unité SI : 15 095 kg = 1,51×10<sup>4</sup> kg."},
+  {t:"",img:"TS048/q13.jpg",imgR:0.5625,n:25.0/28.3,u:"m/s",d:"0,883",sf:[3],e:"v = d / Δt = 25,0 / 28,3 = 0,883 m/s."},
+  {t:"",img:"TS048/q14.jpg",imgR:0.5625,o:["Vrai", "Faux"],a:[1],fixed:true,e:"« ms » signifie milliseconde (une durée) : ce n’est pas une unité de vitesse."},
+  {t:"",img:"TS048/q15.jpg",imgR:0.5625,o:["une distance", "une vitesse", "une accélération", "une durée"],a:[3],fixed:true,e:"ms = milliseconde : 13,67 ms est une durée."},
+  {t:"",img:"TS048/q16.jpg",imgR:0.5625,n:3.90/2.00,u:"m/s²",d:"1,95",sf:[3],e:"a = Δv / Δt = 3,90 / 2,00 = 1,95 m/s²."},
+  {t:"",img:"TS048/q17.jpg",imgR:0.5625,n:(13.1-8.4)/12,u:"m/s²",d:"0,39",sf:[2],e:"a = (13,1 − 8,4) / 12 = 0,39 m/s²."},
+  {t:"",img:"TS048/q18.jpg",imgR:0.5625,o:["constant", "rectiligne", "uniforme", "droit", "accéléré"],a:[1, 2],m:true,fixed:true,e:"Ligne droite : rectiligne ; vitesse constante : uniforme."},
+  {t:"",img:"TS048/q19.jpg",imgR:0.5625,o:["positive", "négative", "constante", "nulle"],a:[2, 3],m:true,fixed:true,e:"Vitesse constante : l’accélération est nulle, donc aussi constante."},
+  {t:"",img:"TS048/q20.jpg",imgR:0.5625,o:["0 m/s²", "110 m/s²", "impossible de répondre à cette question avec les données fournies"],a:[0],fixed:true,e:"Vitesse constante : l’accélération vaut 0 m/s²."},
+  {t:"",img:"TS048/q21.jpg",imgR:0.5625,o:["curviligne", "rectiligne", "impossible de répondre à cette question avec les données fournies"],a:[0],fixed:true,e:"Dans le référentiel terrestre, le mouvement du porte-avions (courbe) s’ajoute à celui du militaire : sa trajectoire est curviligne."},
+  {t:"",img:"TS048/q22.jpg",imgR:0.5625,n:421e3/(4*3600+14*60),u:"m/s",d:"27,6",sf:[3],e:"Durée : 4 h 14 min = 15 240 s ; v = 421 000 / 15 240 = 27,6 m/s."},
+  {t:"",img:"TS048/q23.jpg",imgR:0.5625,o:["La vitesse de la voiture est constante", "L’accélération de la voiture vaut 0 m/s²", "La voiture ne roule pas, elle est à l’arrêt !", "L’accélération de la voiture vaut une valeur constante différente de 0 m.s<sup>-2</sup>"],a:[0, 1],m:true,fixed:true,e:"Accélération nulle : la vitesse ne varie pas (la voiture roule à vitesse constante)."},
+  {t:"",img:"TS048/q24.jpg",imgR:0.5625,n:3.8e8/(3*86400),u:"m/s",d:"1,5×10<sup>3</sup>",sf:[2],e:"3,8×10<sup>5</sup> km = 3,8×10<sup>8</sup> m ; 3,0 jours = 259 200 s ; v = 1,5×10<sup>3</sup> m/s."},
+  {t:"",img:"TS048/q25.jpg",imgR:0.5625,o:["Vrai", "Faux"],a:[1],fixed:true,e:"Un mouvement uniforme a une vitesse constante, donc une accélération nulle."},
+  {t:"",img:"TS048/q26.jpg",imgR:0.5625,n:5.6*1.852/3.6+0.41*15.0,u:"m/s",d:"9,0",sf:[2],e:"5,6 nœuds = 10,4 km/h = 2,88 m/s ; v = 2,88 + 0,41 × 15,0 = 9,0 m/s."},
+  {t:"",img:"TS048/q27.jpg",imgR:0.5625,n:5.0+0.7*3.0,u:"m/s",d:"7,1",sf:[2],e:"v = 5,0 + 0,7 × 3,0 = 7,1 m/s."},
+  {t:"",img:"TS048/q28.jpg",imgR:0.5625,n:2.3*20-2.3*10,u:"m",d:"23",sf:[2],e:"x(20) − x(10) = (2,3 × 20 + 40) − (2,3 × 10 + 40) = 23 m."},
+  {t:"",img:"TS048/q29.jpg",imgR:0.5625,n:2.3,u:"m/s",d:"2,3",sf:[2],e:"v = 23 m / 10 s = 2,3 m/s."},
+  {t:"",img:"TS048/q30.jpg",imgR:0.5625,n:0.5*0.12*60**2+20*60,u:"m",d:"1,4×10<sup>3</sup>",sf:[2],e:"D = 0,5 × 0,12 × 60² + 20 × 60 = 216 + 1 200 = 1,4×10<sup>3</sup> m."},
 ];
 
 // Mélange les propositions A/B/C d'une question (copie : la banque d'origine reste intacte).
@@ -1413,6 +1436,13 @@ const isMultiQ = q => q && q.m === true;
 const QIMG_PAD = 4;
 // Images des questions rangées dans un dossier (ex. TS048/q01.jpg) : chargées dans la page dès l'ouverture,
 // pour qu'elles restent disponibles sans réseau et puissent être mises dans les PDF
+const isDiapo = q => !!(q && q.img && !q.t);   // question = diapositive (énoncé dans l'image)
+// Numéro réel de la question écrit dans le cartouche de la diapositive (à la place du numéro d'origine, effacé), aussi dans les PDF
+function pdfNumDiapo(doc, q, num, x, y, w) {
+  if (!isDiapo(q)) return;
+  const h = w * q.imgR;
+  try { doc.setFont('helvetica', 'bold'); doc.setFontSize(h * 0.132 * 2.835 / 0.72); doc.setTextColor(0, 0, 0); doc.text(String(num).padStart(2, '0'), x + w * 0.0977, y + h * 0.229, { align: 'center' }); } catch (e) { console.warn(e); }
+}
 const IMG_PRETES = Promise.all(ALL_QUESTIONS.map(q => q.img && !/^data:/.test(q.img) ? fetch(q.img).then(r => r.ok ? r.blob() : Promise.reject()).then(b => new Promise(ok => { const fr = new FileReader(); fr.onload = () => { q.img = fr.result; ok(); }; fr.onerror = () => ok(); fr.readAsDataURL(b); })).catch(() => {}) : null));
 const qImgH = (q, colW) => q && q.img ? (colW - 2 * QIMG_PAD) * q.imgR + 2 : 0;
 function drawQImg(doc, q, x, y, colW) {
@@ -2086,12 +2116,12 @@ function zoomQImg(img) {
 }
 function startTest(n) {
   Q = getRandomQuestions(n);
-  document.documentElement.classList.toggle('diapo', Q.every(q => q.img && !q.t));   // test fait de diapositives : la question prend tout l'écran de l'ordinateur
+  document.documentElement.classList.toggle('diapo', Q.every(isDiapo));   // test fait de diapositives : la question prend tout l'écran de l'ordinateur
   RES.length = 0;
   quiz.innerHTML = '';
   Q.forEach((q, i) => {
     let body = isNumQ(q) ? `<div class="numrow calcin" data-i="${i}"><div class="cdisp" tabindex="0" role="textbox" aria-label="Réponse" onkeydown="numKeydown(event, ${i})"><span class="cval"><span class="ph"></span></span>${q.u ? `<span class="cunit">${q.u}</span>` : ''}</div><input type="text" class="numans plain" name="q${i}" data-sig="3" tabindex="-1" aria-hidden="true"><p class="numprev">&nbsp;</p><div class="numpad" onpointerdown="event.preventDefault()">${NUMPAD_KEYS.map(([k, c]) => `<button type="button" class="${c || ''}" onclick="numKey(${i}, '${k}')">${k}</button>`).join('')}</div><p class="numhelp">Exemple : 9,88 × 10<sup>−4</sup> → tape 9.88 puis ×10<sup>−n</sup> puis 4</p></div>` : q.o.map((o, j) => `<div class="optrow"><label class="opt"><input type="${isMultiQ(q) ? 'checkbox' : 'radio'}"${isMultiQ(q) ? ' class="mq"' : ''} name="q${i}" value="${j}" onchange="testStarted=true;markAnswerStart()">${noBreak(String.fromCharCode(65 + j) + ' : ' + o)}</label>${TTS_OK ? `<button type="button" class="tts sm" aria-label="Lire la réponse ${String.fromCharCode(65 + j)}" title="Lire la réponse" onclick="speakOption(this)">${TTS_ICON}</button>` : ''}</div>`).join("");
-    quiz.insertAdjacentHTML('beforeend', `<section class="q" data-i="${i}"><h2><span class="n">${String(i + 1).padStart(2, '0')}</span><span>${noBreak(q.t)}</span>${TTS_OK && q.t ? `<button type="button" class="tts" aria-label="Lire la question à voix haute" title="Lire la question" onclick="speakQuestion(${i}, this)">${TTS_ICON}</button>` : ''}${q.calc === false ? '' : `<button type="button" class="calcbtn" aria-label="Ouvrir la calculatrice" title="Calculatrice" onclick="openCalc(${i}, this)">${CALC_ICON}</button>`}</h2>${q.img ? `<div class="qwrap"><img class="qimg" src="${q.img}" alt="Document à analyser" onclick="zoomQImg(this)" title="Toucher pour agrandir" draggable="false"><div class="qans">${body}</div></div>` : body}<div class="res" id="r${i}" hidden></div></section>`);
+    quiz.insertAdjacentHTML('beforeend', `<section class="q${isDiapo(q) ? ' diapoq' : ''}" data-i="${i}"><h2><span class="n">${String(i + 1).padStart(2, '0')}</span><span>${noBreak(q.t)}</span>${TTS_OK && q.t ? `<button type="button" class="tts" aria-label="Lire la question à voix haute" title="Lire la question" onclick="speakQuestion(${i}, this)">${TTS_ICON}</button>` : ''}${q.calc === false ? '' : `<button type="button" class="calcbtn" aria-label="Ouvrir la calculatrice" title="Calculatrice" onclick="openCalc(${i}, this)">${CALC_ICON}</button>`}</h2>${q.img ? `<div class="qwrap">${isDiapo(q) ? `<div class="qslide"><img class="qimg" src="${q.img}" alt="Question ${i + 1}" onclick="zoomQImg(this)" title="Toucher pour agrandir" draggable="false"><span class="qsnum" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span></div>` : `<img class="qimg" src="${q.img}" alt="Document à analyser" onclick="zoomQImg(this)" title="Toucher pour agrandir" draggable="false">`}<div class="qans">${body}</div></div>` : body}<div class="res" id="r${i}" hidden></div></section>`);
   });
   showQ(0);
 }
@@ -2447,7 +2477,7 @@ function generatePaperPDF(nBase, pap) {
         font(9.2, true, C.dark);
         c.qLines.forEach((l, k2) => pdfRichLine(doc, l, x + 17, y + 7 + k2 * 4.1));
         if (c.wide) {                  // question à image : texte à gauche, image à droite
-          try { doc.addImage(c.q.img, 'JPEG', x + colW + 2, y + 3.5, c.imgW, c.imgW * c.q.imgR); } catch (e) { console.warn(e); }
+          try { doc.addImage(c.q.img, 'JPEG', x + colW + 2, y + 3.5, c.imgW, c.imgW * c.q.imgR); } catch (e) { console.warn(e); } pdfNumDiapo(doc, c.q, c.k + 1, x + colW + 2, y + 3.5, c.imgW);
         }
 
         let oy = y + 3.5 + c.qH + 2;
@@ -2605,7 +2635,7 @@ function generateAnswerKeyPDF() {
       fill(C.white);
       stroke(C.line, 0.3);
       doc.roundedRect(x, y, c.wide ? FULL : colW, rowH, 1.8, 1.8, 'FD');
-      if (c.wide) { try { doc.addImage(c.q.img, 'JPEG', x + colW + 2, y + 3.5, imgW, imgW * c.q.imgR); } catch (e) { console.warn(e); } }
+      if (c.wide) { try { doc.addImage(c.q.img, 'JPEG', x + colW + 2, y + 3.5, imgW, imgW * c.q.imgR); } catch (e) { console.warn(e); } pdfNumDiapo(doc, c.q, c.k + 1, x + colW + 2, y + 3.5, imgW); }
 
       fill(C.blue);
       doc.roundedRect(x + 3, y + 3.5, 11, 5, 1, 1, 'F');
@@ -3615,7 +3645,7 @@ function generatePDF() {
         doc.roundedRect(x, y, c.wide ? FULL : colW, rowH, 1.8, 1.8, 'FD');
         fill(acc);
         doc.roundedRect(x, y, 2, rowH, 1, 1, 'F');
-        if (c.wide) { try { doc.addImage(c.q.img, 'JPEG', x + colW + 2, y + 3.5, imgW, imgW * c.q.imgR); } catch (e) { console.warn(e); } }
+        if (c.wide) { try { doc.addImage(c.q.img, 'JPEG', x + colW + 2, y + 3.5, imgW, imgW * c.q.imgR); } catch (e) { console.warn(e); } pdfNumDiapo(doc, c.q, c.k + 1, x + colW + 2, y + 3.5, imgW); }
 
         // Badge numéro + question
         fill(C.blue);
