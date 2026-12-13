@@ -441,6 +441,8 @@ label.opt{padding:1px 4px;margin:1px 0}
 #imgzoom button{background:#fff;color:#111;border:0;border-radius:999px;padding:10px 22px;font-weight:700;font-size:1rem}
 .qimgtip{font-size:.8rem;color:var(--mut);margin:0 0 6px}
 @media (min-width:900px){.qwrap{display:flex;gap:18px;align-items:flex-start}.qwrap>.qimg{flex:0 1 56%;width:56%;max-width:56%;max-height:calc(100vh - 300px);object-fit:contain;margin-top:6px}.qwrap>.qans{flex:1 1 44%;min-width:0}}   /* ordinateur : document à gauche, réponses à droite (bouton « Question suivante » visible) */
+/* Test fait de diapositives (énoncé = image) : sur ordinateur, page presque pleine largeur, diapositive en grand à gauche, réponses à droite ; hauteur limitée pour garder « Question suivante » visible */
+@media (min-width:900px){html.diapo main{max-width:min(96vw,1800px)}html.diapo .qwrap{gap:24px}html.diapo .qwrap>.qimg{flex:0 1 auto;width:auto;max-width:68%;max-height:calc(100vh - 215px);object-fit:contain}html.diapo .qwrap>.qans{flex:1 1 0;min-width:280px}html.diapo .qans label.opt{font-size:clamp(1rem,1.25vw,1.3rem);padding-top:12px;padding-bottom:12px}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
@@ -486,7 +488,7 @@ function attente4(txt) {
     <div class="res ko" id="codeMsg" hidden style="background:#fde8e6;color:#b42318;margin-top:10px;max-width:300px;margin-left:auto;margin-right:auto;">Code incorrect.</div>
   </div>
 
-  <div id="codeCredit">By Domstoolbox pour La Joliverie<br><small>Version du 13/12/2026 - 16h30</small></div>
+  <div id="codeCredit">By Domstoolbox pour La Joliverie<br><small>Version du 13/12/2026 - 16h45</small></div>
 
   <div id="idwarning" hidden>
     <div id="idStep"></div>
@@ -2084,6 +2086,7 @@ function zoomQImg(img) {
 }
 function startTest(n) {
   Q = getRandomQuestions(n);
+  document.documentElement.classList.toggle('diapo', Q.every(q => q.img && !q.t));   // test fait de diapositives : la question prend tout l'écran de l'ordinateur
   RES.length = 0;
   quiz.innerHTML = '';
   Q.forEach((q, i) => {
