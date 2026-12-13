@@ -677,8 +677,12 @@ table.nt .acts button.ntmail{width:auto!important;padding:0 8px!important;backgr
 .qe{min-width:0;line-height:1.05}.qe b{display:block;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.qe span{display:block;font-weight:600;color:#334155;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .qc{min-width:0;background:#fff;border:1px solid #cbd5e1;border-radius:.35em;padding:.08em .35em;line-height:1.1;align-self:stretch;display:flex;flex-direction:column;justify-content:center}
 .qc b{font-weight:900;font-size:1em;line-height:1.1;white-space:nowrap;overflow:hidden}.qc span{display:flex;align-items:baseline;gap:.35em;white-space:nowrap;overflow:hidden;font-size:.8em;margin-top:.1em}
-.qc .qn{font-style:normal;font-weight:800}.qc b .qcert{font-style:normal;font-size:.85em;margin-right:.15em;color:inherit}.qc i{font-style:normal;font-weight:600;color:#64748b;font-size:.85em}
+.qc .qn{font-style:normal;font-weight:800;flex:none}.qc span i{flex:none}.qc b .qcert{font-style:normal;font-size:.85em;margin-right:.15em;color:inherit}.qc i{font-style:normal;font-weight:600;color:#64748b;font-size:.85em}
 .qc.vide{background:transparent;border:1px dashed #cbd5e1}
+#qfqB.pages{display:flex;gap:0;padding:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}#qfqB.pages::-webkit-scrollbar{display:none}
+#qfqB.pages .qcol{flex:0 0 100%;box-sizing:border-box;padding:8px 10px 4px;scroll-snap-align:start;scroll-snap-stop:always}
+.qr.q2{grid-template-columns:2.3em minmax(0,1fr) repeat(2,minmax(0,1.4fr))}
+#qfqP{display:flex;justify-content:center;gap:12px;padding:4px 0 10px}#qfqP[hidden]{display:none}#qfqP button{width:12px;height:12px;padding:0;border:0;border-radius:50%;background:#cbd5e1;cursor:pointer}#qfqP button.on{background:#2563eb}
 .qc.live{background:#dbeafe;border-color:#2563eb;animation:clig 1.1s ease-in-out infinite}.qc.live span{font-weight:900;color:#1d4ed8}.qc.live.al{background:#fee2e2;border-color:#dc2626}.qc.live.al span{color:#b91c1c}
 #mlOv{position:fixed;inset:0;z-index:960;background:rgba(15,23,42,.55);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:14px}
 #mlOv .mlw{margin:auto 0;background:#fff;border-radius:18px;width:min(640px,100%);padding:18px;box-shadow:0 30px 80px rgba(0,0,0,.35);font-family:var(--f)}
@@ -1370,7 +1374,7 @@ let QFQ_CLS = -1, QFQ_FS = false;
 function outilQfq() {
   QFQ_CLS = curCls; const old = $('qfqOv'); if (old) old.remove();
   const o = document.createElement('div'); o.id = 'qfqOv';
-  o.innerHTML = `<div class="qfqH"><b id="qfqT"></b><span class="grow"></span><button type="button" class="ib" id="qfqN"><svg viewBox="0 0 24 24"></svg></button><button type="button" id="qfqX" title="Fermer (Échap)">✕</button></div><div id="qfqB"></div>`;
+  o.innerHTML = `<div class="qfqH"><b id="qfqT"></b><span class="grow"></span><button type="button" class="ib" id="qfqN"><svg viewBox="0 0 24 24"></svg></button><button type="button" id="qfqX" title="Fermer (Échap)">✕</button></div><div id="qfqB"></div><div id="qfqP" hidden></div>`;
   document.body.appendChild(o);
   $('qfqX').onclick = qfqFermer; $('qfqN').onclick = () => { setFlou(!document.body.classList.contains('flou')); qfqRender(); };   // même bouton œil que la page d'accueil (même réglage)
   QFQ_FS = false; try { if (!document.fullscreenElement && document.documentElement.requestFullscreen) { QFQ_FS = true; document.documentElement.requestFullscreen().catch(() => { QFQ_FS = false; }); } } catch (e) {}
@@ -1407,17 +1411,34 @@ function qfqRender() {
     L.push(...LV);
     while (L.length < 4) L.push('<div class="qc vide"></div>');
     const ph = phImg(c.nom, e.nom, e.prenom) || `<span class="ph noph">${esc(String(e.prenom || '?').charAt(0).toUpperCase())}</span>`;
-    return `<div class="qr${i % 2 ? ' z' : ''}">${ph}<div class="qe"><b>${esc(e.nom)}</b><span>${esc(e.prenom)}</span></div>${L.join('')}</div>`; });
-  // Taille : tout tient à l'écran ; 2 colonnes d'élèves si la classe est nombreuse et l'écran assez large
-  const B = $('qfqB'), W = B.clientWidth, Hh = B.clientHeight, n = Math.max(1, E.length);
-  let best = null;
-  for (const col of [1, 2]) { const rows = Math.ceil(n / col), rh = Math.floor((Hh - 4) / rows), cw = (W - (col - 1) * 18) / col;
-    const fs = Math.min(rh / 2.9, cw / 40, 36); if (!best || fs > best.fs) best = { col, rows, fs }; }
-  B.style.setProperty('--fs', Math.max(9, best.fs).toFixed(1) + 'px'); B.style.gridTemplateColumns = `repeat(${best.col}, minmax(0, 1fr))`;
-  const parts = []; for (let j = 0; j < best.col; j++) parts.push(`<div class="qcol" style="grid-template-rows:repeat(${best.rows}, minmax(0, 1fr))">${lignes.slice(j * best.rows, (j + 1) * best.rows).join('')}</div>`);
-  B.innerHTML = parts.join('') || '<div class="empty">Aucun élève.</div>';
-  // Nom trop long : écrit un peu plus petit plutôt que coupé
-  B.querySelectorAll('.qe b, .qe span, .qc b').forEach(x => { if (x.scrollWidth > x.clientWidth + 1 || x.scrollHeight > x.clientHeight + 2) x.style.fontSize = (parseFloat(getComputedStyle(x).fontSize) * x.clientWidth / x.scrollWidth * .98).toFixed(1) + 'px'; });
+    return { z: i % 2 ? ' z' : '', tete: `${ph}<div class="qe"><b>${esc(e.nom)}</b><span>${esc(e.prenom)}</span></div>`, L }; });
+  const ligne = (x, cases, q2) => `<div class="qr${q2 ? ' q2' : ''}${x.z}">${x.tete}${cases.join('')}</div>`;
+  // Téléphone (écran étroit en hauteur) : 2 pages qu'on fait glisser avec le doigt (épreuves 1-2 puis 3-4) ; la croix reste en haut
+  const B = $('qfqB'), P = $('qfqP'), n = Math.max(1, E.length), pages = innerWidth < 700 && innerHeight > innerWidth;
+  const pos = B.classList.contains('pages') && B.clientWidth ? Math.round(B.scrollLeft / B.clientWidth) : 0;
+  B.classList.toggle('pages', pages); P.hidden = !pages;
+  const W = B.clientWidth, Hh = B.clientHeight - (pages ? 12 : 0);
+  if (pages) {
+    const fs = Math.min(Math.floor((Hh - 4) / n) / 2.9, (W - 20) / 24, 36);
+    B.style.setProperty('--fs', Math.max(9, fs).toFixed(1) + 'px'); B.style.gridTemplateColumns = '';
+    const page = j => `<div class="qcol" style="grid-template-rows:repeat(${n}, minmax(0, 1fr))">${lignes.map(x => ligne(x, x.L.slice(j * 2, j * 2 + 2), true)).join('')}</div>`;
+    B.innerHTML = E.length ? page(0) + page(1) : '<div class="empty">Aucun élève.</div>';
+    P.innerHTML = '<button type="button" aria-label="Page 1"></button><button type="button" aria-label="Page 2"></button>';
+    const pt = () => { const k = Math.round(B.scrollLeft / (B.clientWidth || 1)); P.querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', i === k)); };
+    P.querySelectorAll('button').forEach((b, i) => b.onclick = () => B.scrollTo({ left: i * B.clientWidth, behavior: 'smooth' }));
+    B.onscroll = pt; B.scrollLeft = pos * B.clientWidth; pt();
+  } else {
+    B.onscroll = null;
+    // Taille : tout tient à l'écran ; 2 colonnes d'élèves si la classe est nombreuse et l'écran assez large
+    let best = null;
+    for (const col of [1, 2]) { const rows = Math.ceil(n / col), rh = Math.floor((Hh - 4) / rows), cw = (W - (col - 1) * 18) / col;
+      const fs = Math.min(rh / 2.9, cw / 40, 36); if (!best || fs > best.fs) best = { col, rows, fs }; }
+    B.style.setProperty('--fs', Math.max(9, best.fs).toFixed(1) + 'px'); B.style.gridTemplateColumns = `repeat(${best.col}, minmax(0, 1fr))`;
+    const parts = []; for (let j = 0; j < best.col; j++) parts.push(`<div class="qcol" style="grid-template-rows:repeat(${best.rows}, minmax(0, 1fr))">${lignes.slice(j * best.rows, (j + 1) * best.rows).map(x => ligne(x, x.L)).join('')}</div>`);
+    B.innerHTML = parts.join('') || '<div class="empty">Aucun élève.</div>';
+  }
+  // Nom, intitulé ou note trop long : écrit un peu plus petit plutôt que coupé ou chevauché
+  B.querySelectorAll('.qe b, .qe span, .qc b, .qc span').forEach(x => { if (x.scrollWidth > x.clientWidth + 1 || x.scrollHeight > x.clientHeight + 2) x.style.fontSize = (parseFloat(getComputedStyle(x).fontSize) * x.clientWidth / x.scrollWidth * .98).toFixed(1) + 'px'; });
 }
 // ---------- 🎲 Tirage au sort (un élève ne ressort pas avant que tous soient passés) ----------
 const TIRES = {};
@@ -2063,7 +2084,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '13/12/2026 - 11h15';
+const VERSION_PAGE = '13/12/2026 - 11h30';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
