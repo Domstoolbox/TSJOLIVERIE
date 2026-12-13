@@ -1400,9 +1400,11 @@ function qfqRender() {
   const lib = t => { const x = court(t), m = /^CERTIFICAT\s+(.*)$/i.exec(x); return m ? '<i class="qcert" title="Certificat">🏅</i>' + esc(m[1]) : esc(x); };   // certificat : médaille + thème (court, donc écrit en gros)
   const E = c.eleves.slice().sort((p, q) => (p.nom + ' ' + p.prenom).localeCompare(q.nom + ' ' + q.prenom, 'fr'));
   const lignes = E.map((e, i) => { const k = cleEl(c.nom, e.nom, e.prenom);
-    const L = (LIVE[k] || []).map(a => `<div class="qc live${a.etat === 'alarme' ? ' al' : ''}"><b title="${esc(a.test)}">${lib(a.test)}</b><span>${a.etat === 'alarme' ? '⚠ ALARME' : a.etat === 'ramassage' ? '⏹ ramassage' : '⏳ EN COURS'}</span></div>`);
-    (H[k] || []).sort((p, q) => cle(q).localeCompare(cle(p))).slice(0, Math.max(0, 4 - L.length)).forEach(x => { const v = s20(x.note);
+    const LV = (LIVE[k] || []).map(a => `<div class="qc live${a.etat === 'alarme' ? ' al' : ''}"><b title="${esc(a.test)}">${lib(a.test)}</b><span>${a.etat === 'alarme' ? '⚠ ALARME' : a.etat === 'ramassage' ? '⏹ ramassage' : '⏳ EN COURS'}</span></div>`);
+    const L = [];   // de gauche à droite : du plus ancien au plus récent, puis ce qu'il fait en ce moment
+    (H[k] || []).sort((p, q) => cle(q).localeCompare(cle(p))).slice(0, Math.max(0, 4 - LV.length)).reverse().forEach(x => { const v = s20(x.note);
       L.push(`<div class="qc"><b title="${esc(x.test)}">${lib(x.test)}</b><span><em class="qn" style="color:${coul(v)}">${esc(String(x.note || '✓').replace(/\s/g, ''))}</em><i>${esc(quand(x.date))}</i></span></div>`); });
+    L.push(...LV);
     while (L.length < 4) L.push('<div class="qc vide"></div>');
     const ph = phImg(c.nom, e.nom, e.prenom) || `<span class="ph noph">${esc(String(e.prenom || '?').charAt(0).toUpperCase())}</span>`;
     return `<div class="qr${i % 2 ? ' z' : ''}">${ph}<div class="qe"><b>${esc(e.nom)}</b><span>${esc(e.prenom)}</span></div>${L.join('')}</div>`; });
@@ -2061,7 +2063,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '13/12/2026 - 10h35';
+const VERSION_PAGE = '13/12/2026 - 10h45';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
