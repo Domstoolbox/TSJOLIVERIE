@@ -37,7 +37,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #2563eb;outline-offse
 
 /* ----- En-tête ----- */
 .top{display:flex;align-items:center;gap:8px;min-width:0}
-#alarmBtn{flex:none;width:40px;height:40px;border-radius:50%;border:2px solid #dc2626;background:#fee2e2;font-size:19px;line-height:1;cursor:pointer;padding:0}#alarmBtn:hover{filter:brightness(.96)}
+#alarmBtn{flex:none;width:42px;height:42px;border-radius:50%;border:2px solid #dc2626;background:#fee2e2;font-size:19px;line-height:1;cursor:pointer;padding:0}#alarmBtn:hover{filter:brightness(.96)}
 .top>div:first-child{min-width:0}
 .top h1,.top .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .top h1{margin:0;font:700 20px/1.1 var(--fh);letter-spacing:-.015em}
@@ -568,6 +568,7 @@ td.n{font-family:var(--fm);color:var(--muted)}
   .switch b{font-size:16px}.switch.autre b{font-size:13px}
   .sync{width:74px;padding:0 10px;gap:6px}
   .ib{width:38px;height:38px}.ib svg{width:19px;height:19px}
+  .top .code,.top .switch,.top .sync{height:38px}#alarmBtn{width:38px;height:38px;font-size:17px}   /* toute la barre du haut à la même hauteur */
   .mid{grid-template-columns:230px 240px repeat(3,minmax(0,1fr));gap:10px}
   .card h2{font-size:16px;gap:6px;white-space:nowrap}
   .pi.prochain .nw{white-space:normal}
@@ -589,8 +590,8 @@ td.n{font-family:var(--fm);color:var(--muted)}
   .top .grow,.gap{display:none}
   .code{flex:1 1 calc(50% - 4px);justify-content:center;font-size:20px}
   .switch{flex:1 1 calc(50% - 4px);justify-content:center}
-  .sync{flex:1 1 0;width:auto;min-width:0;padding:0 10px;overflow:hidden;white-space:nowrap}
-  .top .ib{width:38px}
+  .sync{flex:none;width:84px;padding:0 10px;overflow:hidden;white-space:nowrap}
+  .top .ib{width:42px;height:42px}   /* carrés, comme les autres boutons */
   .cam{flex:none;height:260px}
   .students{grid-template-columns:repeat(2,minmax(0,1fr))}
   .stu{min-height:52px;padding:8px 10px}
@@ -667,7 +668,7 @@ table.nt .acts button.ntmail{width:auto!important;padding:0 8px!important;backgr
 .frB button.on{background:#dc2626;color:#fff}.frB button:disabled{opacity:.5;cursor:wait}.frI{flex-basis:100%;font:600 12.5px/1.35 var(--f);color:#64748b}
 #qfqOv{position:fixed;inset:0;z-index:980;background:#f8fafc;display:flex;flex-direction:column;font-family:var(--f);color:#0f172a}
 .qfqH{display:flex;align-items:center;gap:12px;padding:10px 18px;background:linear-gradient(110deg,#1e3a8a,#2563eb);color:#fff}.qfqH b{font:800 clamp(18px,2.2vw,30px) var(--f)}
-.qfqH button:not(.ib){border:0;border-radius:12px;background:rgba(255,255,255,.18);color:#fff;font:700 17px var(--f);padding:10px 16px;cursor:pointer}.qfqH #qfqX{width:42px;height:42px;padding:0;font-size:22px;line-height:1}.qfqH button:not(.ib):hover{background:rgba(255,255,255,.3)}
+.qfqH button:not(.ib){border:0;border-radius:12px;background:rgba(255,255,255,.18);color:#fff;font:700 17px var(--f);padding:10px 16px;cursor:pointer}.qfqH #qfqX,.qfqH .ib{width:42px;height:42px;padding:0;flex:none;border-radius:12px}.qfqH #qfqX{font-size:22px;line-height:1}.qfqH button:not(.ib):hover{background:rgba(255,255,255,.3)}
 #qfqB{flex:1;min-height:0;display:grid;gap:0 18px;padding:8px 14px 10px;font-size:var(--fs,18px)}
 .qcol{display:grid;min-height:0}
 .qr{display:grid;grid-template-columns:2.3em minmax(0,1fr) repeat(4,minmax(0,1.1fr));align-items:center;gap:0 .45em;padding:.12em .4em;border-radius:.4em;min-height:0}
@@ -1377,7 +1378,7 @@ function outilQfq() {
   qfqRender();
 }
 function qfqFermer() { const o = $('qfqOv'); if (!o) return; if (QFQ_FS && document.fullscreenElement) document.exitFullscreen().catch(() => {}); QFQ_FS = false; o.remove(); QFQ_CLS = -1; }   // le plein écran de la classe reste s'il était déjà là
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('qfqOv')) qfqFermer(); });
+window.addEventListener('keydown', e => { if (e.key === 'Escape' && $('qfqOv')) { e.preventDefault(); e.stopImmediatePropagation(); qfqFermer(); } }, true);   // Échap ferme seulement « Qui a fait quoi ? » : la classe reste ouverte
 addEventListener('resize', () => { if ($('qfqOv')) qfqRender(); });
 document.addEventListener('fullscreenchange', () => { if ($('qfqOv')) setTimeout(qfqRender, 120); });
 function qfqRender() {
@@ -2062,7 +2063,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '13/12/2026 - 10h55';
+const VERSION_PAGE = '13/12/2026 - 11h15';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
