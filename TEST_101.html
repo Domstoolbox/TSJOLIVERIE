@@ -479,7 +479,7 @@ function attente4(txt) {
     <div class="res ko" id="codeMsg" hidden style="background:#fde8e6;color:#b42318;margin-top:10px;max-width:300px;margin-left:auto;margin-right:auto;">Code incorrect.</div>
   </div>
 
-  <div id="codeCredit">By Domstoolbox pour La Joliverie<br><small>Version du 13/12/2026 - 12h30</small></div>
+  <div id="codeCredit">By Domstoolbox pour La Joliverie<br><small>Version du 13/12/2026 - 14h20</small></div>
 
   <div id="idwarning" hidden>
     <div id="idStep"></div>
@@ -4215,8 +4215,7 @@ function pfMeteo(C, nom, prenom, classe) {
     const bloc = m => `<div class="pfmtQ" data-k="${m.k}"><div class="pfmtH"><span class="pfmtI">${m.ic(null)}</span><span>${m.q}</span></div>
       <div class="pfmtC">${Array.from({ length: 11 }, (_, v) => `<button type="button" data-v="${v}" aria-label="${v} sur 10">${v}</button>`).join('')}</div>
       <div class="pfmtE"><span>${m.g}</span><span>${m.d}</span></div></div>`;
-    C.idShow('meteo', `<div class="pfmt"><div class="pfmtT">🌤️ Météo du jour</div><p class="pfmtS">Pas de bonne ou de mauvaise réponse : seul ton professeur voit tes réponses.</p>
-      ${PF_MT.map(bloc).join('')}<button type="button" class="idround ok" id="pfmtOk" aria-label="Valider" disabled>${C.ID_SVG.ok}</button></div>`);
+    C.idShow('meteo', `<div class="pfmt"><div class="pfmtT">🌤️ Météo du jour</div>${PF_MT.map(bloc).join('')}<button type="button" class="idround ok" id="pfmtOk" aria-label="Valider" disabled>${C.ID_SVG.ok}</button></div>`);
     const st = document.getElementById('idStep');
     st.querySelectorAll('.pfmtQ').forEach(q => {
       const m = PF_MT.find(x => x.k === q.dataset.k);
