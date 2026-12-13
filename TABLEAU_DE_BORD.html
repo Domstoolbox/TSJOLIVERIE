@@ -1770,51 +1770,69 @@ async function outilConseil() {
   dessiner();
 }
 
-// ---------- 🌤️ Météo du jour : énergie et moral des élèves (0 à 10), jour par jour, comme un relevé de notes ----------
-// Vert 7-10, orange 5-6, rouge 0-4 (mêmes seuils que les notes : 14/20 et 10/20). PDF, impression, envoi par mail.
+// ---------- 🌤️ Météo du jour : qui aller voir ? (énergie et moral des élèves, sans chiffres : jauges vert / orange / rouge) ----------
+// Jauge = moyenne des 3 derniers cours. Signal (texte rouge) : moral bas au dernier cours (≤ 3), moral en baisse (3 derniers cours
+// au moins 2 points sous sa moyenne habituelle), très fatigué (énergie ≤ 3 aux 2 derniers cours). Élèves à surveiller en haut.
 const MAIL_METEO = 'dominique.rouille.lajoliverie@gmail.com';
 const mtCls = v => v == null ? '' : v >= 7 ? 'v' : v >= 5 ? 'o' : 'r';
-const mtFmt = v => v == null ? '–' : (Math.round(v * 10) / 10).toString().replace('.', ',');
+const mtJauge = (v, t) => v == null ? '<span class="mtj vide"></span>' : `<span class="mtj nt" title="${t || ''}"><i class="${mtCls(v)}" style="width:${Math.max(6, v * 10)}%"></i></span>`;
+function mtCourbe(L, w, h) {   // évolution du moral (10 derniers cours) : trait gris, dernier point en couleur
+  const P = L.slice(-10).map(x => x.m); if (P.length < 2) return P.length ? `<svg class="mtc nt" viewBox="0 0 ${w} ${h}"><circle cx="${w - 4}" cy="${(h - 4 - P[0] / 10 * (h - 8)).toFixed(1)}" r="3.2" class="${mtCls(P[0])}"/></svg>` : '';
+  const X = i => 4 + i * (w - 8) / (P.length - 1), Y = v => (h - 4 - v / 10 * (h - 8)).toFixed(1);
+  return `<svg class="mtc nt" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><polyline points="${P.map((v, i) => X(i).toFixed(1) + ',' + Y(v)).join(' ')}" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linejoin="round"/><circle cx="${X(P.length - 1).toFixed(1)}" cy="${Y(P[P.length - 1])}" r="3.2" class="${mtCls(P[P.length - 1])}"/></svg>`;
+}
 async function outilMeteo() {
   const c = S.classes[curCls]; if (!c) return;
   const o = await call('meteoLire', { classe: c.nom });
   if (!o || !Array.isArray(o.meteo)) { toast('Script à redéployer pour la Météo du jour'); return; }
   const ms = d => { const m = /^(\d\d)\/(\d\d)\/(\d{4})$/.exec(d); return m ? +new Date(+m[3], m[2] - 1, +m[1]) : 0; };
   const R = {}, J = [...new Set(o.meteo.map(r => r[0]))].sort((a, b) => ms(a) - ms(b));
-  o.meteo.forEach(([d, h, n, p, e, m, t]) => { const k = cleNom(n, p); (R[k] = R[k] || {})[d] = { h, e: +e, m: +m, t }; });
-  const E = c.eleves.slice().sort((p, q) => (p.nom + ' ' + p.prenom).localeCompare(q.nom + ' ' + q.prenom, 'fr')).map(e => {
-    const x = R[cleNom(e.nom, e.prenom)] || {}, v = Object.values(x), moy = f => v.length ? v.reduce((t, y) => t + y[f], 0) / v.length : null;
-    return { e, x, n: v.length, me: moy('e'), mm: moy('m') }; });
-  const paire = (en, mo, cls) => { const f = v => cls === 'g' && v != null ? v.toFixed(1).replace('.', ',') : mtFmt(v); return `<span class="mtp ${cls || ''}"><i class="nt ${mtCls(en)}">${f(en)}</i><i class="nt ${mtCls(mo)}">${f(mo)}</i></span>`; };
-  const jj = d => d.slice(0, 5);
-  const tableau = (jours, eleves, pdf) => `<table class="mtt"><thead><tr><th class="el">Élève</th>${jours.map(d => `<th>${jj(d)}</th>`).join('')}<th class="moy">Moyenne</th></tr></thead><tbody>${eleves.map(r =>
-    `<tr data-k="${esc(cleNom(r.e.nom, r.e.prenom))}"><td class="el"><span class="mtn">${pdf ? '' : avatar(c, r.e)}<span><b>${esc(String(r.e.nom).toUpperCase())}</b> ${esc(r.e.prenom)}</span></span></td>${jours.map(d => { const y = r.x[d]; return `<td>${y ? paire(y.e, y.m) : ''}</td>`; }).join('')}<td class="moy">${r.n ? paire(r.me, r.mm, 'g') : ''}</td></tr>`).join('')}</tbody></table>`;
-  const leg = `<span class="mtl"><span class="mtp"><i class="v">🔋</i><i class="v">☀️</i></span> énergie · moral &nbsp; <i class="mtk v">7 à 10</i><i class="mtk o">5 à 6</i><i class="mtk r">0 à 4</i></span>`;
-  const sous = `${J.length} jour${J.length > 1 ? 's' : ''}${J.length ? ' · du ' + J[0] + ' au ' + J[J.length - 1] : ''} · ${E.filter(r => r.n).length} élève${E.filter(r => r.n).length > 1 ? 's' : ''} ont répondu`;
+  o.meteo.forEach(([d, h, n, p, e, m, t]) => { const k = cleNom(n, p); (R[k] = R[k] || []).push({ d, h, e: +e, m: +m, t }); });
+  const moy = (L, f) => L.length ? L.reduce((t, y) => t + y[f], 0) / L.length : null;
+  const E = c.eleves.map(e => {
+    const L = (R[cleNom(e.nom, e.prenom)] || []).sort((a, b) => ms(a.d) - ms(b.d)), der = L.slice(-3), avant = L.slice(0, -3);
+    const je = moy(der, 'e'), jm = moy(der, 'm'), hab = avant.length >= 3 ? moy(avant, 'm') : null, last = L[L.length - 1];
+    const sig = [];
+    if (last && last.m <= 3) sig.push('Moral bas');
+    if (hab != null && der.length === 3 && hab - jm >= 2) sig.push('Moral en baisse');
+    if (L.length >= 2 && L.slice(-2).every(x => x.e <= 3)) sig.push('Très fatigué(e)');
+    const score = (last && last.m <= 3 ? 4 : 0) + (sig.includes('Moral en baisse') ? 3 : 0) + (sig.includes('Très fatigué(e)') ? 2 : 0);
+    return { e, L, je, jm, sig, score };
+  }).sort((a, b) => b.score - a.score || (a.L.length ? 0 : 1) - (b.L.length ? 0 : 1) || (a.e.nom + ' ' + a.e.prenom).localeCompare(b.e.nom + ' ' + b.e.prenom, 'fr'));
+  const nSig = E.filter(r => r.score).length;
+  const ligne = (r, pdf) => `<tr data-k="${esc(cleNom(r.e.nom, r.e.prenom))}" class="${r.score ? 'al' : r.L.length ? '' : 'nr'}"><td class="el"><span class="mtn">${pdf ? '' : avatar(c, r.e)}<span><b>${esc(String(r.e.nom).toUpperCase())}</b> ${esc(r.e.prenom)}</span></span></td>
+    <td>${mtJauge(r.je)}</td><td>${mtJauge(r.jm)}</td><td>${mtCourbe(r.L, 150, 30)}</td><td class="sg">${r.L.length ? esc(r.sig.join(' · ')) : '<span class="nr">Aucune réponse</span>'}</td></tr>`;
+  const tete = '<thead><tr><th class="el">Élève</th><th>Énergie</th><th>Moral</th><th>Évolution du moral</th><th>Signal</th></tr></thead>';
+  const sep = t => `<tr class="sep"><td colspan="5">${t}</td></tr>`;
+  const corps = (L, pdf) => (nSig && L.some(r => r.score) ? sep(`À surveiller (${nSig})`) : '') + L.map((r, i) => (i && L[i - 1].score && !r.score ? sep('Les autres élèves') : '') + ligne(r, pdf)).join('');
+  const tableau = (L, pdf) => `<table class="mtt mtv">${tete}<tbody>${corps(L, pdf)}</tbody></table>`;
+  const leg = '<span class="mtl">Jauges : moyenne des 3 derniers cours <i class="mtk v">bien</i><i class="mtk o">moyen</i><i class="mtk r">bas</i></span>';
+  const nRep = E.filter(r => r.L.length).length;
+  const sous = `${J.length} cours${J.length ? ' · du ' + J[0] + ' au ' + J[J.length - 1] : ''} · ${nRep} élève${nRep > 1 ? 's' : ''} ont répondu`;
   const w = fenetre('mtOv', '🌤️ Météo du jour · ' + esc(c.nom), `<div class="apc">${leg}<span class="grow"></span><button type="button" class="go" data-c="pdf">📄 PDF</button><button type="button" class="go" data-c="imp">🖨️ Imprimer</button><button type="button" class="go" data-c="mail">✉️ Envoyer par mail</button></div>
-    <p class="mts">${esc(sous)}</p><div class="mtw">${J.length ? tableau(J, E) : '<div class="empty">Aucune réponse pour cette classe. Active « Météo du jour » dans la roue dentée.</div>'}</div>`, 'lg');
-  // Même bouton œil que partout (floute les chiffres)
+    <p class="mts">${esc(sous)}</p><div class="mtw">${J.length ? tableau(E) : '<div class="empty">Aucune réponse pour cette classe. Active « Météo du jour » dans la roue dentée.</div>'}</div>`, 'lg');
+  // Même bouton œil que partout (floute les jauges et les courbes)
   const eye = document.createElement('button'); eye.type = 'button'; eye.className = 'ib'; eye.innerHTML = '<svg viewBox="0 0 24 24"></svg>';
   const eyeMaj = () => { const fl = document.body.classList.contains('flou'); eye.classList.toggle('flou', fl); eye.title = fl ? 'Afficher les notes' : 'Flouter les notes'; eye.querySelector('svg').innerHTML = fl ? OEIL_BARRE : OEIL; };
   eye.onclick = e => { e.stopPropagation(); setFlou(!document.body.classList.contains('flou')); eyeMaj(); }; eyeMaj();
   w.querySelector('h3 .grow').after(eye);
-  const sc = w.querySelector('.mtw'); sc.scrollLeft = sc.scrollWidth;   // les jours les plus récents d'abord
-  // Pages du PDF / de l'impression : A4 paysage, 14 jours et 36 élèves au plus par page
+  // PDF / impression : A4 paysage, 30 élèves au plus par page, même présentation
   const titre = 'Météo du jour · ' + c.nom, edite = 'Édité le ' + new Date().toLocaleDateString('fr-FR');
-  const pages = () => { const P = [], ER = E; for (let a = 0; a < Math.max(1, J.length); a += 14) for (let b = 0; b < ER.length; b += 36) P.push(tableau(J.slice(a, a + 14), ER.slice(b, b + 36), true)); return P; };
-  const hL = Math.max(4.2, Math.min(6.2, 168 / (Math.min(36, E.length) + 1)));   // hauteur d'une ligne (mm) : toute la classe sur une page
-  const CSS_P = `.mtt{width:100%;border-collapse:collapse;font-size:9pt}.mtt th{background:#e2e8f0;padding:1.2mm;font-size:8.5pt;text-align:center}.mtt th.el{text-align:left}.mtt td{border-top:.2mm solid #cbd5e1;padding:.2mm 1mm;text-align:center;height:${hL.toFixed(1)}mm}
-    .mtt td.el{text-align:left;white-space:nowrap}.mtt .moy{background:#f1f5f9}.mtp{display:inline-flex;gap:.6mm}.mtp i{font-style:normal;font-weight:bold;min-width:6.4mm;padding:.4mm .8mm;border-radius:1mm;font-size:8.5pt}
-    .v{background:#dcfce7;color:#15803d}.o{background:#ffedd5;color:#c2410c}.r{background:#fee2e2;color:#b91c1c}.mtl{font-size:8.5pt;color:#475569}.mtk{font-style:normal;font-weight:bold;padding:.3mm 1.5mm;border-radius:1mm;margin-left:1mm}`;
-  const entete = (i, n) => `<div class="hd"><b>${esc(titre)}</b><span>${esc(sous)} · ${edite}${n > 1 ? ` · page ${i + 1}/${n}` : ''}</span></div>${leg}`;
+  const pages = () => { const P = []; for (let b = 0; b < E.length; b += 30) P.push(tableau(E.slice(b, b + 30), true)); return P; };
+  const hL = Math.max(4.6, Math.min(7, 165 / (Math.min(30, E.length) + 3)));
+  const CSS_P = `.mtt{width:100%;border-collapse:collapse;font-size:9.5pt}.mtt th{background:#e2e8f0;padding:1.2mm 2mm;font-size:8.5pt;text-align:left}.mtt td{border-top:.2mm solid #cbd5e1;padding:.3mm 2mm;height:${hL.toFixed(1)}mm;vertical-align:middle}
+    .mtt td.el{white-space:nowrap;width:30%}.mtt tr.al td{background:#fef2f2}.mtt tr.al td.sg{color:#b91c1c;font-weight:bold}.mtt tr.nr td{color:#94a3b8}.mtt tr.sep td{background:#f1f5f9;font-weight:bold;font-size:8.5pt;color:#334155;height:auto;padding:1mm 2mm}
+    .mtj{display:block;width:32mm!important;height:2.6mm;font-size:0;border-radius:1.3mm;background:#e2e8f0;overflow:hidden}.mtj i{display:block;height:100%;border-radius:1.3mm}.mtj.vide{background:transparent}
+    .mtc{display:block;width:40mm;height:${(hL - 1).toFixed(1)}mm}.v{background:#22c55e;fill:#22c55e}.o{background:#f59e0b;fill:#f59e0b}.r{background:#ef4444;fill:#ef4444}
+    .mtl{font-size:8.5pt;color:#475569}.mtk{font-style:normal;font-weight:bold;padding:.3mm 2mm;border-radius:1mm;margin-left:1.5mm;color:#fff}`;
   const pdf = async () => {
     await chargerH2C(); await chargerScript('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js', () => window.PDFLib);
     const P = pages(), out = await PDFLib.PDFDocument.create(), box = document.createElement('div');
     box.style.cssText = 'position:fixed;left:-20000px;top:0;width:1123px;background:#fff'; document.body.appendChild(box);
     try {
       for (let i = 0; i < P.length; i++) {
-        box.innerHTML = `<style>.mtpg{width:1123px;height:794px;padding:26px 30px;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif;color:#0f172a;background:#fff}.mtpg .hd{display:flex;align-items:baseline;gap:14px;margin-bottom:6px}.mtpg .hd b{font-size:15pt}.mtpg .hd span{font-size:9pt;color:#475569}.mtpg .mtl{display:block;margin-bottom:8px}${CSS_P.replace(/\.(mtt|mtp|mtl|mtk|v|o|r|moy)\b/g, '.mtpg .$1')}.mtpg .mtt th,.mtpg .mtt td{position:static!important}</style><div class="mtpg">${entete(i, P.length)}${P[i]}</div>`;
-        const cv = await html2canvas(box.firstElementChild.nextElementSibling, { scale: 2, backgroundColor: '#ffffff', logging: false });
+        box.innerHTML = `<style>.mtpg{width:1123px;height:794px;padding:26px 30px;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif;color:#0f172a;background:#fff}.mtpg .hd{display:flex;align-items:baseline;gap:14px;margin-bottom:6px}.mtpg .hd b{font-size:15pt}.mtpg .hd span{font-size:9pt;color:#475569}.mtpg .mtl{display:block;margin-bottom:8px}${CSS_P.replace(/\.(mtt|mtj|mtc|mtl|mtk|v|o|r)\b/g, '.mtpg .$1')}.mtpg .mtt th,.mtpg .mtt td{position:static!important}</style><div class="mtpg"><div class="hd"><b>${esc(titre)}</b><span>${esc(sous)} · ${edite}${P.length > 1 ? ` · page ${i + 1}/${P.length}` : ''}</span></div>${leg}${P[i]}</div>`;
+        const cv = await html2canvas(box.querySelector('.mtpg'), { scale: 2, backgroundColor: '#ffffff', logging: false });
         const jpg = await out.embedJpg(await new Promise(r => cv.toBlob(b => b.arrayBuffer().then(r), 'image/jpeg', .92)));
         out.addPage([841.89, 595.28]).drawImage(jpg, { x: 0, y: 0, width: 841.89, height: 595.28 });
       }
@@ -1823,11 +1841,11 @@ async function outilMeteo() {
   };
   const nomF = ('Meteo_du_jour_' + c.nom + '_' + new Date().toLocaleDateString('fr-FR')).replace(/[^\w-]+/g, '_') + '.pdf';
   w.addEventListener('click', async ev => {
-    const tr = ev.target.closest('tr[data-k]'); if (tr) { mtEleve(c, E.find(r => cleNom(r.e.nom, r.e.prenom) === tr.dataset.k), J, paire); return; }
+    const tr = ev.target.closest('tr[data-k]'); if (tr) { mtEleve(c, E.find(r => cleNom(r.e.nom, r.e.prenom) === tr.dataset.k)); return; }
     const b = ev.target.closest('[data-c]'); if (!b) return;
     if (!J.length) { toast('Aucune réponse pour cette classe'); return; }
     if (b.dataset.c === 'imp') {
-      const P = pages(); impression(titre, `@page{size:A4 landscape;margin:8mm}.hd{display:none}.sub{font-size:9pt;color:#475569;margin:-2mm 0 2mm}.pg{break-after:page}.pg:last-child{break-after:auto}.mtl{display:block;margin-bottom:2mm}${CSS_P}`,
+      const P = pages(); impression(titre, `@page{size:A4 landscape;margin:8mm}.sub{font-size:9pt;color:#475569;margin:-2mm 0 2mm}.pg{break-after:page}.pg:last-child{break-after:auto}.mtl{display:block;margin-bottom:2mm}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}${CSS_P}`,
         P.map((t, i) => `<div class="pg">${i ? `<h1>${esc(titre)} (suite)</h1>` : ''}<p class="sub">${esc(sous)} · ${edite}${P.length > 1 ? ` · page ${i + 1}/${P.length}` : ''}</p>${leg}${t}</div>`).join(''));
       return;
     }
@@ -1837,19 +1855,18 @@ async function outilMeteo() {
       if (b.dataset.c === 'pdf') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([octets], { type: 'application/pdf' })); a.download = nomF; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); toast('PDF prêt : ' + nomF); }
       else {
         const r = await call('mail', { to: MAIL_METEO, objet: titre, fichier: nomF, pdf: octetsB64(octets), classe: c.nom, nom: '', prenom: '',
-          texte: `Bonjour,\n\nVoici le bilan « Météo du jour » de la classe ${c.nom} (${sous}).\nÉnergie et moral de 0 à 10 : vert de 7 à 10, orange de 5 à 6, rouge de 0 à 4.\n\nDomstoolbox · La Joliverie` });
+          texte: `Bonjour,\n\nVoici le bilan « Météo du jour » de la classe ${c.nom} (${sous}).\n${nSig ? nSig + ' élève' + (nSig > 1 ? 's' : '') + ' à surveiller, en haut du tableau.' : 'Aucun élève à surveiller.'}\n\nDomstoolbox · La Joliverie` });
         toast(r && r.ok ? 'Bilan envoyé à ' + MAIL_METEO : 'Envoi impossible' + (r && r.err ? ' : ' + r.err : ''));
       }
     } catch (e) { toast('PDF impossible : ' + (e && e.message || e)); }
     finally { b.disabled = false; b.textContent = t0; }
   });
 }
-// Un élève : toutes ses réponses en grand (date, heure, épreuve, énergie, moral)
-function mtEleve(c, r, J, paire) {
+// Un élève en grand : sa courbe et ses réponses cours par cours (jauges)
+function mtEleve(c, r) {
   if (!r) return;
-  const L = J.filter(d => r.x[d]).reverse();
-  fenetre('mtEl', '🌤️ ' + esc(r.e.prenom) + ' ' + esc(String(r.e.nom).toUpperCase()), `<div class="mte">${avatar(c, r.e, 'big')}<div><b>${esc(String(r.e.nom).toUpperCase())}</b><span>${esc(r.e.prenom)}</span>${r.n ? `<p>Moyenne sur ${r.n} jour${r.n > 1 ? 's' : ''} : ${paire(r.me, r.mm, 'g')}</p>` : '<p>Aucune réponse.</p>'}</div></div>
-    <table class="mtt mtl2"><thead><tr><th>Date</th><th>Épreuve</th><th>🔋 Énergie · ☀️ Moral</th></tr></thead><tbody>${L.map(d => `<tr><td>${esc(d)} <small>${esc(r.x[d].h)}</small></td><td>${esc(r.x[d].t)}</td><td>${paire(r.x[d].e, r.x[d].m)}</td></tr>`).join('')}</tbody></table>`, 'lg');
+  fenetre('mtEl', esc(r.e.prenom) + ' ' + esc(String(r.e.nom).toUpperCase()), `<div class="mte">${avatar(c, r.e, 'big')}<div><b>${esc(String(r.e.nom).toUpperCase())}</b><span>${esc(r.e.prenom)}</span>${r.sig.length ? `<p class="sg">${esc(r.sig.join(' · '))}</p>` : ''}</div><div class="mteC">${mtCourbe(r.L, 420, 90)}</div></div>
+    <table class="mtt mtl2"><thead><tr><th>Date</th><th>Épreuve</th><th>Énergie</th><th>Moral</th></tr></thead><tbody>${r.L.slice().reverse().map(x => `<tr><td>${esc(x.d)} <small>${esc(x.h)}</small></td><td>${esc(x.t)}</td><td>${mtJauge(x.e, 'Énergie ' + x.e + '/10')}</td><td>${mtJauge(x.m, 'Moral ' + x.m + '/10')}</td></tr>`).join('') || '<tr><td colspan="4">Aucune réponse.</td></tr>'}</tbody></table>`, 'lg');
 }
 
 // Menu « Outils » (un seul bouton dans l'en-tête pour ne pas surcharger)
@@ -2220,7 +2237,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '13/12/2026 - 13h30';
+const VERSION_PAGE = '13/12/2026 - 14h00';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
@@ -4900,15 +4917,16 @@ body:has(#mlBg) #fpAtt{bottom:96px}
 .tir{text-align:center}.tirp{height:min(42vh,320px);display:flex;align-items:center;justify-content:center}.tirp .big{width:min(40vh,300px)!important;height:min(40vh,300px)!important;font-size:90px}
 .tirn{font-size:clamp(26px,5vw,46px);margin:10px 0;height:1.3em;line-height:1.3em;white-space:nowrap;overflow:hidden;display:flex;align-items:center;justify-content:center}.tirn span{white-space:nowrap}.tirc{display:block;color:#475569;font-size:14px;margin-bottom:10px}.tirb{display:flex;gap:8px;justify-content:center}.tirb .go{font-size:18px!important;padding:12px 26px!important}.tirr{color:#64748b;font-size:13px;margin-top:10px}
 .tw:fullscreen .tirp{height:62vh}.tw:fullscreen .tirp .big{width:58vh!important;height:58vh!important}
-.mtl{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13.5px;color:#475569}.mtk{font-style:normal;font-weight:800;padding:2px 8px;border-radius:7px;font-size:12.5px}
+.mtl{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13.5px;color:#475569}.mtk{font-style:normal;font-weight:800;padding:2px 9px;border-radius:7px;font-size:12.5px;color:#fff}
 .mts{margin:-4px 0 10px;color:#64748b;font-size:13.5px}.mtw{overflow:auto;max-height:calc(100vh - 230px);border:1px solid var(--line);border-radius:12px}
-.mtt{border-collapse:separate;border-spacing:0;font-size:14px;min-width:100%}.mtt th{position:sticky;top:0;z-index:2;background:#f1f5f9;padding:8px 6px;font:800 13px var(--f);color:#334155;white-space:nowrap;border-bottom:1px solid var(--line)}
-.mtt td{padding:4px 6px;border-bottom:1px solid #eef2f7;text-align:center;white-space:nowrap}.mtt .el{position:sticky;left:0;z-index:1;background:#fff;text-align:left}.mtt th.el{z-index:3;background:#f1f5f9}
-.mtt td.el{cursor:pointer}.mtt td.el:hover{color:#1d4ed8}.mtt .mtn{display:flex;align-items:center;gap:8px}.mtt td.el .ph,.mtt td.el .noav{width:32px;height:32px;font-size:13px}.mtt .moy{position:sticky;right:0;background:#f8fafc;border-left:1px solid var(--line)}.mtt th.moy{z-index:3;background:#e2e8f0}
-.mtp{display:inline-flex;gap:3px}.mtp i{font-style:normal;font-weight:800;min-width:30px;padding:3px 5px;border-radius:7px;font-size:13.5px;text-align:center}.mtp.g i{font-size:15px;min-width:36px}
-.mtp .v,.mtk.v{background:#dcfce7;color:#15803d}.mtp .o,.mtk.o{background:#ffedd5;color:#c2410c}.mtp .r,.mtk.r{background:#fee2e2;color:#b91c1c}
-.mte{display:flex;align-items:center;gap:22px;margin-bottom:16px}.mte .big{width:110px!important;height:110px!important;font-size:44px}.mte b{display:block;font:900 clamp(26px,4vw,40px) var(--fh)}.mte span{font:700 clamp(20px,3vw,30px) var(--f);color:#334155}.mte p{margin:8px 0 0;font-size:16px;color:#475569}
-.mtl2{font-size:17px}.mtl2 td{padding:8px 10px}.mtl2 .mtp i{font-size:18px;min-width:40px}
+.mtt{border-collapse:separate;border-spacing:0;font-size:15px;width:100%}.mtt th{position:sticky;top:0;z-index:2;background:#f1f5f9;padding:9px 10px;font:800 13px var(--f);color:#334155;text-align:left;white-space:nowrap;border-bottom:1px solid var(--line)}
+.mtt td{padding:5px 10px;border-bottom:1px solid #eef2f7;vertical-align:middle}.mtt td.el{cursor:pointer;white-space:nowrap}.mtt td.el:hover{color:#1d4ed8}.mtt .mtn{display:flex;align-items:center;gap:9px}.mtt td.el .ph,.mtt td.el .noav{width:34px;height:34px;font-size:13px}
+.mtt tr.al td{background:#fef2f2}.mtt tr.al td.sg{color:#b91c1c;font-weight:800}.mtt tr.nr td,.mtt .nr{color:#94a3b8}.mtt tr.sep td{background:#f8fafc;font:800 13px var(--f);color:#334155;padding:7px 10px;text-transform:uppercase;letter-spacing:.03em}
+.mtj,.mtj.nt{display:block;width:min(180px,16vw)!important;height:12px;font-size:0;border-radius:6px;background:#e2e8f0;overflow:hidden}.mtj i{display:block;height:100%;border-radius:6px}.mtj.vide{background:transparent}
+.mtc{display:block;width:150px;height:30px}.mtv .v,.mtk.v,.mtl2 .v,.mte .v{background:#22c55e;fill:#22c55e}.mtv .o,.mtk.o,.mtl2 .o,.mte .o{background:#f59e0b;fill:#f59e0b}.mtv .r,.mtk.r,.mtl2 .r,.mte .r{background:#ef4444;fill:#ef4444}
+.mte{display:flex;align-items:center;gap:22px;margin-bottom:16px;flex-wrap:wrap}.mte .big{width:110px!important;height:110px!important;font-size:44px}.mte b{display:block;font:900 clamp(26px,4vw,40px) var(--fh)}.mte span{font:700 clamp(20px,3vw,30px) var(--f);color:#334155}.mte .sg{margin:8px 0 0;font:800 18px var(--f);color:#b91c1c}
+.mteC{flex:1;min-width:220px}.mteC .mtc{width:100%;height:90px}
+.mtl2{font-size:17px}.mtl2 td{padding:9px 10px}.mtl2 .mtj,.mtl2 .mtj.nt{width:min(220px,22vw)!important;height:16px}
 .tw:fullscreen .mtw{max-height:calc(100vh - 150px)}
 .grpc,.plc,.apc{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px;font-size:14px;color:#334155}.grpc label{margin-left:6px}
 .grpl{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}.grp{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:#f8fafc}
