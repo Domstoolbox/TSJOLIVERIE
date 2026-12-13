@@ -1846,8 +1846,8 @@ function frAff() {
   const n = S && /^[0-5]$/.test(String(S.fraude)) ? +S.fraude : 3;
   $('frB').querySelectorAll('[data-fr]').forEach(b => b.classList.toggle('on', +b.dataset.fr === n));
   $('frI').textContent = !S || S.fraude == null ? 'Script à redéployer pour que ce réglage s’applique (3 par défaut).'
-    : n === 0 ? 'Aucun avertissement : la 1re tentative annule le test et efface toutes les réponses.'
-    : `${n} avertissement${n > 1 ? 's' : ''} (encart rouge, l’élève relance) ; la ${n + 1}e tentative annule et efface tout. S’applique à l’ouverture de chaque page.`;
+    : n === 0 ? 'Aucun avertissement : la 1re tentative annule et efface toutes les réponses. S’applique à tous les tests, certificats, DS etc.'
+    : `${n} avertissement${n > 1 ? 's' : ''} (encart rouge, l’élève relance) ; la ${n + 1}e tentative annule et efface tout. S’applique à tous les tests, certificats, DS etc.`;
 }
 $('frB').addEventListener('click', async e => {
   const b = e.target.closest('[data-fr]'); if (!b || !S || S.fraude == null) return;
@@ -1983,7 +1983,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '11/12/2026 - 22h30';
+const VERSION_PAGE = '13/12/2026 - 09h15';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
