@@ -1770,12 +1770,94 @@ async function outilConseil() {
   dessiner();
 }
 
+// ---------- 🌤️ Météo du jour : énergie et moral des élèves (0 à 10), jour par jour, comme un relevé de notes ----------
+// Vert 7-10, orange 5-6, rouge 0-4 (mêmes seuils que les notes : 14/20 et 10/20). PDF, impression, envoi par mail.
+const MAIL_METEO = 'dominique.rouille.lajoliverie@gmail.com';
+const mtCls = v => v == null ? '' : v >= 7 ? 'v' : v >= 5 ? 'o' : 'r';
+const mtFmt = v => v == null ? '–' : (Math.round(v * 10) / 10).toString().replace('.', ',');
+async function outilMeteo() {
+  const c = S.classes[curCls]; if (!c) return;
+  const o = await call('meteoLire', { classe: c.nom });
+  if (!o || !Array.isArray(o.meteo)) { toast('Script à redéployer pour la Météo du jour'); return; }
+  const ms = d => { const m = /^(\d\d)\/(\d\d)\/(\d{4})$/.exec(d); return m ? +new Date(+m[3], m[2] - 1, +m[1]) : 0; };
+  const R = {}, J = [...new Set(o.meteo.map(r => r[0]))].sort((a, b) => ms(a) - ms(b));
+  o.meteo.forEach(([d, h, n, p, e, m, t]) => { const k = cleNom(n, p); (R[k] = R[k] || {})[d] = { h, e: +e, m: +m, t }; });
+  const E = c.eleves.slice().sort((p, q) => (p.nom + ' ' + p.prenom).localeCompare(q.nom + ' ' + q.prenom, 'fr')).map(e => {
+    const x = R[cleNom(e.nom, e.prenom)] || {}, v = Object.values(x), moy = f => v.length ? v.reduce((t, y) => t + y[f], 0) / v.length : null;
+    return { e, x, n: v.length, me: moy('e'), mm: moy('m') }; });
+  const paire = (en, mo, cls) => { const f = v => cls === 'g' && v != null ? v.toFixed(1).replace('.', ',') : mtFmt(v); return `<span class="mtp ${cls || ''}"><i class="nt ${mtCls(en)}">${f(en)}</i><i class="nt ${mtCls(mo)}">${f(mo)}</i></span>`; };
+  const jj = d => d.slice(0, 5);
+  const tableau = (jours, eleves, pdf) => `<table class="mtt"><thead><tr><th class="el">Élève</th>${jours.map(d => `<th>${jj(d)}</th>`).join('')}<th class="moy">Moyenne</th></tr></thead><tbody>${eleves.map(r =>
+    `<tr data-k="${esc(cleNom(r.e.nom, r.e.prenom))}"><td class="el"><span class="mtn">${pdf ? '' : avatar(c, r.e)}<span><b>${esc(String(r.e.nom).toUpperCase())}</b> ${esc(r.e.prenom)}</span></span></td>${jours.map(d => { const y = r.x[d]; return `<td>${y ? paire(y.e, y.m) : ''}</td>`; }).join('')}<td class="moy">${r.n ? paire(r.me, r.mm, 'g') : ''}</td></tr>`).join('')}</tbody></table>`;
+  const leg = `<span class="mtl"><span class="mtp"><i class="v">🔋</i><i class="v">☀️</i></span> énergie · moral &nbsp; <i class="mtk v">7 à 10</i><i class="mtk o">5 à 6</i><i class="mtk r">0 à 4</i></span>`;
+  const sous = `${J.length} jour${J.length > 1 ? 's' : ''}${J.length ? ' · du ' + J[0] + ' au ' + J[J.length - 1] : ''} · ${E.filter(r => r.n).length} élève${E.filter(r => r.n).length > 1 ? 's' : ''} ont répondu`;
+  const w = fenetre('mtOv', '🌤️ Météo du jour · ' + esc(c.nom), `<div class="apc">${leg}<span class="grow"></span><button type="button" class="go" data-c="pdf">📄 PDF</button><button type="button" class="go" data-c="imp">🖨️ Imprimer</button><button type="button" class="go" data-c="mail">✉️ Envoyer par mail</button></div>
+    <p class="mts">${esc(sous)}</p><div class="mtw">${J.length ? tableau(J, E) : '<div class="empty">Aucune réponse pour cette classe. Active « Météo du jour » dans la roue dentée.</div>'}</div>`, 'lg');
+  // Même bouton œil que partout (floute les chiffres)
+  const eye = document.createElement('button'); eye.type = 'button'; eye.className = 'ib'; eye.innerHTML = '<svg viewBox="0 0 24 24"></svg>';
+  const eyeMaj = () => { const fl = document.body.classList.contains('flou'); eye.classList.toggle('flou', fl); eye.title = fl ? 'Afficher les notes' : 'Flouter les notes'; eye.querySelector('svg').innerHTML = fl ? OEIL_BARRE : OEIL; };
+  eye.onclick = e => { e.stopPropagation(); setFlou(!document.body.classList.contains('flou')); eyeMaj(); }; eyeMaj();
+  w.querySelector('h3 .grow').after(eye);
+  const sc = w.querySelector('.mtw'); sc.scrollLeft = sc.scrollWidth;   // les jours les plus récents d'abord
+  // Pages du PDF / de l'impression : A4 paysage, 14 jours et 36 élèves au plus par page
+  const titre = 'Météo du jour · ' + c.nom, edite = 'Édité le ' + new Date().toLocaleDateString('fr-FR');
+  const pages = () => { const P = [], ER = E; for (let a = 0; a < Math.max(1, J.length); a += 14) for (let b = 0; b < ER.length; b += 36) P.push(tableau(J.slice(a, a + 14), ER.slice(b, b + 36), true)); return P; };
+  const hL = Math.max(4.2, Math.min(6.2, 168 / (Math.min(36, E.length) + 1)));   // hauteur d'une ligne (mm) : toute la classe sur une page
+  const CSS_P = `.mtt{width:100%;border-collapse:collapse;font-size:9pt}.mtt th{background:#e2e8f0;padding:1.2mm;font-size:8.5pt;text-align:center}.mtt th.el{text-align:left}.mtt td{border-top:.2mm solid #cbd5e1;padding:.2mm 1mm;text-align:center;height:${hL.toFixed(1)}mm}
+    .mtt td.el{text-align:left;white-space:nowrap}.mtt .moy{background:#f1f5f9}.mtp{display:inline-flex;gap:.6mm}.mtp i{font-style:normal;font-weight:bold;min-width:6.4mm;padding:.4mm .8mm;border-radius:1mm;font-size:8.5pt}
+    .v{background:#dcfce7;color:#15803d}.o{background:#ffedd5;color:#c2410c}.r{background:#fee2e2;color:#b91c1c}.mtl{font-size:8.5pt;color:#475569}.mtk{font-style:normal;font-weight:bold;padding:.3mm 1.5mm;border-radius:1mm;margin-left:1mm}`;
+  const entete = (i, n) => `<div class="hd"><b>${esc(titre)}</b><span>${esc(sous)} · ${edite}${n > 1 ? ` · page ${i + 1}/${n}` : ''}</span></div>${leg}`;
+  const pdf = async () => {
+    await chargerH2C(); await chargerScript('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js', () => window.PDFLib);
+    const P = pages(), out = await PDFLib.PDFDocument.create(), box = document.createElement('div');
+    box.style.cssText = 'position:fixed;left:-20000px;top:0;width:1123px;background:#fff'; document.body.appendChild(box);
+    try {
+      for (let i = 0; i < P.length; i++) {
+        box.innerHTML = `<style>.mtpg{width:1123px;height:794px;padding:26px 30px;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif;color:#0f172a;background:#fff}.mtpg .hd{display:flex;align-items:baseline;gap:14px;margin-bottom:6px}.mtpg .hd b{font-size:15pt}.mtpg .hd span{font-size:9pt;color:#475569}.mtpg .mtl{display:block;margin-bottom:8px}${CSS_P.replace(/\.(mtt|mtp|mtl|mtk|v|o|r|moy)\b/g, '.mtpg .$1')}.mtpg .mtt th,.mtpg .mtt td{position:static!important}</style><div class="mtpg">${entete(i, P.length)}${P[i]}</div>`;
+        const cv = await html2canvas(box.firstElementChild.nextElementSibling, { scale: 2, backgroundColor: '#ffffff', logging: false });
+        const jpg = await out.embedJpg(await new Promise(r => cv.toBlob(b => b.arrayBuffer().then(r), 'image/jpeg', .92)));
+        out.addPage([841.89, 595.28]).drawImage(jpg, { x: 0, y: 0, width: 841.89, height: 595.28 });
+      }
+    } finally { box.remove(); }
+    return out.save();
+  };
+  const nomF = ('Meteo_du_jour_' + c.nom + '_' + new Date().toLocaleDateString('fr-FR')).replace(/[^\w-]+/g, '_') + '.pdf';
+  w.addEventListener('click', async ev => {
+    const tr = ev.target.closest('tr[data-k]'); if (tr) { mtEleve(c, E.find(r => cleNom(r.e.nom, r.e.prenom) === tr.dataset.k), J, paire); return; }
+    const b = ev.target.closest('[data-c]'); if (!b) return;
+    if (!J.length) { toast('Aucune réponse pour cette classe'); return; }
+    if (b.dataset.c === 'imp') {
+      const P = pages(); impression(titre, `@page{size:A4 landscape;margin:8mm}.hd{display:none}.sub{font-size:9pt;color:#475569;margin:-2mm 0 2mm}.pg{break-after:page}.pg:last-child{break-after:auto}.mtl{display:block;margin-bottom:2mm}${CSS_P}`,
+        P.map((t, i) => `<div class="pg">${i ? `<h1>${esc(titre)} (suite)</h1>` : ''}<p class="sub">${esc(sous)} · ${edite}${P.length > 1 ? ` · page ${i + 1}/${P.length}` : ''}</p>${leg}${t}</div>`).join(''));
+      return;
+    }
+    b.disabled = true; const t0 = b.textContent; b.textContent = b.dataset.c === 'mail' ? 'Envoi…' : 'Préparation…';
+    try {
+      const octets = await pdf();
+      if (b.dataset.c === 'pdf') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([octets], { type: 'application/pdf' })); a.download = nomF; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); toast('PDF prêt : ' + nomF); }
+      else {
+        const r = await call('mail', { to: MAIL_METEO, objet: titre, fichier: nomF, pdf: octetsB64(octets), classe: c.nom, nom: '', prenom: '',
+          texte: `Bonjour,\n\nVoici le bilan « Météo du jour » de la classe ${c.nom} (${sous}).\nÉnergie et moral de 0 à 10 : vert de 7 à 10, orange de 5 à 6, rouge de 0 à 4.\n\nDomstoolbox · La Joliverie` });
+        toast(r && r.ok ? 'Bilan envoyé à ' + MAIL_METEO : 'Envoi impossible' + (r && r.err ? ' : ' + r.err : ''));
+      }
+    } catch (e) { toast('PDF impossible : ' + (e && e.message || e)); }
+    finally { b.disabled = false; b.textContent = t0; }
+  });
+}
+// Un élève : toutes ses réponses en grand (date, heure, épreuve, énergie, moral)
+function mtEleve(c, r, J, paire) {
+  if (!r) return;
+  const L = J.filter(d => r.x[d]).reverse();
+  fenetre('mtEl', '🌤️ ' + esc(r.e.prenom) + ' ' + esc(String(r.e.nom).toUpperCase()), `<div class="mte">${avatar(c, r.e, 'big')}<div><b>${esc(String(r.e.nom).toUpperCase())}</b><span>${esc(r.e.prenom)}</span>${r.n ? `<p>Moyenne sur ${r.n} jour${r.n > 1 ? 's' : ''} : ${paire(r.me, r.mm, 'g')}</p>` : '<p>Aucune réponse.</p>'}</div></div>
+    <table class="mtt mtl2"><thead><tr><th>Date</th><th>Épreuve</th><th>🔋 Énergie · ☀️ Moral</th></tr></thead><tbody>${L.map(d => `<tr><td>${esc(d)} <small>${esc(r.x[d].h)}</small></td><td>${esc(r.x[d].t)}</td><td>${paire(r.x[d].e, r.x[d].m)}</td></tr>`).join('')}</tbody></table>`, 'lg');
+}
+
 // Menu « Outils » (un seul bouton dans l'en-tête pour ne pas surcharger)
 (function () {
-  const b = $('clOutils'); if (!b) return; const m = document.createElement('div'); m.id = 'clOutM'; m.hidden = true; m.innerHTML = `<button type="button" data-o="qfq">📋 Qui a fait quoi ?</button><button type="button" data-o="tir">🎲 Tirage au sort</button><button type="button" data-o="grp">👥 Groupes aléatoires</button><button type="button" data-o="plan">🪑 Plan de classe</button><button type="button" data-o="appr">💬 Appréciations S1 / S2</button><button type="button" data-o="cns">📄 Fiche conseil de classe</button>`; document.body.appendChild(m);
+  const b = $('clOutils'); if (!b) return; const m = document.createElement('div'); m.id = 'clOutM'; m.hidden = true; m.innerHTML = `<button type="button" data-o="qfq">📋 Qui a fait quoi ?</button><button type="button" data-o="mto">🌤️ Météo du jour</button><button type="button" data-o="tir">🎲 Tirage au sort</button><button type="button" data-o="grp">👥 Groupes aléatoires</button><button type="button" data-o="plan">🪑 Plan de classe</button><button type="button" data-o="appr">💬 Appréciations S1 / S2</button><button type="button" data-o="cns">📄 Fiche conseil de classe</button>`; document.body.appendChild(m);
   b.onclick = e => { e.stopPropagation(); m.hidden = !m.hidden; if (!m.hidden) { const r = b.getBoundingClientRect(); m.style.top = (r.bottom + 6) + 'px'; m.style.left = Math.max(8, Math.min(innerWidth - 248, r.left)) + 'px'; } };
   document.addEventListener('click', e => { if (!m.hidden && !e.target.closest('#clOutM')) m.hidden = true; });
-  m.addEventListener('click', e => { const x = e.target.closest('[data-o]'); if (!x || !S || !S.classes[curCls]) return; m.hidden = true; ({ qfq: outilQfq, tir: outilTirage, grp: outilGroupes, plan: outilPlan, appr: outilAppr, cns: outilConseil })[x.dataset.o](); });
+  m.addEventListener('click', e => { const x = e.target.closest('[data-o]'); if (!x || !S || !S.classes[curCls]) return; m.hidden = true; ({ qfq: outilQfq, mto: outilMeteo, tir: outilTirage, grp: outilGroupes, plan: outilPlan, appr: outilAppr, cns: outilConseil })[x.dataset.o](); });
 })();
 
 // ---------- Récapitulatif des absences et retards d'une classe depuis le 1er septembre (affichage + impression sur une page) ----------
@@ -2138,7 +2220,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '13/12/2026 - 12h30';
+const VERSION_PAGE = '13/12/2026 - 13h30';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
@@ -4818,6 +4900,16 @@ body:has(#mlBg) #fpAtt{bottom:96px}
 .tir{text-align:center}.tirp{height:min(42vh,320px);display:flex;align-items:center;justify-content:center}.tirp .big{width:min(40vh,300px)!important;height:min(40vh,300px)!important;font-size:90px}
 .tirn{font-size:clamp(26px,5vw,46px);margin:10px 0;height:1.3em;line-height:1.3em;white-space:nowrap;overflow:hidden;display:flex;align-items:center;justify-content:center}.tirn span{white-space:nowrap}.tirc{display:block;color:#475569;font-size:14px;margin-bottom:10px}.tirb{display:flex;gap:8px;justify-content:center}.tirb .go{font-size:18px!important;padding:12px 26px!important}.tirr{color:#64748b;font-size:13px;margin-top:10px}
 .tw:fullscreen .tirp{height:62vh}.tw:fullscreen .tirp .big{width:58vh!important;height:58vh!important}
+.mtl{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13.5px;color:#475569}.mtk{font-style:normal;font-weight:800;padding:2px 8px;border-radius:7px;font-size:12.5px}
+.mts{margin:-4px 0 10px;color:#64748b;font-size:13.5px}.mtw{overflow:auto;max-height:calc(100vh - 230px);border:1px solid var(--line);border-radius:12px}
+.mtt{border-collapse:separate;border-spacing:0;font-size:14px;min-width:100%}.mtt th{position:sticky;top:0;z-index:2;background:#f1f5f9;padding:8px 6px;font:800 13px var(--f);color:#334155;white-space:nowrap;border-bottom:1px solid var(--line)}
+.mtt td{padding:4px 6px;border-bottom:1px solid #eef2f7;text-align:center;white-space:nowrap}.mtt .el{position:sticky;left:0;z-index:1;background:#fff;text-align:left}.mtt th.el{z-index:3;background:#f1f5f9}
+.mtt td.el{cursor:pointer}.mtt td.el:hover{color:#1d4ed8}.mtt .mtn{display:flex;align-items:center;gap:8px}.mtt td.el .ph,.mtt td.el .noav{width:32px;height:32px;font-size:13px}.mtt .moy{position:sticky;right:0;background:#f8fafc;border-left:1px solid var(--line)}.mtt th.moy{z-index:3;background:#e2e8f0}
+.mtp{display:inline-flex;gap:3px}.mtp i{font-style:normal;font-weight:800;min-width:30px;padding:3px 5px;border-radius:7px;font-size:13.5px;text-align:center}.mtp.g i{font-size:15px;min-width:36px}
+.mtp .v,.mtk.v{background:#dcfce7;color:#15803d}.mtp .o,.mtk.o{background:#ffedd5;color:#c2410c}.mtp .r,.mtk.r{background:#fee2e2;color:#b91c1c}
+.mte{display:flex;align-items:center;gap:22px;margin-bottom:16px}.mte .big{width:110px!important;height:110px!important;font-size:44px}.mte b{display:block;font:900 clamp(26px,4vw,40px) var(--fh)}.mte span{font:700 clamp(20px,3vw,30px) var(--f);color:#334155}.mte p{margin:8px 0 0;font-size:16px;color:#475569}
+.mtl2{font-size:17px}.mtl2 td{padding:8px 10px}.mtl2 .mtp i{font-size:18px;min-width:40px}
+.tw:fullscreen .mtw{max-height:calc(100vh - 150px)}
 .grpc,.plc,.apc{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px;font-size:14px;color:#334155}.grpc label{margin-left:6px}
 .grpl{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}.grp{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:#f8fafc}
 .grp h4{margin:0 0 6px;color:#1d4ed8;font:800 15px var(--fh)}.gm{display:flex;align-items:center;gap:9px;padding:3px 0;font-size:15px}
