@@ -1358,26 +1358,26 @@ function fenetre(id, titre, html, cls) {
   o.innerHTML = `<div class="tw ${cls || ''}" role="dialog" aria-modal="true"><h3><span>${titre}</span><span class="grow"></span><button type="button" class="ib" data-a="fs" title="Plein écran">⛶</button><button type="button" class="ib" data-a="x" title="Fermer (Échap)">✕</button></h3><div class="tb">${html}</div></div>`;
   document.body.appendChild(o); const t0 = Date.now();
   o.addEventListener('click', e => {
-    /* sur téléphone, le « clic » du toucher qui ouvre la fenêtre ne doit pas la refermer */ if ((e.target === o && Date.now() - t0 > 450) || e.target.closest('[data-a=x]')) { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); o.remove(); }
-    else if (e.target.closest('[data-a=fs]')) { const w = o.querySelector('.tw'); document.fullscreenElement ? document.exitFullscreen() : (w.requestFullscreen && w.requestFullscreen().catch(() => {})); }
+    /* sur téléphone, le « clic » du toucher qui ouvre la fenêtre ne doit pas la refermer */ if ((e.target === o && Date.now() - t0 > 450) || e.target.closest('[data-a=x]')) { if (document.fullscreenElement && o.contains(document.fullscreenElement)) document.exitFullscreen().catch(() => {}); o.remove(); }
+    else if (e.target.closest('[data-a=fs]')) { const w = o.querySelector('.tw'); document.fullscreenElement === w ? document.exitFullscreen() : (w.requestFullscreen && w.requestFullscreen().catch(() => {})); }
   });
   return o;
 }
 window.addEventListener('keydown', e => { if (e.key !== 'Escape' || document.fullscreenElement) return; const L = document.querySelectorAll('.tov'); if (L.length) { L[L.length - 1].remove(); e.stopImmediatePropagation(); e.preventDefault(); } }, true);   // Échap : ferme seulement l'outil, pas la classe
 
 // ---------- 📋 Qui a fait quoi ? (à projeter : les 4 dernières épreuves de chaque élève, et ce qu'il fait en ce moment) ----------
-let QFQ_CLS = -1, QFQ_NOTES = true;
+let QFQ_CLS = -1, QFQ_NOTES = true, QFQ_FS = false;
 function outilQfq() {
   QFQ_CLS = curCls; const old = $('qfqOv'); if (old) old.remove();
   const o = document.createElement('div'); o.id = 'qfqOv';
   o.innerHTML = `<div class="qfqH"><b id="qfqT"></b><span class="grow"></span><button type="button" id="qfqN"></button><button type="button" id="qfqX" title="Fermer (Échap)">✕</button></div><div id="qfqB"></div>`;
   document.body.appendChild(o);
   $('qfqX').onclick = qfqFermer; $('qfqN').onclick = () => { QFQ_NOTES = !QFQ_NOTES; qfqRender(); };
-  try { if (o.requestFullscreen) o.requestFullscreen().catch(() => {}); } catch (e) {}
+  QFQ_FS = false; try { if (!document.fullscreenElement && document.documentElement.requestFullscreen) { QFQ_FS = true; document.documentElement.requestFullscreen().catch(() => { QFQ_FS = false; }); } } catch (e) {}
   if (!HIST || Date.now() - HIST_T > 120000) histCharger();
   qfqRender();
 }
-function qfqFermer() { const o = $('qfqOv'); if (!o) return; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); o.remove(); QFQ_CLS = -1; }
+function qfqFermer() { const o = $('qfqOv'); if (!o) return; if (QFQ_FS && document.fullscreenElement) document.exitFullscreen().catch(() => {}); QFQ_FS = false; o.remove(); QFQ_CLS = -1; }   // le plein écran de la classe reste s'il était déjà là
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('qfqOv')) qfqFermer(); });
 addEventListener('resize', () => { if ($('qfqOv')) qfqRender(); });
 document.addEventListener('fullscreenchange', () => { if ($('qfqOv')) setTimeout(qfqRender, 120); });
@@ -2061,7 +2061,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '13/12/2026 - 10h20';
+const VERSION_PAGE = '13/12/2026 - 10h35';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
@@ -4184,7 +4184,7 @@ async function pageDeGarde(doc, R, StandardFonts, rgb) {
         p.textContent = '+' + k + ' test' + (k > 1 ? 's' : ''); }
     });
   }
-  function on() { ov.classList.add('fs'); const r = ov.requestFullscreen && ov.requestFullscreen(); if (r && r.catch) r.catch(() => {}); setTimeout(fit, 60); }
+  function on() { ov.classList.add('fs'); const d = document.documentElement, r = !document.fullscreenElement && d.requestFullscreen && d.requestFullscreen(); if (r && r.catch) r.catch(() => {}); setTimeout(fit, 60); }   // toute la page en plein écran (et non la seule fenêtre) : les menus Outils, Notes, Absences… restent visibles
   function off() { ov.classList.remove('fs'); G.style.gridTemplateColumns = G.style.gridAutoRows = ''; G.style.removeProperty('--z'); G.style.removeProperty('--ph');
     G.querySelectorAll('small').forEach(x => { x.style.display = ''; if (x.classList.contains('plus')) x.remove(); });
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
