@@ -670,15 +670,15 @@ table.nt .acts button.ntmail{width:auto!important;padding:0 8px!important;backgr
 .qfqH button{border:0;border-radius:12px;background:rgba(255,255,255,.18);color:#fff;font:700 17px var(--f);padding:10px 16px;cursor:pointer}.qfqH button:hover{background:rgba(255,255,255,.3)}
 #qfqB{flex:1;min-height:0;display:grid;gap:0 18px;padding:8px 14px 10px;font-size:var(--fs,18px)}
 .qcol{display:grid;min-height:0}
-.qr{display:grid;grid-template-columns:2.3em minmax(0,1.2fr) repeat(4,minmax(0,1fr));align-items:center;gap:0 .45em;padding:.12em .4em;border-radius:.4em;min-height:0}
+.qr{display:grid;grid-template-columns:2.3em minmax(0,1fr) repeat(4,minmax(0,1.1fr));align-items:center;gap:0 .45em;padding:.12em .4em;border-radius:.4em;min-height:0}
 .qr.z{background:#e2e8f0}
 .qr .ph{position:static;width:2.1em;height:2.1em;border-radius:50%;object-fit:cover;transform:none;box-shadow:none;margin:0}.qr .ph.noph{display:flex;align-items:center;justify-content:center;background:#cbd5e1;color:#334155;font-weight:800}
 .qe{min-width:0;line-height:1.05}.qe b{display:block;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.qe span{display:block;font-weight:600;color:#334155;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .qc{min-width:0;background:#fff;border:1px solid #cbd5e1;border-radius:.35em;padding:.08em .35em;line-height:1.1;align-self:stretch;display:flex;flex-direction:column;justify-content:center}
-.qc b{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.82em}.qc span{display:flex;align-items:baseline;gap:.35em;white-space:nowrap;overflow:hidden}
-.qc .qn{font-style:normal;font-weight:900}.qc i{font-style:normal;font-weight:600;color:#64748b;font-size:.72em}
+.qc b{font-weight:900;font-size:1em;line-height:1.1;white-space:nowrap;overflow:hidden}.qc span{display:flex;align-items:baseline;gap:.35em;white-space:nowrap;overflow:hidden;font-size:.8em;margin-top:.1em}
+.qc .qn{font-style:normal;font-weight:800}.qc b .qcert{font-style:normal;font-size:.85em;margin-right:.15em;color:inherit}.qc i{font-style:normal;font-weight:600;color:#64748b;font-size:.85em}
 .qc.vide{background:transparent;border:1px dashed #cbd5e1}
-.qc.live{background:#dbeafe;border-color:#2563eb;animation:clig 1.1s ease-in-out infinite}.qc.live span{font-weight:900;color:#1d4ed8;font-size:.8em}.qc.live.al{background:#fee2e2;border-color:#dc2626}.qc.live.al span{color:#b91c1c}
+.qc.live{background:#dbeafe;border-color:#2563eb;animation:clig 1.1s ease-in-out infinite}.qc.live span{font-weight:900;color:#1d4ed8}.qc.live.al{background:#fee2e2;border-color:#dc2626}.qc.live.al span{color:#b91c1c}
 #qfqOv.sansNotes .qn{display:none}
 #mlOv{position:fixed;inset:0;z-index:960;background:rgba(15,23,42,.55);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:14px}
 #mlOv .mlw{margin:auto 0;background:#fff;border-radius:18px;width:min(640px,100%);padding:18px;box-shadow:0 30px 80px rgba(0,0,0,.35);font-family:var(--f)}
@@ -1387,7 +1387,7 @@ function qfqRender() {
   $('qfqT').textContent = '📋 Qui a fait quoi ? · ' + c.nom;
   $('qfqN').textContent = QFQ_NOTES ? '🙈 Masquer les notes' : '👁 Afficher les notes'; o.classList.toggle('sansNotes', !QFQ_NOTES);
   const nw = new Date(), auj = nw.toLocaleDateString('fr-FR'), hier = new Date(nw.getTime() - 864e5).toLocaleDateString('fr-FR');
-  const quand = d => d === auj ? 'aujourd’hui' : d === hier ? 'hier' : String(d || '').slice(0, 5);
+  const quand = d => String(d || '').slice(0, 5);   // JJ/MM, même aujourd'hui (court et lisible)
   const cle = d => { const m = /^(\d\d)\/(\d\d)\/(\d{4})/.exec(String(d.date || '')); return (m ? m[3] + m[2] + m[1] : '0') + String(d.fin || '').slice(0, 8); };
   const s20 = n => { const m = /([\d.,]+)\s*\/\s*([\d.,]+)/.exec(String(n || '')); if (!m) return null; const a = parseFloat(m[1].replace(',', '.')), b = parseFloat(m[2].replace(',', '.')); return b ? a / b * 20 : null; };
   const coul = v => v == null ? '#334155' : v >= 14 ? '#15803d' : v >= 10 ? '#c2410c' : '#b91c1c';
@@ -1396,11 +1396,13 @@ function qfqRender() {
   (S.activite || []).forEach(a => { const k = cleEl(a.classe, a.nom, a.prenom);
     if (a.etat === 'encours' || a.etat === 'alarme' || a.etat === 'ramassage') { (LIVE[k] = LIVE[k] || []).push(a); return; }
     if (a.etat === 'fini' && !(H[k] || []).some(x => x.test === a.test && x.date === auj)) (H[k] = H[k] || []).push({ test: a.test, note: a.note, date: auj, fin: a.fin || a.heure }); });
+  const court = t => String(t || '').replace(/\s*\(.*?\)\s*/g, ' ').trim();
+  const lib = t => { const x = court(t), m = /^CERTIFICAT\s+(.*)$/i.exec(x); return m ? '<i class="qcert" title="Certificat">🏅</i>' + esc(m[1]) : esc(x); };   // certificat : médaille + thème (court, donc écrit en gros)
   const E = c.eleves.slice().sort((p, q) => (p.nom + ' ' + p.prenom).localeCompare(q.nom + ' ' + q.prenom, 'fr'));
   const lignes = E.map((e, i) => { const k = cleEl(c.nom, e.nom, e.prenom);
-    const L = (LIVE[k] || []).map(a => `<div class="qc live${a.etat === 'alarme' ? ' al' : ''}"><b>${esc(a.test)}</b><span>${a.etat === 'alarme' ? '⚠ ALARME' : a.etat === 'ramassage' ? '⏹ ramassage' : '⏳ EN COURS'}</span></div>`);
+    const L = (LIVE[k] || []).map(a => `<div class="qc live${a.etat === 'alarme' ? ' al' : ''}"><b title="${esc(a.test)}">${lib(a.test)}</b><span>${a.etat === 'alarme' ? '⚠ ALARME' : a.etat === 'ramassage' ? '⏹ ramassage' : '⏳ EN COURS'}</span></div>`);
     (H[k] || []).sort((p, q) => cle(q).localeCompare(cle(p))).slice(0, Math.max(0, 4 - L.length)).forEach(x => { const v = s20(x.note);
-      L.push(`<div class="qc"><b>${esc(x.test)}</b><span><em class="qn" style="color:${coul(v)}">${esc(String(x.note || '✓').replace(/\s/g, ''))}</em><i>${esc(quand(x.date))}</i></span></div>`); });
+      L.push(`<div class="qc"><b title="${esc(x.test)}">${lib(x.test)}</b><span><em class="qn" style="color:${coul(v)}">${esc(String(x.note || '✓').replace(/\s/g, ''))}</em><i>${esc(quand(x.date))}</i></span></div>`); });
     while (L.length < 4) L.push('<div class="qc vide"></div>');
     const ph = phImg(c.nom, e.nom, e.prenom) || `<span class="ph noph">${esc(String(e.prenom || '?').charAt(0).toUpperCase())}</span>`;
     return `<div class="qr${i % 2 ? ' z' : ''}">${ph}<div class="qe"><b>${esc(e.nom)}</b><span>${esc(e.prenom)}</span></div>${L.join('')}</div>`; });
@@ -1413,7 +1415,7 @@ function qfqRender() {
   const parts = []; for (let j = 0; j < best.col; j++) parts.push(`<div class="qcol" style="grid-template-rows:repeat(${best.rows}, minmax(0, 1fr))">${lignes.slice(j * best.rows, (j + 1) * best.rows).join('')}</div>`);
   B.innerHTML = parts.join('') || '<div class="empty">Aucun élève.</div>';
   // Nom trop long : écrit un peu plus petit plutôt que coupé
-  B.querySelectorAll('.qe b, .qe span, .qc b').forEach(x => { if (x.scrollWidth > x.clientWidth + 1) x.style.fontSize = (parseFloat(getComputedStyle(x).fontSize) * x.clientWidth / x.scrollWidth * .98).toFixed(1) + 'px'; });
+  B.querySelectorAll('.qe b, .qe span, .qc b').forEach(x => { if (x.scrollWidth > x.clientWidth + 1 || x.scrollHeight > x.clientHeight + 2) x.style.fontSize = (parseFloat(getComputedStyle(x).fontSize) * x.clientWidth / x.scrollWidth * .98).toFixed(1) + 'px'; });
 }
 // ---------- 🎲 Tirage au sort (un élève ne ressort pas avant que tous soient passés) ----------
 const TIRES = {};
@@ -2059,7 +2061,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '13/12/2026 - 10h05';
+const VERSION_PAGE = '13/12/2026 - 10h20';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
