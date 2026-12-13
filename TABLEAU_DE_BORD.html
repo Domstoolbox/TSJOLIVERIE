@@ -681,7 +681,17 @@ table.nt .acts button.ntmail{width:auto!important;padding:0 8px!important;backgr
 .qc.vide{background:transparent;border:1px dashed #cbd5e1}
 #qfqB.pages{display:flex;gap:0;padding:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}#qfqB.pages::-webkit-scrollbar{display:none}
 #qfqB.pages .qcol{flex:0 0 100%;box-sizing:border-box;padding:8px 10px 4px;scroll-snap-align:start;scroll-snap-stop:always}
-.qr.q2{grid-template-columns:2.1em minmax(0,.95fr) repeat(4,minmax(0,1fr));gap:0 .3em;padding:.12em .25em}.qr.q2 .qc{padding:.1em .3em}.qr.q2 .qc span{flex-direction:column;align-items:flex-start;gap:0;margin-top:0}.qr.q2 .qc span i{font-size:.8em;line-height:1.05}.qr.q2 .qc .qn{display:block;max-width:100%;overflow:hidden;white-space:nowrap}
+.qr.q2{grid-template-columns:2.1em minmax(0,.95fr) repeat(4,minmax(0,1fr));gap:0 .3em;padding:.12em .25em}.qr.q2 .qc{padding:.1em .3em}.qr.q2 .qc span{flex-direction:column;align-items:flex-start;gap:0;margin-top:0}.qr.q2 .qc span i{font-size:.8em;line-height:1.05}.qr.q2 .qc .qn{display:block;max-width:100%;overflow:hidden;white-space:nowrap}#qfqOv .qr.q2 .qc .qn.nt{font-size:1.25em;line-height:1.1}
+#qfqOv .qc .qn.nt{font-size:1em;width:auto!important}#qfqB .qr[data-i]{cursor:pointer}#qfqB .qr[data-i]:hover{outline:2px solid #2563eb;outline-offset:-1px}
+#qfqZ{position:absolute;left:0;right:0;bottom:0;z-index:2;background:#f8fafc;display:flex;align-items:center;gap:1vw;padding:2vh 1.5vw;cursor:zoom-out}
+#qfqZ .qzc{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:center;gap:3vh}
+#qfqZ .qzt{display:flex;align-items:center;justify-content:center;gap:2.5vw;min-width:0}#qfqZ .qzt .ph{position:static;transform:none;margin:0;width:min(22vh,18vw);height:min(22vh,18vw);border-radius:50%;object-fit:cover;flex:none;font-size:min(10vh,8vw);box-shadow:0 6px 20px rgba(15,23,42,.2)}
+#qfqZ .qzt div{min-width:0;line-height:1.05}#qfqZ .qzt b{display:block;font:900 min(11vh,8.5vw) var(--f);white-space:nowrap;overflow:hidden}#qfqZ .qzt span{display:block;font:700 min(8vh,6.5vw) var(--f);color:#334155;white-space:nowrap;overflow:hidden}
+#qfqZ .qzg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.2vw;font-size:min(5.6vh,3.1vw)}
+#qfqZ .qc{padding:.5em .55em;border-width:2px;border-radius:.4em;min-height:4.2em}#qfqZ .qc b{font-size:.8em;white-space:nowrap}#qfqZ .qc span{flex-direction:column;align-items:flex-start;gap:.05em;font-size:1.35em}#qfqZ .qc span i{font-size:.45em}
+#qfqZ .qzi{margin:0;text-align:center;color:#64748b;font:600 min(2.4vh,2vw) var(--f)}
+#qfqZ .qzn{flex:none;width:min(9vh,7vw);height:min(18vh,14vw);border:0;border-radius:14px;background:#e2e8f0;color:#1e3a8a;font:800 min(9vh,7vw)/1 var(--f);cursor:pointer}#qfqZ .qzn:hover{background:#cbd5e1}
+@media (max-aspect-ratio:1/1){#qfqZ .qzg{grid-template-columns:repeat(2,minmax(0,1fr));font-size:min(4.5vh,6.5vw)}#qfqZ .qzt b{font-size:min(7vh,9vw)}#qfqZ .qzt span{font-size:min(5vh,7vw)}#qfqZ .qzt .ph{width:22vw;height:22vw}}
 #qfqP{display:flex;justify-content:center;gap:12px;padding:4px 0 10px}#qfqP[hidden]{display:none}#qfqP button{width:12px;height:12px;padding:0;border:0;border-radius:50%;background:#cbd5e1;cursor:pointer}#qfqP button.on{background:#2563eb}
 .qc.live{background:#dbeafe;border-color:#2563eb;animation:clig 1.1s ease-in-out infinite}.qc.live span{font-weight:900;color:#1d4ed8}.qc.live.al{background:#fee2e2;border-color:#dc2626}.qc.live.al span{color:#b91c1c}
 #mlOv{position:fixed;inset:0;z-index:960;background:rgba(15,23,42,.55);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:14px}
@@ -1381,7 +1391,22 @@ function outilQfq() {
   if (!HIST || Date.now() - HIST_T > 120000) histCharger();
   qfqRender();
 }
-function qfqFermer() { const o = $('qfqOv'); if (!o) return; if (QFQ_FS && document.fullscreenElement) document.exitFullscreen().catch(() => {}); QFQ_FS = false; o.remove(); QFQ_CLS = -1; }   // le plein écran de la classe reste s'il était déjà là
+// Un élève en grand (clic sur sa ligne) : lisible du fond de la classe ; ‹ › ou flèches du clavier pour passer au suivant
+let QFQ_L = [], QFQ_Z = -1;
+function qfqZoom(i) {
+  const o = $('qfqOv'); if (!o || !QFQ_L.length) return;
+  i = (i + QFQ_L.length) % QFQ_L.length; QFQ_Z = i; const x = QFQ_L[i];
+  let z = $('qfqZ'); if (!z) { z = document.createElement('div'); z.id = 'qfqZ'; o.appendChild(z);
+    z.addEventListener('click', e => { const b = e.target.closest('[data-z]'); if (b) { e.stopPropagation(); qfqZoom(QFQ_Z + +b.dataset.z); return; } qfqZoomFermer(); }); }
+  z.style.top = o.querySelector('.qfqH').offsetHeight + 'px';
+  z.innerHTML = `<button type="button" class="qzn" data-z="-1" aria-label="Élève précédent">‹</button><div class="qzc"><div class="qzt">${x.ph}<div><b>${esc(x.nom)}</b><span>${esc(x.prenom)}</span></div></div><div class="qzg">${x.G.join('')}</div><p class="qzi">${i + 1} / ${QFQ_L.length} · cliquer pour revenir à la classe</p></div><button type="button" class="qzn" data-z="1" aria-label="Élève suivant">›</button>`;
+  z.querySelectorAll('.qc b, .qc span, .qzt b, .qzt span').forEach(y => { if (y.scrollWidth > y.clientWidth) y.style.fontSize = (parseFloat(getComputedStyle(y).fontSize) * y.clientWidth / y.scrollWidth * .93).toFixed(1) + 'px'; });
+}
+function qfqZoomFermer() { const z = $('qfqZ'); if (z) z.remove(); QFQ_Z = -1; }
+document.addEventListener('click', e => { const r = e.target.closest('#qfqB .qr[data-i]'); if (r) qfqZoom(+r.dataset.i); });
+function qfqFermer() { qfqZoomFermer(); const o = $('qfqOv'); if (!o) return; if (QFQ_FS && document.fullscreenElement) document.exitFullscreen().catch(() => {}); QFQ_FS = false; o.remove(); QFQ_CLS = -1; }   // le plein écran de la classe reste s'il était déjà là
+window.addEventListener('keydown', e => { if ($('qfqZ') && /^(Arrow(Left|Right|Up|Down))$/.test(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); qfqZoom(QFQ_Z + (/Left|Up/.test(e.key) ? -1 : 1)); return; }
+  if (e.key === 'Escape' && $('qfqZ')) { e.preventDefault(); e.stopImmediatePropagation(); qfqZoomFermer(); return; } }, true);
 window.addEventListener('keydown', e => { if (e.key === 'Escape' && $('qfqOv')) { e.preventDefault(); e.stopImmediatePropagation(); qfqFermer(); } }, true);   // Échap ferme seulement « Qui a fait quoi ? » : la classe reste ouverte
 addEventListener('resize', () => { if ($('qfqOv')) qfqRender(); });
 document.addEventListener('fullscreenchange', () => { if ($('qfqOv')) setTimeout(qfqRender, 120); });
@@ -1401,18 +1426,23 @@ function qfqRender() {
     if (a.etat === 'encours' || a.etat === 'alarme' || a.etat === 'ramassage') { (LIVE[k] = LIVE[k] || []).push(a); return; }
     if (a.etat === 'fini' && !(H[k] || []).some(x => x.test === a.test && x.date === auj)) (H[k] = H[k] || []).push({ test: a.test, note: a.note, date: auj, fin: a.fin || a.heure }); });
   const court = t => String(t || '').replace(/\s*\(.*?\)\s*/g, ' ').trim();
-  const lib = t => { const x = court(t), m = /^CERTIFICAT\s+(.*)$/i.exec(x); return m ? '<i class="qcert" title="Certificat">🏅</i>' + esc(m[1]) : esc(x); };   // certificat : médaille + thème (court, donc écrit en gros)
+  // Thèmes abrégés (certificats et DS) : intitulé court, donc écrit en gros ; le nom complet reste au survol
+  const ABR = [[/COMBUSTION/i, 'COMB.'], [/[EÉ]NERGIE/i, 'NRJ'], [/CONVERSIONS?/i, 'CONV.'], [/[EÉ]LECTRICIT[EÉ]/i, 'ÉLEC.'], [/MOUVEMENT/i, 'MVT'], [/ONDES\s+SONORES/i, 'SON'], [/OXYDO-?\s*R[EÉ]DUCTION/i, 'OXYDO'], [/THERMIQUE/i, 'THERM.'], [/SOLAIRE/i, 'SOL.']];
+  const abr = x => ABR.reduce((v, [r, c]) => v.replace(r, c), x);
+  const lib = t => { const x = court(t), m = /^CERTIFICAT\s+(.*)$/i.exec(x); return m ? '<i class="qcert" title="Certificat">🏅</i>' + esc(abr(m[1])) : esc(/^DS\s/i.test(x) ? abr(x) : x); };
+  const libG = t => { const x = court(t), m = /^CERTIFICAT\s+(.*)$/i.exec(x); return m ? '<i class="qcert">🏅</i>' + esc(m[1]) : esc(x); };   // vue en grand : intitulé complet   // certificat : médaille + thème (court, donc écrit en gros)
   const E = c.eleves.slice().sort((p, q) => (p.nom + ' ' + p.prenom).localeCompare(q.nom + ' ' + q.prenom, 'fr'));
   const lignes = E.map((e, i) => { const k = cleEl(c.nom, e.nom, e.prenom);
-    const LV = (LIVE[k] || []).map(a => `<div class="qc live${a.etat === 'alarme' ? ' al' : ''}"><b title="${esc(a.test)}">${lib(a.test)}</b><span>${a.etat === 'alarme' ? '⚠ ALARME' : a.etat === 'ramassage' ? '⏹ ramassage' : '⏳ EN COURS'}</span></div>`);
-    const L = [];   // de gauche à droite : du plus ancien au plus récent, puis ce qu'il fait en ce moment
-    (H[k] || []).sort((p, q) => cle(q).localeCompare(cle(p))).slice(0, Math.max(0, 4 - LV.length)).reverse().forEach(x => { const v = s20(x.note);
-      L.push(`<div class="qc"><b title="${esc(x.test)}">${lib(x.test)}</b><span><em class="qn nt" style="color:${coul(v)}">${esc(String(x.note || '✓').replace(/\s/g, ''))}</em><i>${esc(quand(x.date))}</i></span></div>`); });
-    L.push(...LV);
-    while (L.length < 4) L.push('<div class="qc vide"></div>');
+    const caseLV = (a, f) => `<div class="qc live${a.etat === 'alarme' ? ' al' : ''}"><b title="${esc(a.test)}">${f(a.test)}</b><span>${a.etat === 'alarme' ? '⚠ ALARME' : a.etat === 'ramassage' ? '⏹ ramassage' : '⏳ EN COURS'}</span></div>`;
+    const caseH = (x, f) => `<div class="qc"><b title="${esc(x.test)}">${f(x.test)}</b><span><em class="qn nt" style="color:${coul(s20(x.note))}">${esc(String(x.note || '✓').replace(/\s/g, ''))}</em><i>${esc(quand(x.date))}</i></span></div>`;
+    const LV = LIVE[k] || [];   // de gauche à droite : du plus ancien au plus récent, puis ce qu'il fait en ce moment
+    const HX = (H[k] || []).sort((p, q) => cle(q).localeCompare(cle(p))).slice(0, Math.max(0, 4 - LV.length)).reverse();
+    const cases = f => { const L = HX.map(x => caseH(x, f)).concat(LV.map(a => caseLV(a, f))); while (L.length < 4) L.push('<div class="qc vide"></div>'); return L; };
+    const L = cases(lib), G = cases(libG);
     const ph = phImg(c.nom, e.nom, e.prenom) || `<span class="ph noph">${esc(String(e.prenom || '?').charAt(0).toUpperCase())}</span>`;
-    return { z: i % 2 ? ' z' : '', tete: `${ph}<div class="qe"><b>${esc(e.nom)}</b><span>${esc(e.prenom)}</span></div>`, L }; });
-  const ligne = (x, cases, q2) => `<div class="qr${q2 ? ' q2' : ''}${x.z}">${x.tete}${cases.join('')}</div>`;
+    return { i, z: i % 2 ? ' z' : '', ph, nom: e.nom, prenom: e.prenom, tete: `${ph}<div class="qe"><b>${esc(e.nom)}</b><span>${esc(e.prenom)}</span></div>`, L, G }; });
+  const ligne = (x, cases, q2) => `<div class="qr${q2 ? ' q2' : ''}${x.z}" data-i="${x.i}" title="Cliquer : ${esc(x.prenom)} en grand">${x.tete}${cases.join('')}</div>`;
+  QFQ_L = lignes; if (QFQ_Z >= 0) qfqZoom(QFQ_Z);
   // Téléphone (écran étroit en hauteur) : la classe en 2 pages (1re moitié, 2e moitié), qu'on fait glisser avec le doigt ; la croix reste en haut
   // Chaque case sur 3 lignes (intitulé, note, date) pour tenir dans la largeur du téléphone
   const B = $('qfqB'), P = $('qfqP'), n = Math.max(1, E.length), pages = innerWidth < 700 && innerHeight > innerWidth;
@@ -1445,7 +1475,7 @@ function qfqRender() {
     B.style.setProperty('--fs', (parseFloat(B.style.getPropertyValue('--fs')) * .93).toFixed(1) + 'px');
   }
   // Nom, intitulé ou note trop long : écrit un peu plus petit plutôt que coupé ou chevauché
-  B.querySelectorAll('.qe b, .qe span, .qc b, .qc span, .qr.q2 .qc .qn').forEach(x => { if (x.scrollWidth > x.clientWidth + 1 || x.scrollHeight > x.clientHeight + 2) x.style.fontSize = (parseFloat(getComputedStyle(x).fontSize) * x.clientWidth / x.scrollWidth * .98).toFixed(1) + 'px'; });
+  B.querySelectorAll('.qe b, .qe span, .qc b, .qc span, .qr.q2 .qc .qn').forEach(x => { if (x.scrollWidth > x.clientWidth || x.scrollHeight > x.clientHeight + 2) x.style.fontSize = (parseFloat(getComputedStyle(x).fontSize) * x.clientWidth / x.scrollWidth * .93).toFixed(1) + 'px'; });
 }
 // ---------- 🎲 Tirage au sort (un élève ne ressort pas avant que tous soient passés) ----------
 const TIRES = {};
@@ -2091,7 +2121,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '13/12/2026 - 11h45';
+const VERSION_PAGE = '13/12/2026 - 12h05';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
