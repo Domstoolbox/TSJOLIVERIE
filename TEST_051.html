@@ -64,6 +64,9 @@ label.opt input{margin-right:8px}
 .numpad button.k-ac{color:#b42318}
 .numpad button.k-pow{grid-column:span 2}
 .numhelp{margin:6px 2px 0;font-size:.8rem;color:var(--mut)}
+.numrow.code .numprev{visibility:hidden}
+.numrow.code .numhelp{display:none}
+.numrow.code .numpad button:disabled{opacity:.3;cursor:default}
 #quiz section.q.qmeas{display:block!important;position:absolute!important;visibility:hidden!important;left:0;top:0;min-height:0!important;max-height:none!important}
 #quiz{position:relative}
 /* Texte du test non sélectionnable (sauf champs de saisie), y compris en mode enseignant */
@@ -492,7 +495,7 @@ function attente4(txt) {
     <div class="res ko" id="codeMsg" hidden style="background:#fde8e6;color:#b42318;margin-top:10px;max-width:300px;margin-left:auto;margin-right:auto;">Code incorrect.</div>
   </div>
 
-  <div id="codeCredit">By Domstoolbox pour La Joliverie<br><small>Version du 14/12/2026 - 16h25</small></div>
+  <div id="codeCredit">By Domstoolbox pour La Joliverie<br><small>Version du 14/12/2026 - 16h30</small></div>
 
   <div id="idwarning" hidden>
     <div id="idStep"></div>
@@ -1485,9 +1488,11 @@ function normNumAnswer(s) {
 // Valeur tapée gardée telle quelle (ex. 9,876E-4) ; affichage 9,876 × 10⁻⁴ ; « Réponse retenue » arrondie au nombre de chiffres significatifs demandé
 const NUMPAD_KEYS = [['7'], ['8'], ['9'], ['AC', 'k-op k-ac'], ['4'], ['5'], ['6'], ['⌫', 'k-op'], ['1'], ['2'], ['3'], ['±', 'k-op'], ['0'], ['.', 'k-op'], ['×10ⁿ', 'k-op k-p10'], ['×10⁻ⁿ', 'k-op k-p10']];   // ×10ⁿ : puissance de 10 positive ; ×10⁻ⁿ : négative
 function numInput(i) { return document.querySelector(`input.numans[name=q${i}]`); }
+function isCodeQ(q) { return q && q.tol === 0 && !q.u && !q.sf; }   // réponse = code de chiffres (ex. coefficients stœchiométriques)
 function numKey(i, k) {
   const inp = numInput(i);
   if (!inp) return;
+  if (inp.closest('.numrow.code') && ['.', '±', '×10ⁿ', '×10⁻ⁿ'].includes(k)) return;   // question « code » : chiffres seulement
   let v = inp.value.replace(/\s+/g, '').replace(/,/g, '.').replace(/e/g, 'E');
   const iE = v.indexOf('E');
   if (k === 'AC') v = '';
@@ -2113,7 +2118,7 @@ function startTest(n) {
   RES.length = 0;
   quiz.innerHTML = '';
   Q.forEach((q, i) => {
-    let body = isNumQ(q) ? `<div class="numrow calcin" data-i="${i}"><div class="cdisp" tabindex="0" role="textbox" aria-label="Réponse" onkeydown="numKeydown(event, ${i})"><span class="cval"><span class="ph"></span></span>${q.u ? `<span class="cunit">${q.u}</span>` : ''}</div><input type="text" class="numans plain" name="q${i}" data-sig="3" tabindex="-1" aria-hidden="true"><p class="numprev">&nbsp;</p><div class="numpad" onpointerdown="event.preventDefault()">${NUMPAD_KEYS.map(([k, c]) => `<button type="button" class="${c || ''}" onclick="numKey(${i}, '${k}')">${k}</button>`).join('')}</div><p class="numhelp">Exemple : 9,88 × 10<sup>−4</sup> → tape 9.88 puis ×10<sup>−n</sup> puis 4</p></div>` : q.o.map((o, j) => `<div class="optrow"><label class="opt"><input type="${isMultiQ(q) ? 'checkbox' : 'radio'}"${isMultiQ(q) ? ' class="mq"' : ''} name="q${i}" value="${j}" onchange="testStarted=true;markAnswerStart()">${noBreak(String.fromCharCode(65 + j) + ' : ' + o)}</label>${TTS_OK ? `<button type="button" class="tts sm" aria-label="Lire la réponse ${String.fromCharCode(65 + j)}" title="Lire la réponse" onclick="speakOption(this)">${TTS_ICON}</button>` : ''}</div>`).join("");
+    let body = isNumQ(q) ? `<div class="numrow calcin${isCodeQ(q) ? ' code' : ''}" data-i="${i}"><div class="cdisp" tabindex="0" role="textbox" aria-label="Réponse" onkeydown="numKeydown(event, ${i})"><span class="cval"><span class="ph"></span></span>${q.u ? `<span class="cunit">${q.u}</span>` : ''}</div><input type="text" class="numans plain" name="q${i}" data-sig="3" tabindex="-1" aria-hidden="true"><p class="numprev">&nbsp;</p><div class="numpad" onpointerdown="event.preventDefault()">${NUMPAD_KEYS.map(([k, c]) => `<button type="button" class="${c || ''}" onclick="numKey(${i}, '${k}')"${isCodeQ(q) && ['.', '±', '×10ⁿ', '×10⁻ⁿ'].includes(k) ? ' disabled' : ''}>${k}</button>`).join('')}</div><p class="numhelp">Exemple : 9,88 × 10<sup>−4</sup> → tape 9.88 puis ×10<sup>−n</sup> puis 4</p></div>` : q.o.map((o, j) => `<div class="optrow"><label class="opt"><input type="${isMultiQ(q) ? 'checkbox' : 'radio'}"${isMultiQ(q) ? ' class="mq"' : ''} name="q${i}" value="${j}" onchange="testStarted=true;markAnswerStart()">${noBreak(String.fromCharCode(65 + j) + ' : ' + o)}</label>${TTS_OK ? `<button type="button" class="tts sm" aria-label="Lire la réponse ${String.fromCharCode(65 + j)}" title="Lire la réponse" onclick="speakOption(this)">${TTS_ICON}</button>` : ''}</div>`).join("");
     quiz.insertAdjacentHTML('beforeend', `<section class="q${isDiapo(q) ? ' diapoq' : ''}" data-i="${i}"><h2><span class="n">${String(i + 1).padStart(2, '0')}</span><span>${noBreak(q.t)}</span>${TTS_OK && q.t ? `<button type="button" class="tts" aria-label="Lire la question à voix haute" title="Lire la question" onclick="speakQuestion(${i}, this)">${TTS_ICON}</button>` : ''}${q.calc === false ? '' : `<button type="button" class="calcbtn" aria-label="Ouvrir la calculatrice" title="Calculatrice" onclick="openCalc(${i}, this)">${CALC_ICON}</button>`}</h2>${q.img ? `<div class="qwrap">${isDiapo(q) ? `<div class="qslide"><img class="qimg" src="${q.img}" alt="Question ${i + 1}" onclick="zoomQImg(this)" title="Toucher pour agrandir" draggable="false"><span class="qsnum" aria-hidden="true"${q.nb ? ` style="left:${(q.nb[0] * 100).toFixed(2)}%;top:${((q.nb[1] + q.nb[2] * 0.081) * 100).toFixed(2)}%;font-size:${(q.nb[2] * 78.6).toFixed(2)}cqw"` : ''}>${String(i + 1).padStart(2, '0')}</span></div>` : `<img class="qimg" src="${q.img}" alt="Document à analyser" onclick="zoomQImg(this)" title="Toucher pour agrandir" draggable="false">`}<div class="qans">${body}</div></div>` : body}<div class="res" id="r${i}" hidden></div></section>`);
   });
   showQ(0);
