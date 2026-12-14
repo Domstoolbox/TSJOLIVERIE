@@ -4665,7 +4665,16 @@ window.pfDepot = suite => {
     const b = document.body.classList; return !b.contains('need-code') && !b.contains('need-fs');
   };
   const msg = (t, ms) => { let m = document.getElementById('pfChronoMsg'); if (m) m.remove(); m = document.createElement('div'); m.id = 'pfChronoMsg'; m.setAttribute('role', 'status'); m.textContent = t; document.body.appendChild(m); setTimeout(() => m.remove(), ms || 5000); };
-  let T0 = 0, KEY = '', une = false, fait = false, pill = null, IV = 0, stable = 0;
+  let T0 = 0, KEY = '', une = false, fait = false, pill = null, IV = 0, stable = 0, BONUS = 0, DERN = 0;
+  // Tableau de bord : début envoyé une fois (temps restant dans « En direct ») ; minutes en plus accordées par l'enseignant, lues toutes les 20 s
+  const ctx = () => { try { return (window.pfIdCtx || pfIdCtxGlobal)(); } catch (e) { return null; } };
+  const appel = (action, plus) => { const C = ctx(), q = window.pfQui; if (!C || !q || !C.IDENT || !C.IDENT.code || navigator.onLine === false) return Promise.resolve(null);
+    try { return Promise.resolve(C.idCall(Object.assign({ action, code: C.IDENT.code, test: NOMT(), nom: q.nom, prenom: q.prenom, classe: q.classe }, plus || {}))).catch(() => null); } catch (e) { return Promise.resolve(null); } };
+  const bonus = o => { if (!o || !o.ok || fait || !T0) return;
+    if (+o.debut && +o.debut < T0) { T0 = +o.debut; window.PF_FIN = T0 + (duree() + BONUS) * 60000; try { localStorage.setItem(KEY, String(T0)); } catch (e) {} }   // repris sur un autre appareil : même début
+    const b = Math.max(0, +o.bonus || 0); if (b === BONUS) return;
+    const ajout = b - BONUS; BONUS = b; window.PF_FIN = T0 + (duree() + BONUS) * 60000;
+    if (ajout > 0) { msg('Ton enseignant t’accorde ' + ajout + ' minute' + (ajout > 1 ? 's' : '') + ' de plus.', 6000); if (window.PF_FIN - Date.now() > 60000 && pill) { une = false; pill.classList.remove('fin'); } } };
   const terminer = () => {
     window.pfTempsFini = true; try { localStorage.removeItem(KEY); } catch (e) {}
     msg('Temps écoulé : tes réponses sont envoyées automatiquement.', 7000);
@@ -4686,8 +4695,10 @@ window.pfDepot = suite => {
       if (window.DS_REPRISE && window.FICHE_START && new Date(+window.FICHE_START).toDateString() === new Date().toDateString()) t = Math.min(t, +window.FICHE_START);   // DS repris : même début
       T0 = t; window.PF_FIN = T0 + m * 60000; try { localStorage.setItem(KEY, String(t)); } catch (e) {}
       pill = document.createElement('div'); pill.id = 'pfChrono'; pill.title = 'Temps restant'; document.body.appendChild(pill);
+      DERN = Date.now(); appel('chronoDebut', { debut: T0, duree: m }).then(bonus);
     }
     if (fini()) { clearInterval(IV); if (pill) pill.remove(); if (!fait) try { localStorage.removeItem(KEY); } catch (e) {} return; }
+    if (Date.now() - DERN > 20000) { DERN = Date.now(); appel('chronoLire').then(bonus); }
     const r = Math.max(0, Math.ceil((window.PF_FIN - Date.now()) / 1000));
     pill.textContent = Math.floor(r / 60) + ':' + String(r % 60).padStart(2, '0');
     if (r <= 60 && !une) { une = true; pill.classList.add('fin'); if (r > 5) msg('Plus qu’une minute ! Ensuite, tes réponses seront envoyées automatiquement.', 6000); }

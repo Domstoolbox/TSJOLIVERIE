@@ -674,6 +674,10 @@ table.nt .acts button.ntmail{width:auto!important;padding:0 8px!important;backgr
 .frT{font:800 14px var(--f);color:#7f1d1d}.frB{display:inline-flex;border-radius:10px;overflow:hidden;border:1px solid #fca5a5}
 .frB button{border:0;background:#fff;color:#7f1d1d;font:800 15px var(--f);width:38px;height:34px;cursor:pointer;border-left:1px solid #fecaca}.frB button:first-child{border-left:0}
 .lvdp{font-style:normal;font-size:.85em;margin-left:6px;white-space:nowrap}
+.lvtl{display:inline-block;padding:0 7px;border-radius:999px;background:#ede9fe;color:#5b21b6;font-variant-numeric:tabular-nums;cursor:pointer}.lvtl:hover{background:#ddd6fe}.lvtl.fin{background:#fee2e2;color:#b91c1c}
+#tlPop{position:fixed;z-index:950;width:260px;background:#fff;border:1px solid #c4b5fd;border-left:5px solid #7c3aed;border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:10px 12px;font-size:13px;color:#1e293b}
+#tlPop b{display:block;color:#5b21b6}#tlPop small{display:block;color:#64748b;margin:2px 0 8px}#tlPop div{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#tlPop button{border:0;border-radius:9px;background:#7c3aed;color:#fff;font:800 14px var(--f);padding:8px 0;cursor:pointer}#tlPop button:disabled{opacity:.5;cursor:wait}#tlPop p{margin:6px 0 0;font-size:12px;color:#64748b;min-height:0}#tlPop p:empty{display:none}
 .mtRow{border-color:#bfdbfe;background:#eff6ff}.mtRow .frT{color:#1e3a8a}.mtRow .switch{height:38px;min-width:0;box-shadow:none}.mtRow .switch b{font:800 13px var(--f)}
 .frB button.on{background:#dc2626;color:#fff}.frB button:disabled{opacity:.5;cursor:wait}.frI{flex-basis:100%;font:600 12.5px/1.35 var(--f);color:#64748b}
 #qfqOv{position:fixed;inset:0;z-index:980;background:#f8fafc;display:flex;flex-direction:column;font-family:var(--f);color:#0f172a}
@@ -1286,7 +1290,27 @@ function etatTxt(a) {
   if (a.etat === 'fini') return (a.note ? '✓ <span class="nt">' + esc(String(a.note).replace(/\s/g, '')) + '</span>' : '✓ fini') + alT;
   if (a.etat === 'alarme') return '⚠ Alarme' + (n > 1 ? ' ×' + n : '') + alT;
   if (a.etat === 'ramassage') return '⏹ Ramassage…';
+  if (a.tl) return tlTxt(a) + (n ? ' · ⚠' + n : '') + alT;   // temps limité : le temps restant remplace la durée écoulée
   return '⏳ ' + esc(depuis(a.debut)) + (n ? ' · ⚠' + n : '') + alT;
+}
+// Temps limité : temps restant (mis à jour chaque seconde) ; un clic = minutes en plus pour cet élève
+const tlFin = a => a.tl ? a.tl.debut + (a.tl.duree + (a.tl.bonus || 0)) * 60000 : 0;
+const tlMmSs = f => { const r = Math.max(0, Math.ceil((f - Date.now()) / 1000)); return Math.floor(r / 60) + ':' + String(r % 60).padStart(2, '0'); };
+const tlTxt = a => a.tl ? `<span class="lvtl${tlFin(a) - Date.now() <= 60000 ? ' fin' : ''}" data-tl="${a._i == null ? '' : a._i}" data-fin="${tlFin(a)}" title="Temps restant (${a.tl.duree} min${a.tl.bonus ? ' + ' + a.tl.bonus : ''}). Cliquer pour accorder des minutes en plus.">${tlMmSs(tlFin(a))}</span>` : '';
+setInterval(() => document.querySelectorAll('.lvtl[data-fin]').forEach(x => { const f = +x.dataset.fin; x.textContent = tlMmSs(f); x.classList.toggle('fin', f - Date.now() <= 60000); }), 1000);
+function tlPop(el, a) {
+  const old = $('tlPop'); if (old) { old.remove(); if (old.dataset.k === a.nom + a.prenom + a.test) return; }
+  const p = document.createElement('div'); p.id = 'tlPop'; p.dataset.k = a.nom + a.prenom + a.test;
+  p.innerHTML = `<b>Temps en plus · ${esc(a.prenom)} ${esc(a.nom)}</b><small>${esc(a.test)} · ${a.tl.duree} min${a.tl.bonus ? ' + ' + a.tl.bonus + ' min déjà accordées' : ''}</small><div>${[5, 10, 15].map(m => `<button type="button" data-plus="${m}">+${m} min</button>`).join('')}</div><p></p>`;
+  document.body.appendChild(p);
+  const r = el.getBoundingClientRect(), w = p.offsetWidth, h = p.offsetHeight;
+  p.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.right - w)) + 'px';
+  p.style.top = (r.bottom + h + 8 < innerHeight ? r.bottom + 6 : Math.max(8, r.top - h - 6)) + 'px';
+  p.addEventListener('click', async e => { const b = e.target.closest('[data-plus]'); if (!b) return; e.stopPropagation();
+    p.querySelectorAll('button').forEach(x => { x.disabled = true; }); p.querySelector('p').textContent = 'Envoi…';
+    const o = await call('chronoBonus', { test: a.test, classe: a.classe, nom: a.nom, prenom: a.prenom, minutes: +b.dataset.plus, sansAttente: 1 });
+    if (o && o.ok) { a.tl.bonus = +o.bonus || 0; p.remove(); renderLive(); toast('+' + b.dataset.plus + ' min pour ' + a.prenom + ' (reçu par sa page dans les 20 s)'); }
+    else { p.querySelector('p').textContent = 'Non envoyé (script à redéployer ?)'; p.querySelectorAll('button').forEach(x => { x.disabled = false; }); } });
 }
 const etatCls = a => a.etat === 'encours' && (a.alarmes || (a.alertes || []).length) ? 'encours avert' : a.etat;
 function renderLive() {
@@ -1961,8 +1985,8 @@ document.querySelectorAll('h2 .hgo').forEach(h => {
   h.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); h.click(); } };
   const x = card.querySelector('h2 .hx'); if (x) x.onclick = () => grand(card, false);
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('alPop')) $('alPop').remove(); else if (grandOuvert() && !document.querySelector('.ov:not([hidden]),#cfOv')) grand(grandOuvert(), false); } });
-document.addEventListener('click', e => { if (grandOuvert() && !e.target.closest('.card,.ov,.wov,#cfOv,#alPop') && e.target.isConnected) grand(grandOuvert(), false); if ($('alPop') && !e.target.closest('#alPop,.lval')) $('alPop').remove(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('tlPop')) { $('tlPop').remove(); return; } if (e.key === 'Escape') { if ($('alPop')) $('alPop').remove(); else if (grandOuvert() && !document.querySelector('.ov:not([hidden]),#cfOv')) grand(grandOuvert(), false); } });
+document.addEventListener('click', e => { if (grandOuvert() && !e.target.closest('.card,.ov,.wov,#cfOv,#alPop') && e.target.isConnected) grand(grandOuvert(), false); if ($('alPop') && !e.target.closest('#alPop,.lval')) $('alPop').remove(); if ($('tlPop') && !e.target.closest('#tlPop,.lvtl')) $('tlPop').remove(); });
 // Clic sur ⚠️ d'un élève : la liste de ses alertes (heure et raison)
 function alertesPop(el, a) {
   const old = $('alPop'); if (old) { old.remove(); if (old.dataset.k === a.nom + a.prenom + a.test) return; }
@@ -1975,6 +1999,8 @@ function alertesPop(el, a) {
   p.style.top = (r.bottom + h + 8 < innerHeight ? r.bottom + 6 : Math.max(8, r.top - h - 6)) + 'px';
 }
 $('live').addEventListener('click', e => {
+  const tl = e.target.closest('.lvtl');
+  if (tl && S) { const a = LIVE[+tl.dataset.tl]; if (a && a.tl) tlPop(tl, a); return; }
   const al = e.target.closest('.lval');
   if (al) { const a = LIVE[+al.dataset.li]; if (a) { if ($('live').closest('.grand')) return; alertesPop(al, a); } return; }
   const nm = e.target.closest('.lvn');
@@ -2294,7 +2320,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '14/12/2026 - 18h20';
+const VERSION_PAGE = '14/12/2026 - 22h15';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
