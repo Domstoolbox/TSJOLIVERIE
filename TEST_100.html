@@ -482,7 +482,7 @@ function attente4(txt) {
     <div class="res ko" id="codeMsg" hidden style="background:#fde8e6;color:#b42318;margin-top:10px;max-width:300px;margin-left:auto;margin-right:auto;">Code incorrect.</div>
   </div>
 
-  <div id="codeCredit">By Domstoolbox pour La Joliverie<br><small>Version du 14/12/2026 - 12h40</small></div>
+  <div id="codeCredit">By Domstoolbox pour La Joliverie<br><small>Version du 14/12/2026 - 15h40</small></div>
 
   <div id="idwarning" hidden>
     <div id="idStep"></div>
@@ -840,7 +840,8 @@ function choosePap(pap) {
   if (papChosen) return;
   papChosen = true;
   isPap = pap;
-  const n = pap ? Math.round(levelN * PAP_RATIO) : levelN;
+  const nMax = Math.min(levelN, ALL_QUESTIONS.length);   // banque plus petite que le niveau (ex. 10 questions) : A, B et C donnent le même test
+  const n = pap ? Math.round(nMax * PAP_RATIO) : nMax;
   logIncident(`PAP : ${pap ? 'Oui' : 'Non'} (test de ${n} questions)`);
   startTest(n);
   identFill();                   // identité trouvée grâce au badge (ou écrite à la main) : champs remplis et verrouillés
@@ -2402,7 +2403,8 @@ function generatePaperPDF(nBase, pap) {
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });
   const PW = 210, M = 10, BOTTOM = 284;
-  const n = pap ? Math.round(nBase * PAP_RATIO) : nBase;
+  const nMax = Math.min(nBase, ALL_QUESTIONS.length);
+  const n = pap ? Math.round(nMax * PAP_RATIO) : nMax;
   const QS = getRandomQuestions(n);
   // Numéro de version (lettre + 2 chiffres) imprimé sur la copie ET sur le corrigé pour les associer
   const VL = 'ABCDEFGHJKLMNPRSTUVWXYZ';
