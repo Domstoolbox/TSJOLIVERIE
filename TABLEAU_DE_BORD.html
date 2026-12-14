@@ -257,9 +257,9 @@ body.flou .nt{filter:blur(7px);user-select:none}
 body.proj .top>*:not(#btnProj),body.proj .mid>.card:not(.scan),body.proj .copies{filter:blur(10px);pointer-events:none;-webkit-user-select:none;user-select:none;transition:filter .25s}
 body.proj #btnProj{background:var(--violet);border-color:var(--violet);color:#fff}
 /* ----- Fenêtre de classe : boutons, appel ----- */
-.whead .wact{height:42px;min-width:42px;padding:0 12px;border-radius:12px;border:0;background:rgba(255,255,255,.2);color:#fff;display:inline-flex;align-items:center;gap:7px;font:700 15px var(--f);cursor:pointer}
+.whead .wact{height:42px;min-width:42px;padding:0 12px;border-radius:12px;border:0;background:rgba(255,255,255,.2);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:7px;font:700 15px var(--f);cursor:pointer}
 .whead .wact:hover{background:rgba(255,255,255,.32)} .whead .wact.on{background:#fff;color:#0f172a}
-.whead .wact svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.whead .wact svg{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .apchoix[hidden],.apbar[hidden]{display:none!important}
 .apchoix{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 .apchoix button{flex:1;min-width:150px;border:0;border-radius:14px;padding:14px 16px;font:800 20px var(--fh);color:#fff;cursor:pointer;text-align:left}
@@ -2294,7 +2294,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '14/12/2026 - 15h30';
+const VERSION_PAGE = '14/12/2026 - 18h20';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
