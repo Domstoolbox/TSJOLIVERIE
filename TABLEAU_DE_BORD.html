@@ -1837,7 +1837,7 @@ async function outilMeteo() {
     .mtt td.el{white-space:nowrap;width:30%}.mtt tr.al td{background:#fef2f2}.mtt tr.al td.sg{color:#b91c1c;font-weight:bold}.mtt tr.nr td{color:#94a3b8}.mtt tr.sep td{background:#f1f5f9;font-weight:bold;font-size:8.5pt;color:#334155;height:auto;padding:1mm 2mm}
     .mtj{display:block;width:32mm!important;height:2.6mm;font-size:0;border-radius:1.3mm;background:#e2e8f0;overflow:hidden}.mtj i{display:block;height:100%;border-radius:1.3mm}.mtj.vide{background:transparent}
     .mtc{display:block;width:40mm;height:${(hL - 1).toFixed(1)}mm}.v{background:#22c55e;fill:#22c55e}.o{background:#f59e0b;fill:#f59e0b}.r{background:#ef4444;fill:#ef4444}
-    .mtl{font-size:8.5pt;color:#475569}.mtk{font-style:normal;font-weight:bold;padding:.3mm 2mm;border-radius:1mm;margin-left:1.5mm;color:#fff}`;
+    .mtl{font-size:8.5pt;color:#475569}.mtk{display:inline-block;height:4.8mm;line-height:4.8mm;vertical-align:middle;font-style:normal;font-weight:bold;padding:0 2mm;border-radius:1mm;margin-left:1.5mm;color:#fff}`;
   const pdf = async () => {
     await chargerH2C(); await chargerScript('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js', () => window.PDFLib);
     const P = pages(), out = await PDFLib.PDFDocument.create(), box = document.createElement('div');
@@ -2294,7 +2294,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '14/12/2026 - 12h30';
+const VERSION_PAGE = '14/12/2026 - 15h30';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
