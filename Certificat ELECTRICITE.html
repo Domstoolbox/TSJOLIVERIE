@@ -703,7 +703,7 @@ function attente4(txt) {
     </div>
   </div>
 
-  <footer class="foot"><span>Une mesure sans unité ne veut rien dire !</span><span>Domstoolbox · Version du 13/12/2026 - 14h20</span></footer>
+  <footer class="foot"><span>Une mesure sans unité ne veut rien dire !</span><span>Domstoolbox · Version du 14/12/2026 - 10h45</span></footer>
 </div>
 
 <script>
@@ -1973,7 +1973,7 @@ function sha256hex(str) {
     const eleve = [base1(), base2()].some(b => /^[ABC]W?$/.test(c.startsWith(b) ? c.slice(b.length) : ''));
     if (!prof && !eleve) { msg.hidden = false; inp.value = ''; inp.focus(); return; }
     window.CERT_CODE = prof ? '#@' : c;
-    if (!prof && typeof window.certIdentStart === 'function') { window.certIdentStart(c); return; }   // élève : classe et badge (tableau de bord)
+    if (!prof && typeof window.certIdentStart === 'function') { window.pfDepot(() => window.certIdentStart(c)); return; }   // élève : classe et badge (tableau de bord)
     if (prof && typeof window.setCertAdmin === 'function') window.setCertAdmin();
     document.body.classList.remove('need-code');
     if (prof && typeof window.certRegen === 'function' && window.certRegen()) return;   // certificat refait depuis le tableau de bord
@@ -3298,7 +3298,7 @@ window.idActivite = function (etat, plus) {
   if (estProf() || !IDENT.who || !IDENT.code || !navigator.onLine) return;
   try {
     fetch(TDB_URL, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action: 'activite', code: IDENT.code, test: ID_TEST, classe: IDENT.who.classe, nom: IDENT.who.nom, prenom: IDENT.who.prenom, etat, identite: IDENT.mode, ...(plus || {}) }) }).catch(() => {});
+      body: JSON.stringify({ action: 'activite', code: IDENT.code, test: ID_TEST, classe: IDENT.who.classe, nom: IDENT.who.nom, prenom: IDENT.who.prenom, etat, identite: IDENT.mode, depot: window.PF_DEPOT_OK ? 1 : 0, ...(plus || {}) }) }).catch(() => {});
   } catch (e) {}
 };
 // Identité confirmée : champs NOM, PRÉNOM, CLASSE remplis et verrouillés, puis suite normale (plein écran, fiche)
@@ -3710,7 +3710,7 @@ window.pfAvert = (raison, relancer) => {
       try { const o = await idCall({ action: 'ramasserTest', jeton, test: NOM }); suiviAff(o); m.textContent = o && o.ok ? (o.ramasses ? o.ramasses + ' copie(s) seront validées dans les 10 s (téléphones avec Internet).' : 'Personne en cours.') : 'Refusé'; m.style.color = '#166534'; }
       catch (x) { m.textContent = 'Pas de réponse (Internet ?)'; m.style.color = '#b91c1c'; }
     };
-    { const n0 = SEQ; idCall({ action: 'libreEtat', test: NOM }).then(o => { if (o) window.pfFraudeSet(o.fraude); if (n0 === SEQ) etatLibre(o); }).catch(() => { if (n0 === SEQ) etatLibre(null); }); }   // ignoré si un réglage a été fait entre-temps
+    { const n0 = SEQ; idCall({ action: 'libreEtat', test: NOM }).then(o => { if (o) window.pfFraudeSet(o.fraude); window.pfDepotSet(o.depot); if (n0 === SEQ) etatLibre(o); }).catch(() => { if (n0 === SEQ) etatLibre(null); }); }   // ignoré si un réglage a été fait entre-temps
     suivre(); clearInterval(SUIVI); SUIVI = setInterval(() => { if (!document.getElementById('pfOv')) { clearInterval(SUIVI); return; } suivre(); }, 10000);
   }
   if (location.hash === '#essai') {
@@ -3746,7 +3746,7 @@ window.pfAvert = (raison, relancer) => {
     const visible = () => TYPE === 'test' ? !G.hidden && !(typeof codeValidated !== 'undefined' && codeValidated) : document.body.classList.contains('need-code');
     const aff = v => { G.classList.toggle('pf-libre', v); if (v) sous.innerHTML = T_LIBRE; else sous.textContent = T_CODE; };
     const verif = async () => {
-      try { if (!visible() || navigator.onLine === false) return; const o = await idCall({ action: 'libreEtat', test: NOM }); if (o) window.pfFraudeSet(o.fraude); if (o && o.ok) aff(!!o.ouvert); } catch (e) {}
+      try { if (!visible() || navigator.onLine === false) return; const o = await idCall({ action: 'libreEtat', test: NOM }); if (o) window.pfFraudeSet(o.fraude); window.pfDepotSet(o.depot); if (o && o.ok) aff(!!o.ouvert); } catch (e) {}
       finally { if (!window.pfInitOk) { window.pfInitOk = true; window.dispatchEvent(new Event('pf-init')); } }   // 1re réponse reçue : fin de « Initialisation en cours… »
     };
     setTimeout(verif, 300); setInterval(verif, 30000);
@@ -3755,7 +3755,7 @@ window.pfAvert = (raison, relancer) => {
     MSG('Vérification…', true);
     const att = (t, pr) => window.attenteReelle ? window.attenteReelle(t, pr) : pr;   // encart d'attente (si la page l'a)
     let o = null; try { o = await att(TYPE === 'ds' ? 'Ouverture du DS…' : TYPE === 'cert' ? 'Ouverture du certificat…' : 'Ouverture du test…', idCall({ action: 'libreEtat', test: NOM })); } catch (e) {}
-    if (o) window.pfFraudeSet(o.fraude);
+    if (o) window.pfFraudeSet(o.fraude); window.pfDepotSet(o.depot);
     if (o && o.ok && o.ouvert) { MSGOFF(); window.__libre = true; window.__codeInterne = B2() + (/^[ABC]W?X?$/.test(o.niveau || '') ? (TYPE === 'ds' ? o.niveau : o.niveau.replace('X', '')) : 'AW'); BTN().click(); }
     else MSG(o && o.ok && o.acces === false ? (TYPE === 'ds' ? 'Ce DS' : TYPE === 'cert' ? 'Ce certificat' : 'Ce test') + ' n’est pas ouvert pour le moment.' : o ? 'Entre le code d’accès donné par ton professeur.' : 'Entre le code d’accès (ou vérifie ta connexion Internet).', false);
   };
@@ -3847,6 +3847,33 @@ window.pfDejaFait = async (nom, prenom, classe, suite) => {
   document.getElementById('pfdjOui').addEventListener('click', e => { e.stopPropagation(); suite(); });
   document.getElementById('pfdjNon').addEventListener('click', e => { e.stopPropagation(); IDENT.step = 'stop'; idRetourCode(); });
   try { document.getElementById('pfdjOui').focus(); } catch (e) {}
+};
+</script>
+<style>
+#pfDepotOv{position:fixed;inset:0;z-index:99990;background:#f4f6fb;display:flex;align-items:center;justify-content:center;padding:20px}
+#pfDepotOv .pfdc{width:min(100%,1100px);background:#1e40af;color:#fff;border-radius:22px;box-shadow:0 18px 50px rgba(15,23,42,.25);padding:clamp(26px,5vh,56px) clamp(20px,4vw,60px);text-align:center}
+#pfDepotOv .pfdi{font-size:clamp(3rem,9vh,5.5rem);line-height:1}
+#pfDepotOv h2{margin:12px 0 10px;font-size:clamp(1.5rem,3.4vw,2.4rem);font-weight:800;color:#fff}
+#pfDepotOv p{margin:0 auto 26px;max-width:46em;font-size:clamp(1.1rem,2.1vw,1.5rem);line-height:1.45}
+#pfDepotOv button{background:#fff;color:#1e40af;border:0;border-radius:12px;padding:16px 44px;font-family:inherit;font-weight:800;font-size:clamp(1.15rem,2vw,1.4rem);cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+</style>
+<script>
+// « Dépôt des téléphones » (réglage de la roue dentée du tableau de bord) : après le code d'accès, sur ordinateur ou tablette,
+// encart en grand « dépose ton téléphone… » ; l'élève confirme (« C'est fait ») : noté dans l'activité (En direct : 📵✓)
+window.pfDepotSet = v => { if (typeof v === 'boolean') { window.PF_DEPOT = v; try { localStorage.setItem('pf_depot', v ? '1' : '0'); } catch (e) {} } };
+window.pfDepot = suite => {
+  let on = window.PF_DEPOT;
+  if (on == null) { try { on = localStorage.getItem('pf_depot') === '1'; } catch (e) { on = false; } }
+  if (navigator.onLine === false) on = true;   // sans réseau : réglage inconnu, l'encart s'affiche
+  try { if (window.pfTelephone && window.pfTelephone()) on = false; } catch (e) {}   // sur le téléphone lui-même : pas d'encart
+  if (!on || document.getElementById('pfDepotOv')) { suite(); return; }
+  const id = (typeof ID_TEST === 'string' ? ID_TEST : document.title) || '';
+  const quoi = /^CERTIFICAT/i.test(id) ? 'le certificat' : /^DS /i.test(id) ? 'le DS' : 'le test';
+  const o = document.createElement('div'); o.id = 'pfDepotOv';
+  o.innerHTML = `<div class="pfdc" role="dialog" aria-modal="true"><div class="pfdi">📵</div><h2>Téléphone et objets connectés</h2><p>Dépose ton téléphone et tout autre objet connecté (montre, etc.) sur le bureau de l’enseignant avant de commencer ${quoi}.</p><button type="button" id="pfDepotOk">C’est fait</button></div>`;
+  document.body.appendChild(o);
+  const b = document.getElementById('pfDepotOk'); try { b.focus(); } catch (e) {}
+  b.addEventListener('click', () => { window.PF_DEPOT_OK = true; o.remove(); suite(); });
 };
 </script>
 <!-- DEJA FAIT : fin -->

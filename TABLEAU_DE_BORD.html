@@ -668,6 +668,7 @@ table.nt .acts button.ntmail{width:auto!important;padding:0 8px!important;backgr
 .frRow{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;padding:10px 12px;margin:0 0 12px;border:1px solid #fecaca;background:#fff5f5;border-radius:14px}
 .frT{font:800 14px var(--f);color:#7f1d1d}.frB{display:inline-flex;border-radius:10px;overflow:hidden;border:1px solid #fca5a5}
 .frB button{border:0;background:#fff;color:#7f1d1d;font:800 15px var(--f);width:38px;height:34px;cursor:pointer;border-left:1px solid #fecaca}.frB button:first-child{border-left:0}
+.lvdp{font-style:normal;font-size:.85em;margin-left:6px;white-space:nowrap}
 .mtRow{border-color:#bfdbfe;background:#eff6ff}.mtRow .frT{color:#1e3a8a}.mtRow .switch{height:38px;min-width:0;box-shadow:none}.mtRow .switch b{font:800 13px var(--f)}
 .frB button.on{background:#dc2626;color:#fff}.frB button:disabled{opacity:.5;cursor:wait}.frI{flex-basis:100%;font:600 12.5px/1.35 var(--f);color:#64748b}
 #qfqOv{position:fixed;inset:0;z-index:980;background:#f8fafc;display:flex;flex-direction:column;font-family:var(--f);color:#0f172a}
@@ -882,6 +883,7 @@ img.ph{object-fit:cover;border-radius:50%;flex:none;background:#e2e8f0}
     <div class="wbody">
       <div class="frRow" id="frRow"><span class="frT">🛡️ Tentatives de fraude tolérées avant effacement</span><span class="frB" id="frB" role="group" aria-label="Tentatives de fraude tolérées"><button type="button" data-fr="0">0</button><button type="button" data-fr="1">1</button><button type="button" data-fr="2">2</button><button type="button" data-fr="3">3</button><button type="button" data-fr="4">4</button><button type="button" data-fr="5">5</button></span><small class="frI" id="frI"></small></div>
       <div class="frRow mtRow" id="mtRow"><span class="frT">🌤️ Météo du jour</span><button type="button" class="switch unk" id="swMeteo" aria-pressed="false"><span class="knob"></span><b id="mtB">…</b></button><small class="frI" id="mtI"></small></div>
+      <div class="frRow mtRow" id="dpRow"><span class="frT">📵 Dépôt des téléphones</span><button type="button" class="switch unk" id="swDepot" aria-pressed="false"><span class="knob"></span><b id="dpB">…</b></button><small class="frI" id="dpI"></small></div>
       <div class="set">
         <div class="tabs" id="setTabs"></div>
         <div id="setPane"></div>
@@ -1289,7 +1291,7 @@ function renderLive() {
   const nb = k => l.filter(a => a.etat === k).length;
   $('liveTag').innerHTML = S ? `<span class="nb b" title="En cours">⏳ ${nb('encours') + nb('alarme')}</span><span class="nb g" title="Finis">✓ ${nb('fini')}</span>` : '';
   LIVE = l; l.forEach((a, i) => { a._i = i; });
-  $('live').innerHTML = l.map((a, i) => `<div class="lv ${etatCls(a)}"><div>${phImg(a.classe, a.nom, a.prenom, 'plv')}<b class="lvn" data-ln="${i}" title="Voir ses copies">${esc(a.nom)} <span>${esc(a.prenom)}</span></b><em>${etatTxt(a)}</em>${a.etat === 'encours' || a.etat === 'alarme' ? `<button type="button" class="lvr" data-lr="${i}" title="Ramasser la copie" aria-label="Ramasser la copie"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>` : ''}<button type="button" class="lvx" data-lx="${i}" title="Retirer" aria-label="Retirer">✕</button></div><small>${esc(a.classe)} · ${esc(a.test)}</small>${(a.alertes || []).length ? `<div class="lvdet">${a.alertes.map(t => { const m = /^(\S+)\s+(.*)$/.exec(t) || ['', '', t]; return `<div><span>⚠️ ${esc(m[1])}</span>${esc(m[2])}</div>`; }).join('')}</div>` : ''}</div>`).join('')
+  $('live').innerHTML = l.map((a, i) => `<div class="lv ${etatCls(a)}"><div>${phImg(a.classe, a.nom, a.prenom, 'plv')}<b class="lvn" data-ln="${i}" title="Voir ses copies">${esc(a.nom)} <span>${esc(a.prenom)}</span>${a.depot ? '<i class="lvdp" title="A confirmé avoir déposé son téléphone">📵✓</i>' : ''}</b><em>${etatTxt(a)}</em>${a.etat === 'encours' || a.etat === 'alarme' ? `<button type="button" class="lvr" data-lr="${i}" title="Ramasser la copie" aria-label="Ramasser la copie"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>` : ''}<button type="button" class="lvx" data-lx="${i}" title="Retirer" aria-label="Retirer">✕</button></div><small>${esc(a.classe)} · ${esc(a.test)}</small>${(a.alertes || []).length ? `<div class="lvdet">${a.alertes.map(t => { const m = /^(\S+)\s+(.*)$/.exec(t) || ['', '', t]; return `<div><span>⚠️ ${esc(m[1])}</span>${esc(m[2])}</div>`; }).join('')}</div>` : ''}</div>`).join('')
     || (S ? '<div class="empty">Aucun élève en test aujourd’hui.</div>' : '');
 }
 
@@ -2084,7 +2086,7 @@ const mailBad = v => !!String(v || '').trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$
 $('btnGear').onclick = async () => {
   if (!S) { askLogin(''); return; }
   if (!JOLI || Date.now() - JOLI_T > 120000) { await chargerJoli(true); if (!S) return; }   // badges Joliverie relus s'ils datent de plus de 2 min (sinon : ouverture immédiate)
-  draft = JSON.parse(JSON.stringify(S.classes)); draft.forEach(c => c.eleves.forEach(e => { e.joliverie = (JOLI && JOLI[joliCle(c.nom, e)]) || ''; })); curTab = 0; $('setInfo').textContent = ''; $('setVer').innerHTML = 'Page : ' + VERSION_PAGE + '<br>Script : ' + esc(S.version || 'ancienne version'); frAff(); mtAff(); renderSet(); $('ovSet').hidden = false;
+  draft = JSON.parse(JSON.stringify(S.classes)); draft.forEach(c => c.eleves.forEach(e => { e.joliverie = (JOLI && JOLI[joliCle(c.nom, e)]) || ''; })); curTab = 0; $('setInfo').textContent = ''; $('setVer').innerHTML = 'Page : ' + VERSION_PAGE + '<br>Script : ' + esc(S.version || 'ancienne version'); frAff(); mtAff(); dpAff(); renderSet(); $('ovSet').hidden = false;
 };
 // ---------- Roue dentée : tentatives de fraude tolérées (même règle pour tous les tests, DS et certificats) ----------
 // ---------- Roue dentée : « Météo du jour » (énergie et moral de l'élève, une fois par jour, après l'identification) ----------
@@ -2101,6 +2103,21 @@ $('swMeteo').onclick = async () => {
   const o = await call('meteo', { valeur: S.meteo }); $('swMeteo').disabled = false;
   if (!o || !o.ok) { S.meteo = avant; toast('Réglage non enregistré : Google ne répond pas'); } else toast(S.meteo ? 'Météo du jour activée' : 'Météo du jour désactivée');
   mtAff();
+};
+// ---------- Roue dentée : « Dépôt des téléphones » (encart sur ordinateur après le code d'accès, l'élève confirme) ----------
+function dpAff() {
+  const on = !!(S && S.depot), b = $('swDepot');
+  b.className = 'switch ' + (!S || S.depot == null ? 'unk' : on ? 'on' : 'off'); b.setAttribute('aria-pressed', on);
+  $('dpB').textContent = on ? 'ACTIVÉ' : 'DÉSACTIVÉ';
+  $('dpI').textContent = !S || S.depot == null ? 'Script à redéployer pour que ce réglage s’applique.'
+    : 'S’applique à tous les tests, certificats, DS etc. Sur ordinateur, après le code d’accès, l’élève confirme avoir déposé son téléphone et ses objets connectés sur ton bureau (📵✓ dans « En direct »).';
+}
+$('swDepot').onclick = async () => {
+  if (!S || S.depot == null) return;
+  const avant = !!S.depot; S.depot = !avant; dpAff(); $('swDepot').disabled = true;
+  const o = await call('depot', { valeur: S.depot }); $('swDepot').disabled = false;
+  if (!o || !o.ok) { S.depot = avant; toast('Réglage non enregistré : Google ne répond pas'); } else toast(S.depot ? 'Dépôt des téléphones activé' : 'Dépôt des téléphones désactivé');
+  dpAff();
 };
 function frAff() {
   const n = S && /^[0-5]$/.test(String(S.fraude)) ? +S.fraude : 3;
@@ -2243,7 +2260,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '14/12/2026 - 09h20';
+const VERSION_PAGE = '14/12/2026 - 10h45';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
