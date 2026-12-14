@@ -492,7 +492,7 @@ function attente4(txt) {
     <div class="res ko" id="codeMsg" hidden style="background:#fde8e6;color:#b42318;margin-top:10px;max-width:300px;margin-left:auto;margin-right:auto;">Code incorrect.</div>
   </div>
 
-  <div id="codeCredit">By Domstoolbox pour La Joliverie<br><small>Version du 14/12/2026 - 16h00</small></div>
+  <div id="codeCredit">By Domstoolbox pour La Joliverie<br><small>Version du 14/12/2026 - 16h20</small></div>
 
   <div id="idwarning" hidden>
     <div id="idStep"></div>
@@ -1396,26 +1396,26 @@ setInterval(() => {
 
 // BANQUE DE 30 QUESTIONS : VITESSE, ACCÉLÉRATION, ÉNERGIES CINÉTIQUE ET POTENTIELLE
 const ALL_QUESTIONS = [   // 20 diapositives PowerPoint G-047 (dossier TS050/) : code A = 10 questions, B ou C = les 20
-  {t:"",img:"TS050/q01.jpg",imgR:0.5625,o:["Un nombre différent de 0", "0"],a:[1],fixed:true,e:"Vitesse nulle : E<sub>c</sub> = ½ · m · v² = 0."},
-  {t:"",img:"TS050/q02.jpg",imgR:0.5625,o:["Un nombre différent de 0", "0"],a:[0],fixed:true,e:"E<sub>p</sub> = m · g · h : la voiture est à l’altitude h, donc E<sub>p</sub> n’est pas nulle (même à l’arrêt)."},
-  {t:"",img:"TS050/q03.jpg",imgR:0.5625,o:["Vrai", "Faux"],a:[1],fixed:true,e:"E<sub>c</sub> = ½ · m · v² : si v double, E<sub>c</sub> est multipliée par 4."},
-  {t:"",img:"TS050/q04.jpg",imgR:0.5625,n:10/5,u:"m/s²",d:"2,0",sf:[2],e:"La vitesse passe de 0 à 10 m/s en 5 s : a = 10 / 5 = 2,0 m/s²."},
-  {t:"",img:"TS050/q05.jpg",imgR:0.5625,o:["Est constante et positive", "Est constante et négative", "Est nulle", "Varie"],a:[2],fixed:true,e:"La vitesse est constante (10 m/s) : l’accélération est nulle."},
-  {t:"",img:"TS050/q06.jpg",imgR:0.5625,o:["Du lapin", "De l’arbre", "Des éoliennes", "De l’arrêt de bus", "Du moulin"],a:[2],fixed:true,e:"À t = 0 s, x = 250 m : Ewen part des éoliennes."},
-  {t:"",img:"TS050/q07.jpg",imgR:0.5625,o:["Oui", "Non", "On ne sait pas !"],a:[1],fixed:true,e:"À t = 50 s, x = 3,94 × 50 + 250 = 447 m : il n’a pas encore dépassé le moulin."},
-  {t:"",img:"TS050/q08.jpg",imgR:0.5625,n:3.94,u:"m",d:"3,94",sf:[3],e:"x augmente de 3,94 m chaque seconde."},
-  {t:"",img:"TS050/q09.jpg",imgR:0.5625,n:3.94*1200/1000,u:"km",d:"4,73",sf:[3],e:"20 min = 1 200 s ; d = 3,94 × 1 200 = 4 728 m = 4,73 km."},
-  {t:"",img:"TS050/q10.jpg",imgR:0.5625,n:3.94,u:"m/s",d:"3,94",sf:[3],e:"Le coefficient de t est la vitesse : v = 3,94 m/s."},
-  {t:"",img:"TS050/q11.jpg",imgR:0.5625,o:["Augmente, diminue puis augmente", "Diminue, augmente puis diminue", "Est constante", "Diminue toujours", "Augmente toujours"],a:[3],fixed:true,e:"Les trois accélérations sont négatives : la vitesse diminue toujours."},
-  {t:"",img:"TS050/q12.jpg",imgR:0.5625,o:["Augmente, diminue puis augmente", "Diminue, augmente puis diminue", "Est constante", "Diminue toujours", "Augmente toujours"],a:[4],fixed:true,e:"Les trois accélérations sont positives : la vitesse augmente toujours."},
-  {t:"",img:"TS050/q13.jpg",imgR:0.5625,n:(38.0-35.0)/0.240,u:"m/s²",d:"12,5",sf:[3],e:"240 ms = 0,240 s ; a = (38,0 − 35,0) / 0,240 = 12,5 m/s²."},
-  {t:"",img:"TS050/q14.jpg",imgR:0.5625,o:["Elle vaut 0", "On ne peut répondre à cette question, il nous manque des données"],a:[1],fixed:true,e:"Accélération nulle : la vitesse est constante, mais sa valeur (et la masse) sont inconnues."},
-  {t:"",img:"TS050/q15.jpg",imgR:0.5625,n:12.4/(3+26/60),u:"km/h",d:"3,61",sf:[3],e:"3 h 26 min = 3,433 h ; v = 12,4 / 3,433 = 3,61 km/h."},
-  {t:"",img:"TS050/q16.jpg",imgR:0.5625,n:10400/(3*3600+16*60),u:"m/s",d:"0,884",sf:[3],e:"3 h 16 min = 11 760 s ; v = 10 400 / 11 760 = 0,884 m/s."},
-  {t:"",img:"TS050/q17.jpg",imgR:0.5625,n:45700/960,u:"m³",d:"47,6",sf:[3],e:"45,7 t = 45 700 kg ; V = 45 700 / 960 = 47,6 m³."},
-  {t:"",img:"TS050/q18.jpg",imgR:0.5625,o:["Vrai", "Faux"],a:[1],fixed:true,e:"Zn → Zn<sup>2+</sup> + 2 e<sup>−</sup> est une oxydation (perte d’électrons), pas une combustion."},
-  {t:"",img:"TS050/q19.jpg",imgR:0.5625,o:["Vrai", "Faux"],a:[1],fixed:true,e:"M(H<sub>2</sub>O) = 2 × 1,0 + 16 = 18 g/mol (le coefficient 3 ne change pas la masse molaire)."},
-  {t:"",img:"TS050/q20.jpg",imgR:0.5625,n:300*5*32,u:"g",d:"4,80×10<sup>4</sup>",sf:[3],e:"n(O<sub>2</sub>) = 5 × 300 = 1 500 mol ; M(O<sub>2</sub>) = 32 g/mol ; m = 1 500 × 32 = 4,80×10<sup>4</sup> g."},
+  {t:"",img:"TS050/q01.jpg",imgR:0.5625,nb:[0.0973,0.1701,0.1153],o:["Un nombre différent de 0", "0"],a:[1],fixed:true,e:"Vitesse nulle : E<sub>c</sub> = ½ · m · v² = 0."},
+  {t:"",img:"TS050/q02.jpg",imgR:0.5625,nb:[0.0973,0.1701,0.1153],o:["Un nombre différent de 0", "0"],a:[0],fixed:true,e:"E<sub>p</sub> = m · g · h : la voiture est à l’altitude h, donc E<sub>p</sub> n’est pas nulle (même à l’arrêt)."},
+  {t:"",img:"TS050/q03.jpg",imgR:0.5625,nb:[0.0973,0.1701,0.1153],o:["Vrai", "Faux"],a:[1],fixed:true,e:"E<sub>c</sub> = ½ · m · v² : si v double, E<sub>c</sub> est multipliée par 4."},
+  {t:"",img:"TS050/q04.jpg",imgR:0.5625,nb:[0.0984,0.1701,0.1153],n:10/5,u:"m/s²",d:"2,0",sf:[2],e:"La vitesse passe de 0 à 10 m/s en 5 s : a = 10 / 5 = 2,0 m/s²."},
+  {t:"",img:"TS050/q05.jpg",imgR:0.5625,nb:[0.0973,0.1701,0.1153],o:["Est constante et positive", "Est constante et négative", "Est nulle", "Varie"],a:[2],fixed:true,e:"La vitesse est constante (10 m/s) : l’accélération est nulle."},
+  {t:"",img:"TS050/q06.jpg",imgR:0.5625,nb:[0.0973,0.1618,0.0958],o:["Du lapin", "De l’arbre", "Des éoliennes", "De l’arrêt de bus", "Du moulin"],a:[2],fixed:true,e:"À t = 0 s, x = 250 m : Ewen part des éoliennes."},
+  {t:"",img:"TS050/q07.jpg",imgR:0.5625,nb:[0.0973,0.1618,0.0958],o:["Oui", "Non", "On ne sait pas !"],a:[1],fixed:true,e:"À t = 50 s, x = 3,94 × 50 + 250 = 447 m : il n’a pas encore dépassé le moulin."},
+  {t:"",img:"TS050/q08.jpg",imgR:0.5625,nb:[0.0973,0.1618,0.0958],n:3.94,u:"m",d:"3,94",sf:[3],e:"x augmente de 3,94 m chaque seconde."},
+  {t:"",img:"TS050/q09.jpg",imgR:0.5625,nb:[0.0973,0.1618,0.0958],n:3.94*1200/1000,u:"km",d:"4,73",sf:[3],e:"20 min = 1 200 s ; d = 3,94 × 1 200 = 4 728 m = 4,73 km."},
+  {t:"",img:"TS050/q10.jpg",imgR:0.5625,nb:[0.0973,0.1618,0.0958],n:3.94,u:"m/s",d:"3,94",sf:[3],e:"Le coefficient de t est la vitesse : v = 3,94 m/s."},
+  {t:"",img:"TS050/q11.jpg",imgR:0.5625,nb:[0.1,0.1694,0.1111],o:["Augmente, diminue puis augmente", "Diminue, augmente puis diminue", "Est constante", "Diminue toujours", "Augmente toujours"],a:[3],fixed:true,e:"Les trois accélérations sont négatives : la vitesse diminue toujours."},
+  {t:"",img:"TS050/q12.jpg",imgR:0.5625,nb:[0.1,0.1688,0.1125],o:["Augmente, diminue puis augmente", "Diminue, augmente puis diminue", "Est constante", "Diminue toujours", "Augmente toujours"],a:[4],fixed:true,e:"Les trois accélérations sont positives : la vitesse augmente toujours."},
+  {t:"",img:"TS050/q13.jpg",imgR:0.5625,nb:[0.1,0.1701,0.1153],n:(38.0-35.0)/0.240,u:"m/s²",d:"12,5",sf:[3],e:"240 ms = 0,240 s ; a = (38,0 − 35,0) / 0,240 = 12,5 m/s²."},
+  {t:"",img:"TS050/q14.jpg",imgR:0.5625,nb:[0.1012,0.1688,0.1125],o:["Elle vaut 0", "On ne peut répondre à cette question, il nous manque des données"],a:[1],fixed:true,e:"Accélération nulle : la vitesse est constante, mais sa valeur (et la masse) sont inconnues."},
+  {t:"",img:"TS050/q15.jpg",imgR:0.5625,nb:[0.1,0.1708,0.1139],n:12.4/(3+26/60),u:"km/h",d:"3,61",sf:[3],e:"3 h 26 min = 3,433 h ; v = 12,4 / 3,433 = 3,61 km/h."},
+  {t:"",img:"TS050/q16.jpg",imgR:0.5625,nb:[0.1004,0.1701,0.1153],n:10400/(3*3600+16*60),u:"m/s",d:"0,884",sf:[3],e:"3 h 16 min = 11 760 s ; v = 10 400 / 11 760 = 0,884 m/s."},
+  {t:"",img:"TS050/q17.jpg",imgR:0.5625,nb:[0.1004,0.1694,0.1111],n:45700/960,u:"m³",d:"47,6",sf:[3],e:"45,7 t = 45 700 kg ; V = 45 700 / 960 = 47,6 m³."},
+  {t:"",img:"TS050/q18.jpg",imgR:0.5625,nb:[0.1004,0.1701,0.1153],o:["Vrai", "Faux"],a:[1],fixed:true,e:"Zn → Zn<sup>2+</sup> + 2 e<sup>−</sup> est une oxydation (perte d’électrons), pas une combustion."},
+  {t:"",img:"TS050/q19.jpg",imgR:0.5625,nb:[0.1004,0.1701,0.1153],o:["Vrai", "Faux"],a:[1],fixed:true,e:"M(H<sub>2</sub>O) = 2 × 1,0 + 16 = 18 g/mol (le coefficient 3 ne change pas la masse molaire)."},
+  {t:"",img:"TS050/q20.jpg",imgR:0.5625,nb:[0.098,0.1701,0.1153],n:300*5*32,u:"g",d:"4,80×10<sup>4</sup>",sf:[3],e:"n(O<sub>2</sub>) = 5 × 300 = 1 500 mol ; M(O<sub>2</sub>) = 32 g/mol ; m = 1 500 × 32 = 4,80×10<sup>4</sup> g."},
 ];
 
 // Mélange les propositions A/B/C d'une question (copie : la banque d'origine reste intacte).
@@ -1433,7 +1433,8 @@ const isDiapo = q => !!(q && q.img && !q.t);   // question = diapositive (énonc
 function pdfNumDiapo(doc, q, num, x, y, w) {
   if (!isDiapo(q)) return;
   const h = w * q.imgR;
-  try { doc.setFont('helvetica', 'bold'); doc.setFontSize(h * 0.132 * 2.835 / 0.72); doc.setTextColor(0, 0, 0); doc.text(String(num).padStart(2, '0'), x + w * 0.0977, y + h * 0.229, { align: 'center' }); } catch (e) { console.warn(e); }
+  const nb = q.nb || [0.0977, 0.1701, 0.1153];   // centre x, centre y, hauteur des chiffres (fractions de l'image), mesurés sur chaque diapositive
+  try { doc.setFont('helvetica', 'bold'); doc.setFontSize(h * nb[2] * 1.145 * 2.835 / 0.72); doc.setTextColor(0, 0, 0); doc.text(String(num).padStart(2, '0'), x + w * nb[0], y + h * (nb[1] + nb[2] / 2 + 0.001), { align: 'center' }); } catch (e) { console.warn(e); }
 }
 const IMG_PRETES = Promise.all(ALL_QUESTIONS.map(q => q.img && !/^data:/.test(q.img) ? fetch(q.img).then(r => r.ok ? r.blob() : Promise.reject()).then(b => new Promise(ok => { const fr = new FileReader(); fr.onload = () => { q.img = fr.result; ok(); }; fr.onerror = () => ok(); fr.readAsDataURL(b); })).catch(() => {}) : null));
 const qImgH = (q, colW) => q && q.img ? (colW - 2 * QIMG_PAD) * q.imgR + 2 : 0;
@@ -2113,7 +2114,7 @@ function startTest(n) {
   quiz.innerHTML = '';
   Q.forEach((q, i) => {
     let body = isNumQ(q) ? `<div class="numrow calcin" data-i="${i}"><div class="cdisp" tabindex="0" role="textbox" aria-label="Réponse" onkeydown="numKeydown(event, ${i})"><span class="cval"><span class="ph"></span></span>${q.u ? `<span class="cunit">${q.u}</span>` : ''}</div><input type="text" class="numans plain" name="q${i}" data-sig="3" tabindex="-1" aria-hidden="true"><p class="numprev">&nbsp;</p><div class="numpad" onpointerdown="event.preventDefault()">${NUMPAD_KEYS.map(([k, c]) => `<button type="button" class="${c || ''}" onclick="numKey(${i}, '${k}')">${k}</button>`).join('')}</div><p class="numhelp">Exemple : 9,88 × 10<sup>−4</sup> → tape 9.88 puis ×10<sup>−n</sup> puis 4</p></div>` : q.o.map((o, j) => `<div class="optrow"><label class="opt"><input type="${isMultiQ(q) ? 'checkbox' : 'radio'}"${isMultiQ(q) ? ' class="mq"' : ''} name="q${i}" value="${j}" onchange="testStarted=true;markAnswerStart()">${noBreak(String.fromCharCode(65 + j) + ' : ' + o)}</label>${TTS_OK ? `<button type="button" class="tts sm" aria-label="Lire la réponse ${String.fromCharCode(65 + j)}" title="Lire la réponse" onclick="speakOption(this)">${TTS_ICON}</button>` : ''}</div>`).join("");
-    quiz.insertAdjacentHTML('beforeend', `<section class="q${isDiapo(q) ? ' diapoq' : ''}" data-i="${i}"><h2><span class="n">${String(i + 1).padStart(2, '0')}</span><span>${noBreak(q.t)}</span>${TTS_OK && q.t ? `<button type="button" class="tts" aria-label="Lire la question à voix haute" title="Lire la question" onclick="speakQuestion(${i}, this)">${TTS_ICON}</button>` : ''}${q.calc === false ? '' : `<button type="button" class="calcbtn" aria-label="Ouvrir la calculatrice" title="Calculatrice" onclick="openCalc(${i}, this)">${CALC_ICON}</button>`}</h2>${q.img ? `<div class="qwrap">${isDiapo(q) ? `<div class="qslide"><img class="qimg" src="${q.img}" alt="Question ${i + 1}" onclick="zoomQImg(this)" title="Toucher pour agrandir" draggable="false"><span class="qsnum" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span></div>` : `<img class="qimg" src="${q.img}" alt="Document à analyser" onclick="zoomQImg(this)" title="Toucher pour agrandir" draggable="false">`}<div class="qans">${body}</div></div>` : body}<div class="res" id="r${i}" hidden></div></section>`);
+    quiz.insertAdjacentHTML('beforeend', `<section class="q${isDiapo(q) ? ' diapoq' : ''}" data-i="${i}"><h2><span class="n">${String(i + 1).padStart(2, '0')}</span><span>${noBreak(q.t)}</span>${TTS_OK && q.t ? `<button type="button" class="tts" aria-label="Lire la question à voix haute" title="Lire la question" onclick="speakQuestion(${i}, this)">${TTS_ICON}</button>` : ''}${q.calc === false ? '' : `<button type="button" class="calcbtn" aria-label="Ouvrir la calculatrice" title="Calculatrice" onclick="openCalc(${i}, this)">${CALC_ICON}</button>`}</h2>${q.img ? `<div class="qwrap">${isDiapo(q) ? `<div class="qslide"><img class="qimg" src="${q.img}" alt="Question ${i + 1}" onclick="zoomQImg(this)" title="Toucher pour agrandir" draggable="false"><span class="qsnum" aria-hidden="true"${q.nb ? ` style="left:${(q.nb[0] * 100).toFixed(2)}%;top:${((q.nb[1] + q.nb[2] * 0.081) * 100).toFixed(2)}%;font-size:${(q.nb[2] * 78.6).toFixed(2)}cqw"` : ''}>${String(i + 1).padStart(2, '0')}</span></div>` : `<img class="qimg" src="${q.img}" alt="Document à analyser" onclick="zoomQImg(this)" title="Toucher pour agrandir" draggable="false">`}<div class="qans">${body}</div></div>` : body}<div class="res" id="r${i}" hidden></div></section>`);
   });
   showQ(0);
 }
