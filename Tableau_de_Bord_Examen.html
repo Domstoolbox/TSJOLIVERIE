@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Surveillance des épreuves — tableau de bord</title>
+<style>
+  :root{
+    --fond:#F4F5F7; --carte:#FFFFFF; --texte:#16181D; --doux:#5F6673; --ligne:#E2E5EA;
+    --rouge:#C62828; --rouge-fond:#FDECEC; --orange:#B45309; --orange-fond:#FEF3E2;
+    --gris-fond:#EEF0F3; --bleu:#1D4ED8; --vert:#15803D;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--fond);color:var(--texte);font:15px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+  header{background:#111827;color:#fff;padding:14px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  header h1{font-size:18px;font-weight:600;margin:0;flex:1;min-width:240px}
+  .etat{font-size:13px;padding:4px 10px;border-radius:99px;background:#374151}
+  .etat.ok{background:#14532D}.etat.err{background:#7F1D1D}
+  button{font:inherit;cursor:pointer;border-radius:6px;border:1px solid var(--ligne);background:#fff;color:var(--texte);padding:7px 12px}
+  button.prim{background:var(--bleu);border-color:var(--bleu);color:#fff}
+  header button{background:#1F2937;color:#fff;border-color:#374151}
+  header button.actif{background:#15803D;border-color:#15803D}
+  main{max-width:1280px;margin:0 auto;padding:20px 24px 60px}
+  nav{display:flex;gap:4px;border-bottom:1px solid var(--ligne);margin-bottom:18px}
+  nav button{border:none;border-bottom:3px solid transparent;border-radius:0;background:none;padding:10px 14px;color:var(--doux);font-weight:600}
+  nav button.on{color:var(--texte);border-bottom-color:var(--bleu)}
+  .badge{display:inline-block;min-width:20px;padding:0 6px;border-radius:99px;background:var(--rouge);color:#fff;font-size:12px;text-align:center;margin-left:6px}
+  #banniere{display:none;background:var(--rouge);color:#fff;padding:14px 24px;align-items:center;gap:16px;animation:clign 1s 6}
+  #banniere.vis{display:flex}
+  #banniere .txt{flex:1;font-size:16px}
+  #banniere button{background:#fff;color:var(--rouge);border:none;font-weight:600}
+  @keyframes clign{50%{background:#8E1B1B}}
+  .carte{background:var(--carte);border:1px solid var(--ligne);border-radius:10px;padding:16px 18px;margin-bottom:16px}
+  .outils{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+  .outils input[type=text],.outils input[type=date],.outils select{font:inherit;padding:7px 10px;border:1px solid var(--ligne);border-radius:6px;background:#fff}
+  table{width:100%;border-collapse:collapse}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--ligne);vertical-align:top}
+  th{font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--doux);font-weight:600;background:#FAFBFC}
+  tr.clic{cursor:pointer} tr.clic:hover td{background:#F8FAFF}
+  .g{display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:700;white-space:nowrap}
+  .g.fraude{background:var(--rouge-fond);color:var(--rouge)}
+  .g.attention{background:var(--orange-fond);color:var(--orange)}
+  .g.info{background:var(--gris-fond);color:var(--doux)}
+  tr.l-fraude td:first-child{box-shadow:inset 4px 0 0 var(--rouge)}
+  tr.l-attention td:first-child{box-shadow:inset 4px 0 0 #F59E0B}
+  .vide{color:var(--doux);padding:30px;text-align:center}
+  .compte{font-weight:700}.compte.r{color:var(--rouge)}.compte.o{color:var(--orange)}
+  .petit{font-size:13px;color:var(--doux)}
+  .neuf{animation:neuf 2s 3}
+  @keyframes neuf{50%{background:#FFE4E4}}
+  /* Bilan */
+  #bilan h2{margin:0 0 4px;font-size:22px}
+  .grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:4px 28px;margin:12px 0}
+  .grille div{padding:4px 0;border-bottom:1px dotted var(--ligne)}
+  .grille b{display:inline-block;min-width:130px;color:var(--doux);font-weight:600}
+  .resume{display:flex;gap:12px;margin:14px 0;flex-wrap:wrap}
+  .resume div{flex:1;min-width:140px;border:1px solid var(--ligne);border-radius:8px;padding:10px 14px}
+  .resume .n{font-size:26px;font-weight:700}
+  .det{font-size:13px}
+  .det table{margin:4px 0}
+  .det th,.det td{padding:3px 6px;font-size:12.5px}
+  .det th{text-transform:none;letter-spacing:0;width:36%;background:#FAFBFC}
+  .det ul{margin:2px 0;padding-left:18px}
+  .signatures{display:none;margin-top:40px;gap:40px}
+  .signatures div{flex:1;border-top:1px solid #000;padding-top:6px;font-size:13px}
+  dialog{border:1px solid var(--ligne);border-radius:10px;padding:20px;max-width:620px;width:92%}
+  dialog input{width:100%;font:inherit;padding:8px;border:1px solid var(--ligne);border-radius:6px;margin:8px 0 14px}
+  @media print{
+    @page{margin:14mm}
+    body{background:#fff;font-size:12px}
+    header,nav,#banniere,.outils,.sans-impr,#vue-direct,#vue-eleves{display:none!important}
+    main{padding:0;max-width:none}
+    #vue-bilan{display:block!important}
+    .carte{border:none;padding:0}
+    .signatures{display:flex}
+    tr{page-break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Surveillance des épreuves sur ordinateur</h1>
+  <span id="etat" class="etat">Non configuré</span>
+  <button id="bSon" title="Les navigateurs exigent un clic avant de pouvoir jouer un son">🔇 Activer le son</button>
+  <button id="bActu">Actualiser</button>
+  <button id="bParam">Paramètres</button>
+</header>
+<div id="banniere"><div class="txt" id="banTxt"></div><button id="banVoir">Voir le bilan</button><button id="banOk">J'ai vu</button></div>
+
+<main>
+  <nav>
+    <button data-v="direct" class="on">Alertes en direct<span id="nbNouv" class="badge" style="display:none"></span></button>
+    <button data-v="eleves">Élèves</button>
+    <button data-v="bilan">Bilan imprimable</button>
+  </nav>
+
+  <section id="vue-direct">
+    <div class="outils">
+      <label><input type="checkbox" id="fInfos"> Afficher aussi les informations (débuts, fins, déconnexions)</label>
+      <span class="petit" id="majTxt"></span>
+    </div>
+    <div class="carte" style="padding:0"><table>
+      <thead><tr><th>Reçu</th><th>Heure (PC)</th><th>Gravité</th><th>Élève</th><th>Épreuve</th><th>Événement</th><th>PC</th></tr></thead>
+      <tbody id="tDirect"></tbody>
+    </table></div>
+  </section>
+
+  <section id="vue-eleves" style="display:none">
+    <div class="outils">
+      <input type="text" id="fTexte" placeholder="Rechercher (nom, classe, épreuve, PC)…" style="min-width:280px">
+      <label>Date <input type="date" id="fDate"></label>
+      <button id="fToutes">Toutes les dates</button>
+    </div>
+    <div class="carte" style="padding:0"><table>
+      <thead><tr><th>Élève</th><th>Classe</th><th>Épreuve</th><th>Début</th><th>Fin prévue</th><th>PC</th><th>Fraudes</th><th>Attention</th><th>Dernier contact</th></tr></thead>
+      <tbody id="tEleves"></tbody>
+    </table></div>
+  </section>
+
+  <section id="vue-bilan" style="display:none">
+    <div class="outils">
+      <select id="selSession" style="min-width:420px"></select>
+      <label><input type="checkbox" id="bInfos" checked> Inclure les informations</label>
+      <button class="prim" id="bImprimer">Imprimer / PDF</button>
+    </div>
+    <div class="carte" id="bilan"><div class="vide">Choisissez un élève.</div></div>
+  </section>
+</main>
+
+<dialog id="dParam">
+  <h3 style="margin-top:0">Paramètres</h3>
+  <label>Adresse du script Google (se termine par /exec)</label>
+  <input id="iUrl" type="text" placeholder="https://script.google.com/macros/s/…/exec">
+  <div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap">
+    <button id="bDemo">Charger des données de démonstration</button>
+    <span><button id="bAnnul">Annuler</button> <button class="prim" id="bEnreg">Enregistrer</button></span>
+  </div>
+</dialog>
+
+<script>
+/* ======= CONFIGURATION : collez ici l'adresse du script Google (facultatif, sinon via « Paramètres ») ======= */
+const URL_SCRIPT = '';
+/* ========================================================================================================= */
+const ACTUALISATION_MS = 10000;
+
+const $ = id => document.getElementById(id);
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const stock = {
+  get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
+};
+
+let url = URL_SCRIPT || stock.get('urlScript') || '';
+let donnees = { sessions: [], evenements: [] };
+let connus = new Set(), initialise = false, nouveaux = 0, demo = false;
+let audio = null, sonActif = false, minuterie = null, derniereAlerteSession = null;
+
+const GRAV = { fraude:'Fraude probable', attention:'À vérifier', info:'Information' };
+const RANG = { fraude:0, attention:1, info:2 };
+
+/* ---------------- Chargement ---------------- */
+async function charger(){
+  if (demo) { traiter(donnees); return; }
+  if (!url) { etat('Non configuré — cliquez sur Paramètres', ''); return; }
+  try {
+    const r = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now());
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.erreur || 'réponse invalide');
+    traiter(j);
+    etat('Connecté · mis à jour à ' + new Date().toLocaleTimeString('fr-FR'), 'ok');
+  } catch(e) {
+    etat('Erreur de connexion au Google Sheet', 'err');
+  }
+}
+function etat(t, c){ const e = $('etat'); e.textContent = t; e.className = 'etat ' + c; }
+
+function traiter(j){
+  donnees = { sessions: j.sessions || [], evenements: (j.evenements || []).map(ev => {
+    let d = ev.details;
+    if (typeof d === 'string') { try { d = JSON.parse(d || '{}'); } catch(e){ d = { brut: d }; } }
+    return Object.assign({}, ev, { details: d || {} });
+  }) };
+  const nouvellesAlertes = [];
+  donnees.evenements.forEach(ev => {
+    if (!connus.has(ev.id)) {
+      connus.add(ev.id);
+      if (initialise && ev.gravite !== 'info') { nouvellesAlertes.push(ev); ev._neuf = true; }
+    }
+  });
+  initialise = true;
+  if (nouvellesAlertes.length) alerter(nouvellesAlertes);
+  afficherDirect(); afficherEleves(); remplirSelect();
+  if ($('vue-bilan').style.display !== 'none') afficherBilan();
+}
+
+/* ---------------- Alerte en direct ---------------- */
+function alerter(liste){
+  liste.sort((a,b) => RANG[a.gravite] - RANG[b.gravite]);
+  const ev = liste[0];
+  derniereAlerteSession = ev.session;
+  const s = session(ev.session) || ev;
+  $('banTxt').innerHTML = '⚠ <b>' + esc(GRAV[ev.gravite] || '') + '</b> — <b>' + esc((s.nom||'') + ' ' + (s.prenom||'')) +
+    '</b> (' + esc(s.classe||'') + ', ' + esc(s.epreuve||'') + ') : ' + esc(ev.message) + ' <span style="opacity:.8">à ' + esc(heure(ev.horodatage)) + '</span>' +
+    (liste.length > 1 ? ' <span style="opacity:.85">(+' + (liste.length-1) + ' autre(s))</span>' : '');
+  $('banniere').classList.add('vis');
+  nouveaux += liste.length;
+  majBadge();
+  bip(ev.gravite === 'fraude' ? 3 : 1);
+  clignoterTitre();
+}
+function majBadge(){ const b = $('nbNouv'); b.style.display = nouveaux ? 'inline-block' : 'none'; b.textContent = nouveaux; }
+let titreInt = null;
+function clignoterTitre(){
+  clearInterval(titreInt); let i = 0; const t0 = 'Surveillance des épreuves — tableau de bord';
+  titreInt = setInterval(() => { document.title = (i++ % 2) ? t0 : '⚠ ALERTE — ' + t0; if (i > 20) { clearInterval(titreInt); document.title = t0; } }, 800);
+}
+function bip(n){
+  if (!sonActif || !audio) return;
+  for (let k = 0; k < n; k++) {
+    const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + k * 0.35;
+    o.type = 'square'; o.frequency.value = 880; o.connect(g); g.connect(audio.destination);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.25, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.25); o.start(t); o.stop(t + 0.26);
+  }
+}
+
+/* ---------------- Vues ---------------- */
+function session(id){ return donnees.sessions.find(s => s.id === id); }
+function heure(t){ return t ? String(t).slice(11, 19) : ''; }
+function jourHeure(t){ if (!t) return ''; const p = String(t); return p.slice(8,10) + '/' + p.slice(5,7) + ' ' + p.slice(11,16); }
+function grav(g){ return '<span class="g ' + esc(g) + '">' + esc(GRAV[g] || g) + '</span>'; }
+
+function afficherDirect(){
+  const infos = $('fInfos').checked;
+  const evs = donnees.evenements.filter(e => infos || e.gravite !== 'info')
+    .sort((a,b) => (b.recu + b.horodatage).localeCompare(a.recu + a.horodatage));
+  $('tDirect').innerHTML = evs.length ? evs.map(ev => {
+    const s = session(ev.session) || ev;
+    return '<tr class="clic l-' + esc(ev.gravite) + (ev._neuf ? ' neuf' : '') + '" data-s="' + esc(ev.session) + '">' +
+      '<td>' + esc(jourHeure(ev.recu)) + '</td><td>' + esc(heure(ev.horodatage)) + '</td><td>' + grav(ev.gravite) + '</td>' +
+      '<td><b>' + esc(s.nom) + '</b> ' + esc(s.prenom) + '<div class="petit">' + esc(s.classe) + '</div></td>' +
+      '<td>' + esc(s.epreuve) + '</td><td>' + esc(ev.message) + '</td><td class="petit">' + esc(s.pcNom) + '</td></tr>';
+  }).join('') : '<tr><td colspan="7" class="vide">Aucune alerte reçue pour l\'instant.</td></tr>';
+  $('majTxt').textContent = donnees.evenements.length + ' événement(s) au total · ' + donnees.sessions.length + ' élève(s) signalé(s)';
+}
+
+function compter(id){
+  const c = { fraude:0, attention:0 };
+  donnees.evenements.forEach(e => { if (e.session === id && c[e.gravite] != null) c[e.gravite]++; });
+  return c;
+}
+function sessionsFiltrees(){
+  const t = $('fTexte').value.trim().toLowerCase(), d = $('fDate').value;
+  return donnees.sessions.filter(s => {
+    if (d && String(s.debut).slice(0,10) !== d) return false;
+    if (!t) return true;
+    return [s.nom,s.prenom,s.classe,s.epreuve,s.pcNom].join(' ').toLowerCase().includes(t);
+  }).sort((a,b) => String(b.dernierContact).localeCompare(String(a.dernierContact)));
+}
+function afficherEleves(){
+  const l = sessionsFiltrees();
+  $('tEleves').innerHTML = l.length ? l.map(s => {
+    const c = compter(s.id);
+    return '<tr class="clic" data-s="' + esc(s.id) + '"><td><b>' + esc(s.nom) + '</b> ' + esc(s.prenom) + '</td><td>' + esc(s.classe) +
+      '</td><td>' + esc(s.epreuve) + '</td><td>' + esc(jourHeure(s.debut)) + '</td><td>' + esc(heure(s.finPrevue).slice(0,5)) +
+      '</td><td class="petit">' + esc(s.pcNom) + '</td><td class="compte ' + (c.fraude ? 'r' : '') + '">' + c.fraude +
+      '</td><td class="compte ' + (c.attention ? 'o' : '') + '">' + c.attention + '</td><td class="petit">' + esc(jourHeure(s.dernierContact)) + '</td></tr>';
+  }).join('') : '<tr><td colspan="9" class="vide">Aucun élève pour ces critères.</td></tr>';
+}
+function remplirSelect(){
+  const sel = $('selSession'), v = sel.value;
+  const l = donnees.sessions.slice().sort((a,b) => String(b.debut).localeCompare(String(a.debut)));
+  sel.innerHTML = '<option value="">— Choisir un élève —</option>' + l.map(s =>
+    '<option value="' + esc(s.id) + '">' + esc(jourHeure(s.debut) + ' · ' + s.nom + ' ' + s.prenom + ' · ' + s.classe + ' · ' + s.epreuve) + '</option>').join('');
+  sel.value = v;
+}
+
+/* ---------------- Bilan ---------------- */
+const LIB = {
+  connexion:'Connexion', connexions:'Connexions actives', carte:'Carte réseau', description:'Description', mac:'Adresse MAC de la carte',
+  type:'Type', reseau:'Nom du réseau', connectivite:'Connectivité', ipLocale:'Adresse IP locale', passerelle:'Passerelle (appareil relais)',
+  wifi:'Détails Wi-Fi', SSID:'Nom du réseau (SSID)', BSSID:'Adresse de l\'émetteur (BSSID)', 'AP BSSID':'Adresse de l\'émetteur (BSSID)',
+  Signal:'Signal', 'Radio type':'Type de radio', 'Type de radio':'Type de radio', Authentication:'Authentification', Authentification:'Authentification',
+  Channel:'Canal', Canal:'Canal', fenetresOuvertes:'Fenêtres ouvertes à ce moment', ipPublique:'Adresse IP publique',
+  appareil:'Appareil', nom:'Nom', adresse:'Adresse Bluetooth', identifiant:'Identifiant Windows', peripherique:'Périphérique',
+  cle:'Identifiant', categorie:'Catégorie', taille:'Taille', numeroSerie:'N° de série', lecteurs:'Lecteurs',
+  peripheriquesUsbDebut:'Périphériques USB présents au début', cause:'Cause', dernierSignalAvantCoupure:'Dernier signal avant la coupure',
+  reprise:'Reprise de la surveillance', demarrageWindows:'Démarrage de Windows', heureReelleEstimee:'Heure réelle estimée',
+  heureAffichee:'Heure affichée par le PC', brut:'Données brutes'
+};
+const VAL = { Internet:'Accès à internet', LocalNetwork:'Réseau local seulement', NoTraffic:'Aucun trafic', Disconnected:'Déconnecté' };
+function rendu(v){
+  if (v == null || v === '') return '<span class="petit">—</span>';
+  if (Array.isArray(v)) {
+    if (!v.length) return '<span class="petit">aucun</span>';
+    if (v.every(x => typeof x !== 'object' || x === null)) return '<ul>' + v.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>';
+    return v.map(rendu).join('');
+  }
+  if (typeof v === 'object') {
+    const k = Object.keys(v).filter(k => v[k] !== '' && v[k] != null);
+    if (!k.length) return '<span class="petit">—</span>';
+    return '<table>' + k.map(x => '<tr><th>' + esc(LIB[x] || x) + '</th><td>' + rendu(v[x]) + '</td></tr>').join('') + '</table>';
+  }
+  return esc(VAL[v] || v);
+}
+function afficherBilan(){
+  const id = $('selSession').value, zone = $('bilan');
+  if (!id) { zone.innerHTML = '<div class="vide">Choisissez un élève.</div>'; return; }
+  const s = session(id); if (!s) return;
+  const avecInfos = $('bInfos').checked;
+  const evs = donnees.evenements.filter(e => e.session === id && (avecInfos || e.gravite !== 'info'))
+    .sort((a,b) => String(a.horodatage).localeCompare(String(b.horodatage)));
+  const c = compter(id);
+  const premiere = donnees.evenements.filter(e => e.session === id && e.gravite === 'fraude')
+    .sort((a,b) => String(a.horodatage).localeCompare(String(b.horodatage)))[0];
+  zone.innerHTML =
+    '<div class="petit">Rapport édité le ' + esc(new Date().toLocaleString('fr-FR')) + '</div>' +
+    '<h2>Rapport de surveillance — épreuve sur ordinateur</h2>' +
+    '<div class="grille">' +
+      '<div><b>Élève</b> ' + esc(s.nom) + ' ' + esc(s.prenom) + '</div><div><b>Classe</b> ' + esc(s.classe) + '</div>' +
+      '<div><b>Épreuve</b> ' + esc(s.epreuve) + '</div><div><b>Date</b> ' + esc(String(s.debut).slice(8,10) + '/' + String(s.debut).slice(5,7) + '/' + String(s.debut).slice(0,4)) + '</div>' +
+      '<div><b>Début (validation)</b> ' + esc(heure(s.debut)) + '</div><div><b>Fin prévue</b> ' + esc(heure(s.finPrevue)) + '</div>' +
+    '</div>' +
+    '<h3 style="margin:18px 0 6px">Ordinateur</h3><div class="grille">' +
+      '<div><b>Nom du PC</b> ' + esc(s.pcNom) + '</div><div><b>Compte Windows</b> ' + esc(s.pcUtilisateur) + '</div>' +
+      '<div><b>Fabricant / modèle</b> ' + esc(s.pcFabricant) + ' ' + esc(s.pcModele) + '</div><div><b>N° de série</b> ' + esc(s.pcNumeroSerie) + '</div>' +
+      '<div><b>Windows</b> ' + esc(s.pcWindows) + '</div><div><b>Adresses MAC</b> ' + esc(s.pcMacs) + '</div>' +
+    '</div>' +
+    '<div class="resume"><div><div class="n" style="color:var(--rouge)">' + c.fraude + '</div>fraude(s) probable(s)</div>' +
+      '<div><div class="n" style="color:var(--orange)">' + c.attention + '</div>événement(s) à vérifier</div>' +
+      '<div><div class="n" style="font-size:18px;padding-top:6px">' + esc(premiere ? heure(premiere.horodatage) : '—') + '</div>première fraude détectée</div>' +
+      '<div><div class="n" style="font-size:18px;padding-top:6px">' + esc(jourHeure(s.premierContact)) + '</div>premier signal reçu par le serveur</div></div>' +
+    '<h3 style="margin:18px 0 6px">Chronologie</h3>' +
+    '<table><thead><tr><th style="width:80px">Heure (PC)</th><th style="width:90px">Reçu</th><th style="width:120px">Gravité</th><th>Événement et détails</th></tr></thead><tbody>' +
+    evs.map(e => '<tr class="l-' + esc(e.gravite) + '"><td>' + esc(heure(e.horodatage)) + '</td><td class="petit">' + esc(jourHeure(e.recu)) +
+      '</td><td>' + grav(e.gravite) + '</td><td><b>' + esc(e.message) + '</b><div class="det">' +
+      (Object.keys(e.details || {}).length ? rendu(e.details) : '') + '</div></td></tr>').join('') +
+    '</tbody></table>' +
+    '<p class="petit" style="margin-top:14px">« Heure (PC) » : heure de l\'ordinateur de l\'élève au moment de l\'événement. « Reçu » : heure à laquelle le serveur a reçu l\'information ' +
+    '(les événements survenus sans connexion sont transmis dès qu\'une connexion apparaît).</p>' +
+    '<div class="signatures"><div>Surveillant(e)</div><div>Vie scolaire / CPE</div><div>Direction</div></div>';
+}
+
+/* ---------------- Démonstration ---------------- */
+function donneesDemo(){
+  const j = new Date(), d = j.toISOString().slice(0,10);
+  const pc = { pcNom:'LJ-PRET-07', pcUtilisateur:'LYCEE\\eleve', pcFabricant:'Dell Inc.', pcModele:'Latitude 3540', pcNumeroSerie:'8XK2Q73', pcWindows:'Microsoft Windows 11 Éducation 10.0.22631', pcMacs:'Wi-Fi : 3C-21-9C-4A-77-10 | Ethernet : 54-BF-64-0E-21-9A' };
+  const s1 = Object.assign({ id:d.replace(/-/g,'')+'-080102-a1b2c3', nom:'MARTIN', prenom:'Lucas', classe:'1re STI2D 2', epreuve:'Bac blanc — Français', debut:d+' 08:01:02', finPrevue:d+' 12:00:00', premierContact:d+' 09:42:18', dernierContact:d+' 09:44:30' }, pc);
+  const s2 = Object.assign({}, pc, { id:d.replace(/-/g,'')+'-080340-d4e5f6', nom:'BERNARD', prenom:'Inès', classe:'Tle G3', epreuve:'DS Philosophie', debut:d+' 08:03:40', finPrevue:d+' 12:00:00', premierContact:d+' 10:15:02', dernierContact:d+' 10:15:02', pcNom:'PC-INES', pcUtilisateur:'PC-INES\\ines', pcFabricant:'HP', pcModele:'HP 250 G9', pcNumeroSerie:'CND2134XYZ' });
+  const ev = (s, t, h, type, g, m, det, id) => ({ recu:d+' '+(t||h), id, session:s.id, horodatage:d+' '+h, type, gravite:g, message:m, details:JSON.stringify(det||{}) });
+  return { ok:true, sessions:[s1,s2], evenements:[
+    ev(s1,'09:42:18','08:01:02','debut','info','Début de l\'épreuve (validé par le surveillant)',{ peripheriquesUsbDebut:[], fenetresOuvertes:['WINWORD : Document1 - Word'] },'e1'),
+    ev(s1,'09:42:18','08:47:10','usb','attention','Clé USB branchée : SanDisk Ultra USB Device (14,3 Go)',{ peripherique:{ categorie:'Clé USB / disque USB', nom:'SanDisk Ultra USB Device', taille:'14,3 Go', numeroSerie:'4C530001230512', lecteurs:'E: SUJETS' } },'e2'),
+    ev(s1,'09:42:18','09:42:11','reseau','fraude','Connexion détectée : Wi-Fi — réseau « iPhone de Lucas »',{ connexion:{ carte:'Wi-Fi', description:'Intel(R) Wi-Fi 6E AX211 160MHz', mac:'3C-21-9C-4A-77-10', type:'Wi-Fi', reseau:'iPhone de Lucas', connectivite:'Internet', ipLocale:'172.20.10.3', passerelle:'172.20.10.1' }, wifi:{ SSID:'iPhone de Lucas', BSSID:'a6:d1:8c:22:9e:41', Signal:'98%' }, fenetresOuvertes:['WINWORD : Dissertation - Word','msedge : ChatGPT - Microsoft Edge'] },'e3'),
+    ev(s1,'09:42:22','09:42:16','internet','fraude','Accès à internet confirmé',{ ipPublique:'92.184.105.17', fenetresOuvertes:['WINWORD : Dissertation - Word','msedge : ChatGPT - Microsoft Edge'] },'e4'),
+    ev(s1,'09:44:30','09:44:21','reseau_fin','info','Connexion coupée : Wi-Fi — réseau « iPhone de Lucas »',{},'e5'),
+    ev(s2,'10:15:02','08:03:40','debut','info','Début de l\'épreuve (validé par le surveillant)',{},'e6'),
+    ev(s2,'10:15:02','09:30:05','bluetooth','fraude','Appareil Bluetooth connecté : Galaxy A54',{ appareil:{ nom:'Galaxy A54', adresse:'F0:65:AE:12:3B:7C' } },'e7'),
+    ev(s2,'10:15:02','10:14:55','reseau','fraude','Connexion détectée : Bluetooth (partage de connexion)',{ connexion:{ carte:'Connexion réseau Bluetooth', type:'Bluetooth (partage de connexion)', connectivite:'Internet' } },'e8')
+  ]};
+}
+
+/* ---------------- Interface ---------------- */
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => vue(b.dataset.v));
+function vue(v){
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  ['direct','eleves','bilan'].forEach(x => $('vue-' + x).style.display = x === v ? '' : 'none');
+  if (v === 'direct') { nouveaux = 0; majBadge(); }
+  if (v === 'bilan') afficherBilan();
+}
+function ouvrirBilan(id){ if (!id) return; $('selSession').value = id; vue('bilan'); }
+$('tDirect').onclick = e => { const tr = e.target.closest('tr[data-s]'); if (tr) ouvrirBilan(tr.dataset.s); };
+$('tEleves').onclick = e => { const tr = e.target.closest('tr[data-s]'); if (tr) ouvrirBilan(tr.dataset.s); };
+$('fInfos').onchange = afficherDirect;
+$('fTexte').oninput = afficherEleves;
+$('fDate').onchange = afficherEleves;
+$('fToutes').onclick = () => { $('fDate').value = ''; afficherEleves(); };
+$('fDate').value = new Date().toISOString().slice(0,10);
+$('selSession').onchange = afficherBilan;
+$('bInfos').onchange = afficherBilan;
+$('bImprimer').onclick = () => window.print();
+$('banOk').onclick = () => $('banniere').classList.remove('vis');
+$('banVoir').onclick = () => { $('banniere').classList.remove('vis'); ouvrirBilan(derniereAlerteSession); };
+$('bActu').onclick = charger;
+$('bSon').onclick = () => {
+  try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch(e){}
+  sonActif = !sonActif;
+  $('bSon').textContent = sonActif ? '🔔 Son activé' : '🔇 Activer le son';
+  $('bSon').classList.toggle('actif', sonActif);
+  if (sonActif) bip(1);
+};
+$('bParam').onclick = () => { $('iUrl').value = url; $('dParam').showModal(); };
+$('bAnnul').onclick = () => $('dParam').close();
+$('bEnreg').onclick = () => {
+  url = $('iUrl').value.trim(); stock.set('urlScript', url); demo = false;
+  connus = new Set(); initialise = false; $('dParam').close(); charger();
+};
+$('bDemo').onclick = () => {
+  demo = true; $('dParam').close(); connus = new Set(); initialise = false;
+  $('fDate').value = '';
+  donnees = donneesDemo(); traiter(donnees); etat('Mode démonstration (données fictives)', '');
+};
+
+charger();
+minuterie = setInterval(charger, ACTUALISATION_MS);
+</script>
+</body>
+</html>
