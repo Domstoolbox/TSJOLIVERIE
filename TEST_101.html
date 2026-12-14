@@ -4334,6 +4334,8 @@ window.pfDepot = suite => {
 <style>
 #pfChrono{position:fixed;top:8px;right:10px;z-index:99980;pointer-events:none;font:600 13px/1.2 system-ui,-apple-system,Segoe UI,Arial,sans-serif;font-variant-numeric:tabular-nums;color:#475569;background:rgba(255,255,255,.88);border:1px solid #e2e8f0;border-radius:999px;padding:3px 10px}
 #pfChrono.fin{color:#b91c1c;border-color:#fca5a5;background:#fef2f2}
+#subtitle.pfcsub{display:flex;align-items:center;gap:10px}#pfChrono.inl{position:static;margin-left:auto;flex:none;font-size:.85em}   /* tests : sur la ligne « Question n / N » */
+@media (pointer:coarse){#pfChrono:not(.inl){top:calc(env(safe-area-inset-top, 0px) + 14px);right:16px}}
 #pfChronoMsg{position:fixed;top:44px;left:50%;transform:translateX(-50%);z-index:100003;max-width:min(92vw,560px);background:#1e293b;color:#fff;border-radius:14px;padding:10px 16px;font:600 15px/1.35 system-ui,-apple-system,Segoe UI,Arial,sans-serif;text-align:center;box-shadow:0 10px 30px rgba(15,23,42,.3)}
 </style>
 <script>
@@ -4382,7 +4384,12 @@ window.pfDepot = suite => {
       if (!t) t = Date.now();
       if (window.DS_REPRISE && window.FICHE_START && new Date(+window.FICHE_START).toDateString() === new Date().toDateString()) t = Math.min(t, +window.FICHE_START);   // DS repris : même début
       T0 = t; window.PF_FIN = T0 + m * 60000; try { localStorage.setItem(KEY, String(t)); } catch (e) {}
-      pill = document.createElement('div'); pill.id = 'pfChrono'; pill.title = 'Temps restant'; document.body.appendChild(pill);
+      pill = document.createElement('div'); pill.id = 'pfChrono'; pill.title = 'Temps restant';
+      const sub = TYPE() === 'test' && document.getElementById('subtitle');
+      if (sub) {   // tests : à droite de « Question n / N - Test n°… » (la ligne est réécrite à chaque question : la pastille y est remise aussitôt)
+        pill.classList.add('inl'); sub.classList.add('pfcsub'); sub.appendChild(pill);
+        new MutationObserver(() => { if (pill.parentNode !== sub && !fait && !fini()) sub.appendChild(pill); }).observe(sub, { childList: true });
+      } else document.body.appendChild(pill);
       DERN = Date.now(); appel('chronoDebut', { debut: T0, duree: m }).then(bonus);
     }
     if (fini()) { clearInterval(IV); if (pill) pill.remove(); if (!fait) try { localStorage.removeItem(KEY); } catch (e) {} return; }
