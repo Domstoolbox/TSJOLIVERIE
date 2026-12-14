@@ -373,6 +373,11 @@ body.proj #btnProj{background:var(--violet);border-color:var(--violet);color:#ff
 #ovJournal .whead{background:linear-gradient(110deg,#1e3a8a,#7c3aed)}
 #fiHead h3 small{display:block;font:600 14px var(--f);opacity:.85;margin-top:2px}
 .fistats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.whead .fistats{margin:0 6px 0 0;flex-wrap:nowrap;gap:8px}.whead .fistats div{background:rgba(255,255,255,.16);min-width:0;padding:5px 12px;border-radius:10px}.whead .fistats b{color:#fff;font-size:20px;line-height:1.15}.whead .fistats span{color:rgba(255,255,255,.85);font-size:12px;white-space:nowrap}
+#fiMsg{position:relative}.fimsgpt{position:absolute;top:5px;right:5px;width:10px;height:10px;border-radius:50%;background:#f59e0b;box-shadow:0 0 0 2px #5b21b6}
+#msgOv .msgAide{margin:0 0 10px;color:#64748b;font-size:14px}#msgTx{width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:12px;padding:12px;font:500 16px var(--f);resize:vertical}
+#msgOv .msgOpt{display:flex;flex-wrap:wrap;gap:14px;margin:12px 0}#msgOv .msgOpt label{display:flex;align-items:center;gap:8px;font:700 14px var(--f);color:#334155}#msgOv .msgOpt input{height:40px;border:1.5px solid var(--line);border-radius:10px;padding:0 10px;font:600 15px var(--f);width:9em}
+#msgOv .msgEt{background:#f1f5f9;border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:14px;color:#475569}#msgOv .msgEt.on{background:#ecfdf5;color:#065f46}#msgOv .msgEt ul{margin:6px 0 0;padding-left:18px}
 .fistats div{background:var(--bg);border-radius:12px;padding:10px 14px;min-width:120px}
 .fistats b{display:block;font:700 24px var(--fh)} .fistats span{font-size:13px;color:var(--muted)}
 .ficurve{margin-bottom:10px}
@@ -949,7 +954,7 @@ img.ph{object-fit:cover;border-radius:50%;flex:none;background:#e2e8f0}
 </div>
 <div class="ov" id="ovFiche" hidden>
   <div class="win fichewin" role="dialog" aria-modal="true" aria-labelledby="fiT">
-    <div class="whead" id="fiHead"><h3 id="fiT"></h3><button type="button" class="wact" id="fiPdf" title="Fiche de l’élève en PDF (cartes, épreuves, absences, appréciation)"><svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></svg><span>Fiche PDF</span></button><button type="button" class="wact oeil" aria-label="Flouter les notes" title="Flouter les notes"><svg viewBox="0 0 24 24"></svg></button><button type="button" class="x" data-close aria-label="Fermer">✕</button></div>
+    <div class="whead" id="fiHead"><h3 id="fiT"></h3><button type="button" class="wact" id="fiMsg" title="Message à l’élève (affiché en grand au début de ses tests, certificats, DS)" aria-label="Message à l’élève"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12" rx="2"/><path d="m4 7 8 6 8-6"/></svg><i class="fimsgpt" hidden></i></button><button type="button" class="wact" id="fiPdf" title="Fiche de l’élève en PDF (cartes, épreuves, absences, appréciation)"><svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></svg><span>Fiche PDF</span></button><button type="button" class="wact oeil" aria-label="Flouter les notes" title="Flouter les notes"><svg viewBox="0 0 24 24"></svg></button><button type="button" class="x" data-close aria-label="Fermer">✕</button></div>
     <div class="wbody"><div class="fistats" id="fiStats"></div><div class="ficurve" id="fiCurve"></div><div id="fiList"></div></div>
   </div>
 </div>
@@ -2119,6 +2124,35 @@ $('swDepot').onclick = async () => {
   if (!o || !o.ok) { S.depot = avant; toast('Réglage non enregistré : Google ne répond pas'); } else toast(S.depot ? 'Dépôt des téléphones activé' : 'Dépôt des téléphones désactivé');
   dpAff();
 };
+// ---------- ✉️ Message personnel à un élève (fenêtre de l'élève) : affiché en grand après son identification ----------
+let FI_MSG = null;
+async function fiMsgEtat() {
+  const el = FI_EL, pt = document.querySelector('#fiMsg .fimsgpt'); pt.hidden = true; FI_MSG = null;
+  const o = await call('msgLire', el); if (FI_EL !== el || !o || !o.ok) return;
+  FI_MSG = o.message; pt.hidden = !(FI_MSG && FI_MSG.actif);
+}
+$('fiMsg').onclick = async () => {
+  const el = FI_EL; if (!el) return;
+  const o = await call('msgLire', el); if (!o || !o.ok) { toast(o && o.err === 'action' ? 'Script à redéployer pour les messages' : 'Google ne répond pas'); return; }
+  const m = o.message, iso = d => { const x = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(d || ''); return x ? `${x[3]}-${x[2]}-${x[1]}` : ''; };
+  const etat = !m ? '' : `<div class="msgEt ${m.actif ? 'on' : ''}"><b>${m.actif ? 'Message en cours' : 'Message terminé'}</b> · écrit le ${esc(m.ecrit || '')} · lu ${m.lus} fois${m.max ? ' sur ' + m.max : ''}${m.jusqua ? ' · jusqu’au ' + esc(m.jusqua) : ''}${m.luLe.length ? `<ul>${m.luLe.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</div>`;
+  const w = fenetre('msgOv', '✉️ Message à ' + esc(el.prenom) + ' ' + esc(String(el.nom).toUpperCase()), `${etat}
+    <p class="msgAide">S’affiche en grand au début de ses tests, certificats et DS, juste après son identification. L’élève le ferme avec « J’ai bien pris connaissance de ce message. ». Un nouveau message remplace l’ancien.</p>
+    <textarea id="msgTx" rows="6" maxlength="3000" placeholder="Ton message…">${esc(m ? m.texte : '')}</textarea>
+    <div class="msgOpt"><label>Nombre d’affichages <input type="number" id="msgMax" min="1" max="99" placeholder="illimité" value="${m && m.max ? m.max : ''}"></label><label>Jusqu’au <input type="date" id="msgJq" value="${m ? iso(m.jusqua) : ''}"></label></div>
+    <div class="apc">${m ? '<button type="button" class="go" data-m="sup" style="background:#b91c1c">Supprimer le message</button>' : ''}<span class="grow"></span><button type="button" class="go" data-m="ok">${m ? 'Remplacer le message' : 'Envoyer le message'}</button></div>`, 'msgw');
+  w.addEventListener('click', async e => {
+    const b = e.target.closest('[data-m]'); if (!b) return;
+    if (b.dataset.m === 'ok' && !$('msgTx').value.trim()) { $('msgTx').focus(); return; }
+    b.disabled = true;
+    const jq = $('msgJq').value, r = b.dataset.m === 'sup' ? await call('msgSuppr', el)
+      : await call('msgEcrire', { ...el, texte: $('msgTx').value, max: $('msgMax').value, jusqua: jq ? jq.split('-').reverse().join('/') : '' });
+    b.disabled = false;
+    if (!r || !r.ok) { toast('Non enregistré : Google ne répond pas'); return; }
+    toast(b.dataset.m === 'sup' ? 'Message supprimé' : 'Message enregistré'); w.remove(); fiMsgEtat();
+  });
+  setTimeout(() => $('msgTx').focus(), 50);
+};
 function frAff() {
   const n = S && /^[0-5]$/.test(String(S.fraude)) ? +S.fraude : 3;
   $('frB').querySelectorAll('[data-fr]').forEach(b => b.classList.toggle('on', +b.dataset.fr === n));
@@ -2260,7 +2294,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '14/12/2026 - 10h45';
+const VERSION_PAGE = '14/12/2026 - 12h30';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
@@ -3298,6 +3332,9 @@ async function ouvrirFiche(nom, prenom, classe) {
   const fph = phImg(classe, nom, prenom, 'pfi');
   $('fiT').innerHTML = fph ? `${fph}<span>${esc(String(nom).toLocaleUpperCase('fr-FR'))} ${esc(prenom)}<small>${esc(classe)}</small></span>` : `${esc(String(nom).toLocaleUpperCase('fr-FR'))} ${esc(prenom)}<small>${esc(classe)}</small>`;
   $('fiStats').innerHTML = ''; $('fiCurve').innerHTML = ''; $('fiList').innerHTML = '<div class="empty">Chargement…</div>';
+  // Ordinateur : les compteurs dans le bandeau violet (place gagnée) ; téléphone : sous le bandeau
+  if (matchMedia('(min-width:1000px) and (hover:hover)').matches) $('fiT').after($('fiStats')); else $('fiCurve').before($('fiStats'));
+  fiMsgEtat();
   $('ovFiche').hidden = false;
   const [o] = await Promise.all([call('recherche'), thmCharger().catch(() => null)]); if (!o) { $('fiList').innerHTML = '<div class="empty">Impossible de charger les copies.</div>'; return; }
   FIND = o.liste || [];
@@ -4931,7 +4968,7 @@ body:has(#mlBg) #fpAtt{bottom:96px}
 #clOutM button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:10px 12px;border-radius:10px;font:600 14.5px var(--f);color:#0f172a;cursor:pointer;text-align:left}#clOutM button:hover{background:#eff6ff}
 .tov{position:fixed;inset:0;z-index:960;background:rgba(15,23,42,.55);backdrop-filter:blur(3px);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:14px}
 .tov .tw{margin:auto 0;background:#fff;border-radius:18px;width:min(560px,100%);padding:16px 18px;box-shadow:0 30px 80px rgba(0,0,0,.35);font-family:var(--f);color:#0f172a}
-.tov .tw.lg{width:min(1180px,100%)}.tov .tw:fullscreen{width:100%;max-width:none;border-radius:0;overflow:auto;padding:22px 28px}
+.tov .tw.lg{width:min(1180px,100%)}.tw.msgw{width:min(680px,100%)}.tov .tw:fullscreen{width:100%;max-width:none;border-radius:0;overflow:auto;padding:22px 28px}
 .tov h3{display:flex;align-items:center;gap:6px;margin:0 0 12px;font:800 19px var(--fh);color:#1e3a8a}.tov h3 .grow,.tov .grow{flex:1}
 .tov .ib{border:0;background:#f1f5f9;border-radius:9px;width:34px;height:34px;font-size:16px;cursor:pointer;color:#334155}
 .tov button.go{background:#1d4ed8;color:#fff}.tov .tb button{border:0;border-radius:10px;padding:8px 13px;font:700 14px var(--f);cursor:pointer;background:#e2e8f0;color:#334155}.tov .tb button.go{background:#1d4ed8;color:#fff}

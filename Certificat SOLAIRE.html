@@ -696,7 +696,7 @@ function attente4(txt) {
     </div>
   </div>
 
-  <footer class="foot"><span>La lumière peut se propager dans le vide spatial !</span><span>Domstoolbox · Version du 14/12/2026 - 10h45</span></footer>
+  <footer class="foot"><span>La lumière peut se propager dans le vide spatial !</span><span>Domstoolbox · Version du 14/12/2026 - 12h30</span></footer>
 </div>
 
 <script>
@@ -3770,6 +3770,10 @@ window.pfAvert = (raison, relancer) => {
 </script>
 <!-- DEJA FAIT : début -->
 <style>
+#idwarning .pfmsg{display:flex;flex-direction:column;align-items:center;gap:clamp(14px,3vh,24px);width:min(100%,900px);margin:0 auto;text-align:center}
+#idwarning .pfmsgT{font-size:clamp(1.3rem,4.4vw,1.8rem);font-weight:800;color:#1e3a8a}
+#idwarning .pfmsgX{width:100%;box-sizing:border-box;background:#eff6ff;border:2px solid #bfdbfe;border-radius:18px;padding:clamp(16px,3vh,30px) clamp(16px,3vw,34px);font-size:clamp(1.15rem,3.6vw,1.7rem);line-height:1.45;font-weight:600;color:#0f172a;white-space:pre-wrap;overflow-wrap:anywhere;max-height:56vh;overflow:auto;text-align:left}
+#idwarning .pfmsgB{background:#1d4ed8;color:#fff;border:0;border-radius:14px;padding:15px 28px;font-family:inherit;font-weight:800;font-size:clamp(1rem,3.2vw,1.25rem);cursor:pointer;box-shadow:0 6px 18px rgba(29,78,216,.3)}
 #idwarning .pfmt{display:flex;flex-direction:column;gap:clamp(10px,2.2vh,18px);width:min(100%,600px);margin:0 auto;text-align:center}
 #idwarning .pfmtT{font-size:clamp(1.3rem,4.4vw,1.7rem);font-weight:800;color:#0f172a}
 #idwarning .pfmtS{margin:-6px 0 0;font-size:clamp(.9rem,3vw,1rem);color:#64748b;font-weight:600}
@@ -3827,6 +3831,14 @@ function pfMeteo(C, nom, prenom, classe) {
     });
   });
 }
+// Message personnel de l'enseignant : en grand, l'élève confirme « J'ai bien pris connaissance de ce message. » (compté dans le tableau de bord)
+function pfMessage(C, texte, nom, prenom, classe) {
+  return new Promise(fin => {
+    C.idShow('message', `<div class="pfmsg"><div class="pfmsgT">✉️ Message de ton professeur</div><div class="pfmsgX">${C.idEsc(texte)}</div><button type="button" class="pfmsgB" id="pfmsgOk">J’ai bien pris connaissance de ce message.</button></div>`);
+    const b = document.getElementById('pfmsgOk'); try { b.focus(); } catch (e) {}
+    b.addEventListener('click', e => { e.stopPropagation(); try { C.idCall({ action: 'msgLu', code: C.IDENT.code, nom, prenom, classe }).catch(() => {}); } catch (er) {} fin(); });
+  });
+}
 const pfIdCtxGlobal = () => ({ IDENT, idShow, idCall, idEsc, ID_SVG, idRetourCode, ID_TEST });
 window.pfDejaFait = async (nom, prenom, classe, suite) => {
   let o = null, C = null;
@@ -3837,7 +3849,8 @@ window.pfDejaFait = async (nom, prenom, classe, suite) => {
       C.idCall({ action: 'dejaFait', code: C.IDENT.code, nom, prenom, classe }).catch(() => null),
       new Promise(r => setTimeout(() => r(null), 5000))]));
   } catch (e) { o = null; }
-  if (o && o.ok && o.meteo) { try { await pfMeteo(C, nom, prenom, classe); } catch (e) {} }   // « Météo du jour » (réglage du tableau de bord), une fois par jour
+  if (o && o.ok && o.meteo) { try { await pfMeteo(C, nom, prenom, classe); } catch (e) {} }
+  if (o && o.ok && o.message) { try { await pfMessage(C, o.message, nom, prenom, classe); } catch (e) {} }   // message personnel de l'enseignant (fenêtre de l'élève, ✉️)   // « Météo du jour » (réglage du tableau de bord), une fois par jour
   const L = o && o.ok && Array.isArray(o.copies) ? o.copies : [];
   if (!L.length) { suite(); return; }
   const { IDENT, idShow, idEsc, ID_SVG, idRetourCode, ID_TEST } = C;
