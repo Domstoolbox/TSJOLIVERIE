@@ -728,7 +728,7 @@ function attente4(txt) {
     </div>
   </div>
 
-  <footer class="foot"><span>La lumière peut se propager dans le vide spatial !</span><span>Domstoolbox · Version du 14/12/2026 - 12h40</span></footer>
+  <footer class="foot"><span>La lumière peut se propager dans le vide spatial !</span><span>Domstoolbox · Version du 14/12/2026 - 21h45</span></footer>
 </div>
 
 <script>
@@ -3650,6 +3650,7 @@ document.addEventListener('keydown', e => {
 @media (min-width:960px){#pfOv .pfg{grid-template-columns:repeat(3,1fr)}}
 #pfOv .pfqrb{border:0;border-radius:12px;padding:9px 14px;font:800 14px inherit;font-family:inherit;cursor:pointer;background:rgba(255,255,255,.2);color:#fff;margin-right:10px}#pfOv .pfqrb.pftel.on{background:#dc2626}
 #pfOv [hidden]{display:none!important}
+#pfOv #pfTps{width:78px;flex:none;border:1.5px solid #e2e8f0;border-radius:9px;padding:6px 8px;font:700 14px inherit;font-family:inherit;color:#0f172a}#pfOv .pftb{flex:1}
 #pfOv .pfa{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
 #pfOv .pfsw{position:relative;width:54px;height:30px;flex:none;cursor:pointer}#pfOv .pfsw input{opacity:0;width:0;height:0;position:absolute}
 #pfOv .pfsw i{position:absolute;inset:0;background:#cbd5e1;border-radius:999px;transition:.2s}#pfOv .pfsw i::after{content:'';position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:.2s}
@@ -3793,6 +3794,7 @@ window.pfAvert = (raison, relancer) => {
   const court = ms => { const d = new Date(ms), a = new Date(); const j = d.toDateString() === a.toDateString() ? '' : ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'][d.getDay()] + ' ' + String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + ' '; return j + d.getHours() + 'h' + String(d.getMinutes()).padStart(2, '0'); };
   function etatLibre(o) {
     const e = document.getElementById('pfSt'), sw = document.getElementById('pfOn'), c = document.getElementById('pfAcc'); if (!e) return;
+    if (o && o.ok) tpsAff(o.duree);
     if (!o || !o.ok) { e.className = 'pfst'; e.textContent = 'Tableau de bord injoignable'; return; }
     if ('general' in o) GEN = !!o.general;
     if ('mobile' in o) telAff(o.mobile);
@@ -3808,6 +3810,8 @@ window.pfAvert = (raison, relancer) => {
     if (FORCE === '' && !GEN) { e.className = 'pfst ko'; e.textContent = 'Fermé : tableau de bord sur OFF'; }
     if (actif) { document.getElementById('pfDeb').value = dl(o.debut); document.getElementById('pfFin').value = dl(o.fin); }
   }
+  const tpsAff = m => { m = Math.max(0, Math.round(+m || 0)); const st = document.getElementById('pfTpsSt'), inp = document.getElementById('pfTps'); if (window.pfDureeSet) window.pfDureeSet(m); if (!st) return;
+    st.className = m ? 'pfst on' : 'pfst'; st.textContent = m ? m + ' min, aujourd’hui' : 'Pas de limite'; if (document.activeElement !== inp) inp.value = m || ''; };
   let SEQ = 0, JT = 0;
   let FORCE = '', GEN = true, TEL = false;
   const telAff = v => { TEL = !!v; const b = document.getElementById('pfTel'); if (b) { b.classList.toggle('on', TEL); b.textContent = TEL ? '📵 Tél. interdits' : '📱 Tél. permis'; } };
@@ -3876,6 +3880,9 @@ window.pfAvert = (raison, relancer) => {
         ${TYPE === 'ds' ? '<div class="pfrow"><span>Copie</span><div class="pfseg" id="pfCx"><button data-x="0" title="QR code, note et copie à la fin">📝 À la fin</button><button data-x="1" title="Code X : ni QR code, ni note, ni copie ; vous la rendrez corrigée">✉️ Plus tard</button></div></div>' : ''}
         <div class="pfrow"><span>Durée</span><div class="pfseg" id="pfDur"><button data-dur="60" class="sel">1 h</button><button data-dur="120">2 h</button><button data-dur="soir">18h</button><button data-dur="10080">7 j</button><button data-dur="cust" title="Dates au choix">📅</button></div></div>
         <div class="pfd" id="pfCust" hidden><span>Du</span><input type="datetime-local" id="pfDeb" value="${dl(now)}"><span>au</span><input type="datetime-local" id="pfFin" value="${dl(Math.max(soir.getTime(), now + 3600000))}"></div></section>
+      <section class="pfc" style="--k:#7c3aed"><h3>⏱️ Temps limité</h3><div class="pfst" id="pfTpsSt">Pas de limite</div>
+        <div class="pfrow"><span>Minutes</span><input type="number" id="pfTps" min="1" max="600" step="1" inputmode="numeric" placeholder="ex. 45"><div class="pfb2 pftb"><button class="b" id="pfTpsOk">Imposer</button><button class="b l" id="pfTpsNo">Aucun</button></div></div>
+        <div class="pft" style="margin-top:6px">Aujourd’hui seulement. À la fin du temps, tout est envoyé automatiquement.</div></section>
       <section class="pfc" style="--k:#0891b2"><h3>📊 En direct</h3><div id="pfSv"><div class="pfst">Lecture…</div></div>
         ${TYPE === 'test' ? '<div class="pfb" style="margin-top:8px"><button class="b r" id="pfRam" disabled>⏹ Tout ramasser</button></div><div class="pfm" id="pfM2"></div>' : ''}</section>
       <section class="pfc" style="--k:#475569"><h3>🔑 Codes du jour</h3>
@@ -3899,6 +3906,13 @@ window.pfAvert = (raison, relancer) => {
         <textarea id="pfCle" placeholder="Coller la clé de la copie de l’élève"></textarea><div class="pfb" style="margin-top:8px"><button class="b" id="pfRef">Refaire le PDF</button></div></section>` : ''}
     </div></div>`;
     document.body.appendChild(p);
+    { const st = document.getElementById('pfTpsSt'), inp = document.getElementById('pfTps');   // temps limité (aujourd'hui seulement)
+      const envoyer = async m => { st.className = 'pfst'; st.textContent = 'Enregistrement…';
+        try { const o = await idCall({ action: 'libreDefinir', jeton, test: NOM, duree: m }); if (o && o.ok) { tpsAff(o.duree); journal('action', m ? 'Temps limité : ' + m + ' min (aujourd’hui)' : 'Temps limité supprimé'); } else { st.className = 'pfst ko'; st.textContent = 'Refusé par le tableau de bord'; } }
+        catch (x) { st.className = 'pfst ko'; st.textContent = 'Pas de réponse (Internet ?)'; } };
+      document.getElementById('pfTpsOk').onclick = () => { const m = Math.round(+inp.value || 0); if (m < 1 || m > 600) { st.className = 'pfst ko'; st.textContent = 'Nombre de minutes : de 1 à 600'; return; } envoyer(m); };
+      document.getElementById('pfTpsNo').onclick = () => envoyer(0);
+      inp.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') document.getElementById('pfTpsOk').click(); }); }
     const w = p.querySelector('.pfw'), h = w.offsetHeight + 36; if (h > innerHeight) w.style.zoom = Math.max(0.6, innerHeight / h).toFixed(3);   // tout à l’écran, sans défiler
     // fermeture seulement par ✕ (un clic à côté, ou une sélection qui déborde, ne ferme plus rien)
     document.getElementById('pfX').onclick = fermer;
@@ -3939,7 +3953,7 @@ window.pfAvert = (raison, relancer) => {
       try { const o = await idCall({ action: 'ramasserTest', jeton, test: NOM }); suiviAff(o); m.textContent = o && o.ok ? (o.ramasses ? o.ramasses + ' copie(s) seront validées dans les 10 s (téléphones avec Internet).' : 'Personne en cours.') : 'Refusé'; m.style.color = '#166534'; }
       catch (x) { m.textContent = 'Pas de réponse (Internet ?)'; m.style.color = '#b91c1c'; }
     };
-    { const n0 = SEQ; idCall({ action: 'libreEtat', test: NOM }).then(o => { if (o) window.pfFraudeSet(o.fraude); window.pfDepotSet(o.depot); if (n0 === SEQ) etatLibre(o); }).catch(() => { if (n0 === SEQ) etatLibre(null); }); }   // ignoré si un réglage a été fait entre-temps
+    { const n0 = SEQ; idCall({ action: 'libreEtat', test: NOM }).then(o => { if (o) window.pfFraudeSet(o.fraude); if (o) { window.pfDepotSet(o.depot); if (window.pfDureeSet) window.pfDureeSet(o.duree); } if (n0 === SEQ) etatLibre(o); }).catch(() => { if (n0 === SEQ) etatLibre(null); }); }   // ignoré si un réglage a été fait entre-temps
     suivre(); clearInterval(SUIVI); SUIVI = setInterval(() => { if (!document.getElementById('pfOv')) { clearInterval(SUIVI); return; } suivre(); }, 10000);
   }
   if (location.hash === '#essai') {
@@ -3975,7 +3989,7 @@ window.pfAvert = (raison, relancer) => {
     const visible = () => TYPE === 'test' ? !G.hidden && !(typeof codeValidated !== 'undefined' && codeValidated) : document.body.classList.contains('need-code');
     const aff = v => { G.classList.toggle('pf-libre', v); if (v) sous.innerHTML = T_LIBRE; else sous.textContent = T_CODE; };
     const verif = async () => {
-      try { if (!visible() || navigator.onLine === false) return; const o = await idCall({ action: 'libreEtat', test: NOM }); if (o) window.pfFraudeSet(o.fraude); window.pfDepotSet(o.depot); if (o && o.ok) aff(!!o.ouvert); } catch (e) {}
+      try { if (!visible() || navigator.onLine === false) return; const o = await idCall({ action: 'libreEtat', test: NOM }); if (o) window.pfFraudeSet(o.fraude); if (o) { window.pfDepotSet(o.depot); if (window.pfDureeSet) window.pfDureeSet(o.duree); } if (o && o.ok) aff(!!o.ouvert); } catch (e) {}
       finally { if (!window.pfInitOk) { window.pfInitOk = true; window.dispatchEvent(new Event('pf-init')); } }   // 1re réponse reçue : fin de « Initialisation en cours… »
     };
     setTimeout(verif, 300); setInterval(verif, 30000);
@@ -3984,7 +3998,7 @@ window.pfAvert = (raison, relancer) => {
     MSG('Vérification…', true);
     const att = (t, pr) => window.attenteReelle ? window.attenteReelle(t, pr) : pr;   // encart d'attente (si la page l'a)
     let o = null; try { o = await att(TYPE === 'ds' ? 'Ouverture du DS…' : TYPE === 'cert' ? 'Ouverture du certificat…' : 'Ouverture du test…', idCall({ action: 'libreEtat', test: NOM })); } catch (e) {}
-    if (o) window.pfFraudeSet(o.fraude); window.pfDepotSet(o.depot);
+    if (o) window.pfFraudeSet(o.fraude); if (o) { window.pfDepotSet(o.depot); if (window.pfDureeSet) window.pfDureeSet(o.duree); }
     if (o && o.ok && o.ouvert) { MSGOFF(); window.__libre = true; window.__codeInterne = B2() + (/^[ABC]W?X?$/.test(o.niveau || '') ? (TYPE === 'ds' ? o.niveau : o.niveau.replace('X', '')) : 'AW'); BTN().click(); }
     else MSG(o && o.ok && o.acces === false ? (TYPE === 'ds' ? 'Ce DS' : TYPE === 'cert' ? 'Ce certificat' : 'Ce test') + ' n’est pas ouvert pour le moment.' : o ? 'Entre le code d’accès donné par ton professeur.' : 'Entre le code d’accès (ou vérifie ta connexion Internet).', false);
   };
@@ -4063,6 +4077,7 @@ function pfMessage(C, texte, nom, prenom, classe) {
 }
 const pfIdCtxGlobal = () => ({ IDENT, idShow, idCall, idEsc, ID_SVG, idRetourCode, ID_TEST });
 window.pfDejaFait = async (nom, prenom, classe, suite) => {
+  window.pfQui = { nom, prenom, classe }; { const s0 = suite; suite = () => { window.pfQuiOk = true; s0(); }; }   // temps limité : identité de l'élève
   let o = null, C = null;
   try {   // certificats et DS : identification dans un bloc privé, donnée par pfIdCtx ; tests : variables globales
     C = (window.pfIdCtx || pfIdCtxGlobal)();
@@ -4117,6 +4132,58 @@ window.pfDepot = suite => {
   const b = document.getElementById('pfDepotOk'); try { b.focus(); } catch (e) {}
   b.addEventListener('click', () => { window.PF_DEPOT_OK = true; o.remove(); suite(); });
 };
+</script>
+<style>
+#pfChrono{position:fixed;top:8px;right:10px;z-index:99980;pointer-events:none;font:600 13px/1.2 system-ui,-apple-system,Segoe UI,Arial,sans-serif;font-variant-numeric:tabular-nums;color:#475569;background:rgba(255,255,255,.88);border:1px solid #e2e8f0;border-radius:999px;padding:3px 10px}
+#pfChrono.fin{color:#b91c1c;border-color:#fca5a5;background:#fef2f2}
+#pfChronoMsg{position:fixed;top:44px;left:50%;transform:translateX(-50%);z-index:100003;max-width:min(92vw,560px);background:#1e293b;color:#fff;border-radius:14px;padding:10px 16px;font:600 15px/1.35 system-ui,-apple-system,Segoe UI,Arial,sans-serif;text-align:center;box-shadow:0 10px 30px rgba(15,23,42,.3)}
+</style>
+<script>
+// ===== Temps limité (espace enseignant, valable le jour même) : compte à rebours discret ; à la fin, tout est envoyé automatiquement =====
+// Le temps part du vrai début de l'épreuve (après code, identification et plein écran) et continue de courir si la page est rechargée ou reprise.
+(() => {
+  const jour = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const NOMT = () => String((typeof ID_TEST !== 'undefined' ? ID_TEST : window.ID_TEST) || '').trim().toUpperCase();
+  const TYPE = () => /^DS /.test(NOMT()) ? 'ds' : /^CERTIFICAT/.test(NOMT()) ? 'cert' : 'test';
+  window.pfDureeSet = v => { const m = Math.max(0, Math.round(+v || 0)); window.PF_DUREE = m; try { localStorage.setItem('pf_duree|' + NOMT(), JSON.stringify({ j: jour(), m })); } catch (e) {} };
+  const duree = () => { if (window.PF_DUREE != null) return window.PF_DUREE; try { const o = JSON.parse(localStorage.getItem('pf_duree|' + NOMT()) || 'null'); if (o && o.j === jour()) return +o.m || 0; } catch (e) {} return 0; };
+  const fini = () => { if (TYPE() === 'test') { try { return !!testSubmitted; } catch (e) { return false; } } return !!window.FICHE_DONE; };
+  const vu = id => { const e = document.getElementById(id); return !!(e && !e.hidden && e.offsetParent !== null); };
+  const commence = () => {
+    if (!window.pfQuiOk || vu('idwarning') || vu('fswarning') || document.getElementById('pfDepotOv') || document.getElementById('slotOv')) return false;   // tirage au sort : le temps part après
+    if (TYPE() === 'test') { try { return !!(rulesOk && codeValidated); } catch (e) { return false; } }
+    const b = document.body.classList; return !b.contains('need-code') && !b.contains('need-fs');
+  };
+  const msg = (t, ms) => { let m = document.getElementById('pfChronoMsg'); if (m) m.remove(); m = document.createElement('div'); m.id = 'pfChronoMsg'; m.setAttribute('role', 'status'); m.textContent = t; document.body.appendChild(m); setTimeout(() => m.remove(), ms || 5000); };
+  let T0 = 0, KEY = '', une = false, fait = false, pill = null, IV = 0, stable = 0;
+  const terminer = () => {
+    window.pfTempsFini = true; try { localStorage.removeItem(KEY); } catch (e) {}
+    msg('Temps écoulé : tes réponses sont envoyées automatiquement.', 7000);
+    try {
+      if (TYPE() === 'test') { ramasse = true; const v = document.getElementById('val'); if (v && v.onclick) v.onclick(); }
+      else if (TYPE() === 'ds') { const c = document.getElementById('dsConf'); if (c) c.remove(); if (window.DS_NPARTS) window.DS_PARTIE = window.DS_NPARTS; if (typeof window.dsFinir === 'function') window.dsFinir(); }
+      else if (typeof window.certTempsFini === 'function') window.certTempsFini();
+    } catch (e) {}
+  };
+  IV = setInterval(() => {
+    if (!T0) {
+      const m = duree(), q = window.pfQui;
+      if (!m || !q || fini() || !commence()) { stable = 0; return; }
+      if (++stable < 3) return;   // conditions réunies depuis plus d'une seconde (pas de départ pendant un changement d'écran)
+      KEY = ['pf_chrono', NOMT(), q.nom, q.prenom, jour()].join('|');
+      let t = 0; try { t = +localStorage.getItem(KEY) || 0; } catch (e) {}
+      if (!t) t = Date.now();
+      if (window.DS_REPRISE && window.FICHE_START && new Date(+window.FICHE_START).toDateString() === new Date().toDateString()) t = Math.min(t, +window.FICHE_START);   // DS repris : même début
+      T0 = t; window.PF_FIN = T0 + m * 60000; try { localStorage.setItem(KEY, String(t)); } catch (e) {}
+      pill = document.createElement('div'); pill.id = 'pfChrono'; pill.title = 'Temps restant'; document.body.appendChild(pill);
+    }
+    if (fini()) { clearInterval(IV); if (pill) pill.remove(); if (!fait) try { localStorage.removeItem(KEY); } catch (e) {} return; }
+    const r = Math.max(0, Math.ceil((window.PF_FIN - Date.now()) / 1000));
+    pill.textContent = Math.floor(r / 60) + ':' + String(r % 60).padStart(2, '0');
+    if (r <= 60 && !une) { une = true; pill.classList.add('fin'); if (r > 5) msg('Plus qu’une minute ! Ensuite, tes réponses seront envoyées automatiquement.', 6000); }
+    if (r <= 0 && !fait) { fait = true; terminer(); }
+  }, 500);
+})();
 </script>
 <!-- DEJA FAIT : fin -->
 </body>
