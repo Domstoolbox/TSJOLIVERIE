@@ -235,6 +235,7 @@ button.sec{background:transparent;color:var(--pri);border:1px solid var(--pri)}
 #qbar i{display:block;height:100%;width:0;background:#0b5ed7;border-radius:3px;transition:width .25s}
 #bar1{justify-content:flex-end}
 #bar1 [hidden]{display:none!important}
+#nextBtn:disabled,#bar1 #val:disabled{opacity:.45;cursor:not-allowed}
 #nextBtn,#bar1 #val{font-size:1.05rem;font-weight:700;padding:12px 26px;min-width:210px;text-align:center;box-sizing:border-box}
 #bar1 #val{background:#157347}
 #score{font-size:1.3rem;font-weight:700;margin:10px 0}
@@ -486,7 +487,7 @@ function attente4(txt) {
     <div class="res ko" id="codeMsg" hidden style="background:#fde8e6;color:#b42318;margin-top:10px;max-width:300px;margin-left:auto;margin-right:auto;">Code incorrect.</div>
   </div>
 
-  <div id="codeCredit">By Domstoolbox pour La Joliverie<br><small>Version du 13/12/2026 - 14h20</small></div>
+  <div id="codeCredit">By Domstoolbox pour La Joliverie<br><small>Version du 14/12/2026 - 10h20</small></div>
 
   <div id="idwarning" hidden>
     <div id="idStep"></div>
@@ -2239,6 +2240,15 @@ function showQ(i) {
   qMinApply();
   fitQ();
   document.getElementById('val').hidden = !last;
+  suivAttente();
+}
+// « Question suivante » et « Valider le test » inactifs 2 s après l'affichage d'une question : un double clic ne fait plus sauter de question
+let suivMinut = null;
+function suivAttente() {
+  const b = [document.getElementById('nextBtn'), document.getElementById('val')];
+  b.forEach(x => { if (x) x.disabled = true; });
+  clearTimeout(suivMinut);
+  suivMinut = setTimeout(() => b.forEach(x => { if (x && !(x.id === 'val' && testSubmitted)) x.disabled = false; }), 2000);
 }
 document.getElementById('nextBtn').onclick = () => {
   if (curQ >= Q.length - 1) return;
