@@ -525,7 +525,7 @@ td.n{font-family:var(--fm);color:var(--muted)}
 .stt{display:flex;flex-direction:column;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:14px 16px}   /* comme les cartes de l'accueil */
 .stt>b{font:700 17px var(--fh);color:var(--ink)}.stt>small{font:600 12.5px/1.3 var(--f);color:var(--muted);min-height:1.3em}
 #ovSet .wbody{background:var(--bg)}
-.stt .switch{width:100%;justify-content:center;min-width:0}
+.stt .switch{align-self:flex-start;flex:none;height:38px}   /* même interrupteur que AUTRE / BADGE de l'accueil */
 .stt .frB{display:grid;grid-template-columns:repeat(6,1fr);width:100%}.stt .frB button{width:auto;height:42px}
 .stbtn{height:42px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);box-shadow:var(--sh);font:700 15px var(--f);cursor:pointer;padding:0 14px}.stbtn:hover{background:#f8f9fc}
 .stbtn.rouge{background:#fee2e2;color:#991b1b;border-color:#fecaca}.stbtn.rouge.arme{background:#dc2626;color:#fff}
@@ -642,6 +642,7 @@ td.n{font-family:var(--fm);color:var(--muted)}
   #ovSet .stOng{order:3;flex:1 1 100%}
   #ovSet .stHead h3{flex:1}
   .stg{grid-template-columns:1fr}
+  .stt .switch{height:42px;width:calc(50vw - 14px)}   /* même taille que AUTRE sur téléphone */
   #ovSet .whead h3{font-size:20px;white-space:nowrap}
   #ovSet .whead .ver{order:4;flex:1 1 100%;text-align:left;font-size:11px;margin-left:0}
   #ovSet .whead .x{flex:none}
@@ -920,8 +921,8 @@ img.ph{object-fit:cover;border-radius:50%;flex:none;background:#e2e8f0}
     <div class="wbody">
       <div class="stg" id="stEp">
         <div class="stt fr"><b>Fraude</b><span class="frB" id="frB" role="group" aria-label="Tentatives de fraude tolérées"><button type="button" data-fr="0">0</button><button type="button" data-fr="1">1</button><button type="button" data-fr="2">2</button><button type="button" data-fr="3">3</button><button type="button" data-fr="4">4</button><button type="button" data-fr="5">5</button></span><small id="frI"></small></div>
-        <div class="stt mt"><b>Météo du jour</b><button type="button" class="switch unk" id="swMeteo" aria-pressed="false"><span class="knob"></span><b id="mtB">…</b></button><small id="mtI"></small></div>
-        <div class="stt dp"><b>Téléphones déposés</b><button type="button" class="switch unk" id="swDepot" aria-pressed="false"><span class="knob"></span><b id="dpB">…</b></button><small id="dpI"></small></div>
+        <div class="stt mt"><b>Météo du jour</b><button type="button" class="switch autre unk" id="swMeteo" aria-pressed="false"><span class="knob"></span><b id="mtB">…</b></button><small id="mtI"></small></div>
+        <div class="stt dp"><b>Téléphones déposés</b><button type="button" class="switch autre unk" id="swDepot" aria-pressed="false"><span class="knob"></span><b id="dpB">…</b></button><small id="dpI"></small></div>
         <div class="stt es"><b>Mes essais du jour</b><button type="button" class="stbtn rouge" id="btnRaz" title="Effacer mes copies d’essai d’aujourd’hui (faites avec un code enseignant). Les copies et les notes des élèves ne sont jamais effacées.">Effacer</button><small>Copies faites avec un code enseignant</small></div>
         <div class="stt cx"><b>Connexions</b><button type="button" class="stbtn" id="cnxBtn">Historique des appareils</button><small>Qui s’est connecté au tableau de bord</small></div>
       </div>
@@ -2162,7 +2163,7 @@ $('cnxBtn').onclick = () => ouvrirConnexions();
 // ---------- Roue dentée : « Météo du jour » (énergie et moral de l'élève, une fois par jour, après l'identification) ----------
 function mtAff() {
   const on = !!(S && S.meteo), b = $('swMeteo');
-  b.className = 'switch ' + (!S || S.meteo == null ? 'unk' : on ? 'on' : 'off'); b.setAttribute('aria-pressed', on);
+  b.className = 'switch autre ' + (!S || S.meteo == null ? 'unk' : on ? 'on' : 'off'); b.setAttribute('aria-pressed', on);
   $('mtB').textContent = on ? 'ACTIVÉE' : 'DÉSACTIVÉE';
   $('mtI').textContent = !S || S.meteo == null ? 'Script à redéployer pour que ce réglage s’applique.'
     : 'Énergie et moral, une fois par jour';
@@ -2177,7 +2178,7 @@ $('swMeteo').onclick = async () => {
 // ---------- Roue dentée : « Dépôt des téléphones » (encart sur ordinateur après le code d'accès, l'élève confirme) ----------
 function dpAff() {
   const on = !!(S && S.depot), b = $('swDepot');
-  b.className = 'switch ' + (!S || S.depot == null ? 'unk' : on ? 'on' : 'off'); b.setAttribute('aria-pressed', on);
+  b.className = 'switch autre ' + (!S || S.depot == null ? 'unk' : on ? 'on' : 'off'); b.setAttribute('aria-pressed', on);
   $('dpB').textContent = on ? 'ACTIVÉ' : 'DÉSACTIVÉ';
   $('dpI').textContent = !S || S.depot == null ? 'Script à redéployer pour que ce réglage s’applique.'
     : 'Sur ordinateur, juste après le code';
@@ -2386,7 +2387,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '15/12/2026 - 02h40';
+const VERSION_PAGE = '15/12/2026 - 02h50';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
