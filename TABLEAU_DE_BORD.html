@@ -375,6 +375,7 @@ body.proj #btnProj{background:var(--violet);border-color:var(--violet);color:#ff
 .fistats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
 .whead .fistats{margin:0 6px 0 0;flex-wrap:nowrap;gap:8px}.whead .fistats div{background:rgba(255,255,255,.16);min-width:0;padding:5px 12px;border-radius:10px}.whead .fistats b{color:#fff;font-size:20px;line-height:1.15}.whead .fistats span{color:rgba(255,255,255,.85);font-size:12px;white-space:nowrap}
 #fiMsg{position:relative}.fimsgpt{position:absolute;top:5px;right:5px;width:10px;height:10px;border-radius:50%;background:#f59e0b;box-shadow:0 0 0 2px #5b21b6}
+#msgOv .apc{flex-wrap:nowrap}#msgOv .apc .go{min-width:132px;justify-content:center;text-align:center}
 #msgOv .msgAide{margin:0 0 10px;color:#64748b;font-size:14px}#msgTx{width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:12px;padding:12px;font:500 16px var(--f);resize:vertical}
 #msgOv .msgOpt{display:flex;flex-wrap:wrap;gap:14px;margin:12px 0}#msgOv .msgOpt label{display:flex;align-items:center;gap:8px;font:700 14px var(--f);color:#334155}#msgOv .msgOpt input{height:40px;border:1.5px solid var(--line);border-radius:10px;padding:0 10px;font:600 15px var(--f);width:9em}
 #msgOv .msgEt{background:#f1f5f9;border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:14px;color:#475569}#msgOv .msgEt.on{background:#ecfdf5;color:#065f46}#msgOv .msgEt ul{margin:6px 0 0;padding-left:18px}
@@ -2166,7 +2167,7 @@ $('fiMsg').onclick = async () => {
     <p class="msgAide">S’affiche en grand au début de ses tests, certificats et DS, juste après son identification. L’élève le ferme avec « J’ai bien pris connaissance de ce message. ». Un nouveau message remplace l’ancien.</p>
     <textarea id="msgTx" rows="6" maxlength="3000" placeholder="Ton message…">${esc(m ? m.texte : '')}</textarea>
     <div class="msgOpt"><label>Nombre d’affichages <input type="number" id="msgMax" min="1" max="99" placeholder="illimité" value="${m && m.max ? m.max : ''}"></label><label>Jusqu’au <input type="date" id="msgJq" value="${m ? iso(m.jusqua) : ''}"></label></div>
-    <div class="apc">${m ? '<button type="button" class="go" data-m="sup" style="background:#b91c1c">Supprimer le message</button>' : ''}<span class="grow"></span><button type="button" class="go" data-m="ok">${m ? 'Remplacer le message' : 'Envoyer le message'}</button></div>`, 'msgw');
+    <div class="apc">${m ? '<button type="button" class="go" data-m="sup" style="background:#b91c1c">Supprimer</button>' : ''}<span class="grow"></span><button type="button" class="go" data-m="ok">Enregistrer</button></div>`, 'msgw');
   w.addEventListener('click', async e => {
     const b = e.target.closest('[data-m]'); if (!b) return;
     if (b.dataset.m === 'ok' && !$('msgTx').value.trim()) { $('msgTx').focus(); return; }
@@ -2194,7 +2195,7 @@ async function outilMsgClasse() {
     <p class="msgAide">Chaque élève de la classe le voit en grand au début de ses tests, certificats et DS, juste après son identification, et le ferme avec « J’ai bien pris connaissance de ce message. ». Si l’élève a aussi un message personnel, les deux s’affichent ensemble : celui de la classe d’abord. Un nouveau message de classe remplace l’ancien.</p>
     <textarea id="msgTx" rows="6" maxlength="3000" placeholder="Ton message…">${esc(commun ? commun.texte : '')}</textarea>
     <div class="msgOpt"><label>Nombre d’affichages <input type="number" id="msgMax" min="1" max="99" placeholder="illimité" value="${commun && commun.max ? commun.max : ''}"></label><label>Jusqu’au <input type="date" id="msgJq" value="${commun ? iso(commun.jusqua) : ''}"></label></div>
-    <div class="apc">${av.length ? '<button type="button" class="go" data-m="sup" style="background:#b91c1c">Supprimer pour toute la classe</button>' : ''}<span class="grow"></span><button type="button" class="go" data-m="ok">Envoyer à toute la classe</button></div>`, 'msgw');
+    <div class="apc">${av.length ? '<button type="button" class="go" data-m="sup" style="background:#b91c1c">Supprimer</button>' : ''}<span class="grow"></span><button type="button" class="go" data-m="ok">Enregistrer</button></div>`, 'msgw');
   w.addEventListener('click', async e => {
     const b = e.target.closest('[data-m]'); if (!b) return;
     if (b.dataset.m === 'ok' && !$('msgTx').value.trim()) { $('msgTx').focus(); return; }
@@ -2348,7 +2349,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '15/12/2026 - 01h35';
+const VERSION_PAGE = '15/12/2026 - 01h45';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
