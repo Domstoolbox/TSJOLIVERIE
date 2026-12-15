@@ -691,7 +691,7 @@ function attente4(txt) {
     </div>
   </div>
 
-  <footer class="foot"><span>Rien ne se perd, rien ne se crée, tout se transforme !</span><span>Domstoolbox · Version du 14/12/2026 - 21h45</span></footer>
+  <footer class="foot"><span>Rien ne se perd, rien ne se crée, tout se transforme !</span><span>Domstoolbox · Version du 15/12/2026 - 01h45</span></footer>
 </div>
 
 <script>
@@ -4221,7 +4221,7 @@ function pfMeteo(C, nom, prenom, classe) {
 // Message personnel de l'enseignant : en grand, l'élève confirme « J'ai bien pris connaissance de ce message. » (compté dans le tableau de bord)
 function pfMessage(C, texte, nom, prenom, classe) {
   return new Promise(fin => {
-    C.idShow('message', `<div class="pfmsg"><div class="pfmsgT">✉️ Message de ton professeur</div><div class="pfmsgX">${C.idEsc(texte)}</div><button type="button" class="pfmsgB" id="pfmsgOk">J’ai bien pris connaissance de ce message.</button></div>`);
+    C.idShow('message', `<div class="pfmsg"><div class="pfmsgX">${C.idEsc(texte)}</div><button type="button" class="pfmsgB" id="pfmsgOk">J’ai bien pris connaissance de ce message.</button></div>`);
     const b = document.getElementById('pfmsgOk'); try { b.focus(); } catch (e) {}
     b.addEventListener('click', e => { e.stopPropagation(); try { C.idCall({ action: 'msgLu', code: C.IDENT.code, nom, prenom, classe }).catch(() => {}); } catch (er) {} fin(); });
   });

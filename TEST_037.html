@@ -487,7 +487,7 @@ function attente4(txt) {
     <div class="res ko" id="codeMsg" hidden style="background:#fde8e6;color:#b42318;margin-top:10px;max-width:300px;margin-left:auto;margin-right:auto;">Code incorrect.</div>
   </div>
 
-  <div id="codeCredit">By Domstoolbox pour La Joliverie<br><small>Version du 14/12/2026 - 21h45</small></div>
+  <div id="codeCredit">By Domstoolbox pour La Joliverie<br><small>Version du 15/12/2026 - 01h45</small></div>
 
   <div id="idwarning" hidden>
     <div id="idStep"></div>
@@ -4577,7 +4577,7 @@ function pfMeteo(C, nom, prenom, classe) {
 // Message personnel de l'enseignant : en grand, l'élève confirme « J'ai bien pris connaissance de ce message. » (compté dans le tableau de bord)
 function pfMessage(C, texte, nom, prenom, classe) {
   return new Promise(fin => {
-    C.idShow('message', `<div class="pfmsg"><div class="pfmsgT">✉️ Message de ton professeur</div><div class="pfmsgX">${C.idEsc(texte)}</div><button type="button" class="pfmsgB" id="pfmsgOk">J’ai bien pris connaissance de ce message.</button></div>`);
+    C.idShow('message', `<div class="pfmsg"><div class="pfmsgX">${C.idEsc(texte)}</div><button type="button" class="pfmsgB" id="pfmsgOk">J’ai bien pris connaissance de ce message.</button></div>`);
     const b = document.getElementById('pfmsgOk'); try { b.focus(); } catch (e) {}
     b.addEventListener('click', e => { e.stopPropagation(); try { C.idCall({ action: 'msgLu', code: C.IDENT.code, nom, prenom, classe }).catch(() => {}); } catch (er) {} fin(); });
   });
