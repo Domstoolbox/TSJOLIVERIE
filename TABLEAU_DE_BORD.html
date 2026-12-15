@@ -2387,7 +2387,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '15/12/2026 - 13h50';
+const VERSION_PAGE = '15/12/2026 - 14h00';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
@@ -3924,6 +3924,8 @@ h2{font:900 9.5pt/1 Inter,Arial;letter-spacing:.14em;text-transform:uppercase;co
 .ept td.es{font-size:7.2pt;color:#64748b;font-variant-numeric:tabular-nums}.ept td.es u{text-decoration:none;font-weight:900;color:#0f172a;border-bottom:.35mm solid #0f172a}
 .ept td.cl{font-weight:700;color:#475569;font-variant-numeric:tabular-nums}
 .ept td.qd{font-size:7.4pt;font-weight:700;color:#334155;font-variant-numeric:tabular-nums}
+.ept td.es .ret{font:800 5.8pt/1 Inter,Arial;letter-spacing:.04em;text-transform:uppercase;color:#1e3a8a;background:#dbeafe;border-radius:1mm;padding:.5mm 1mm;margin-left:.8mm}.ept td.es sup{font-size:.7em}
+.ept tr.nr td{color:#94a3b8}.ept tr.nr .nt2 b{color:#94a3b8!important}.ept tr.nr .bar i{opacity:.4}.ept tr.nr .ty{opacity:.55}
 .ept tr.sb td{height:5.2mm;background:#1e3a8a;color:#fff;font:800 7pt/1 Inter,Arial;letter-spacing:.08em;text-transform:uppercase;border:0}
 .ept tr.sb td span{float:right;font-weight:600;letter-spacing:.02em;text-transform:none;opacity:.85}
 .ty{display:inline-block;width:100%;text-align:center;color:#fff;font:800 5.8pt/1 Inter,Arial;letter-spacing:.05em;text-transform:uppercase;padding:.9mm 0;border-radius:1mm}
@@ -3956,10 +3958,17 @@ function ficheHTML(c, e, photo, N, moyCl, rec, O, A, sem) {
   const [a1] = semBornes('S1'), [a2] = semBornes('S2');
   const semDe = ms => ms >= a2 ? 'S2' : 'S1';
   // Tableau des épreuves : une ligne par épreuve, colonnes fixes ; deux tableaux côte à côte s'il y en a beaucoup
+  // une ligne par passage : un test fait deux fois donne deux lignes ; le passage retenu est marqué
+  const retIdx = m => { const L = m.L; if (m.mn || m.regle === 'moyenne' || !L.length) return -1;
+    const ix = L.map((y, i) => Math.abs(y.v - m.v) < .05 ? i : -1).filter(i => i >= 0); return ix.length ? (m.regle === 'derniere' ? ix[ix.length - 1] : ix[0]) : -1; };
+  const passages = [];
+  mine.forEach(m => { const iR = retIdx(m), L = m.L.length ? m.L : [{ v: m.v, d: '', ms: m.ms }];
+    L.forEach((y, i) => passages.push({ t: m.t, v: y.v, d: y.d, ms: y.ms || m.ms, q: y.q, du: y.du, cl: m.cl, i, n: L.length, ret: i === iR, mn: false }));
+    if (m.mn) passages.push({ t: m.t, v: m.v, d: L[L.length - 1].d, ms: (L[L.length - 1].ms || m.ms) + 1, cl: m.cl, i: -1, n: L.length, ret: true, mn: true }); });
   const items = [];
   ['S1', 'S2'].forEach(s => {
-    const L = mine.filter(m => semDe(m.ms) === s).sort((p, q) => q.ms - p.ms); if (!L.length) return;
-    items.push({ sb: s, n: L.length }); L.forEach(m => items.push(m));
+    const L = passages.filter(m => semDe(m.ms) === s).sort((p, q) => q.ms - p.ms); if (!L.length) return;
+    items.push({ sb: s, n: new Set(L.map(m => m.t)).size }); L.forEach(m => items.push(m));
   });
   const deux = false;   // toujours un seul tableau lisible : la fiche continue sur une 2e page si besoin
   const essais = m => { const L = m.L; if (L.length < 2) return '';
@@ -3968,17 +3977,16 @@ function ficheHTML(c, e, photo, N, moyCl, rec, O, A, sem) {
     return L.length <= 3 ? V.join(' → ') : `${L.length} essais · ${V[iR] || f(m.v)}`; };
   const semLib = (sb, n, suite) => `<tr class="sb"><td colspan="${deux ? 4 : 8}">${sb === 'S1' ? 'Semestre 1 · sept. → janv.' : 'Semestre 2 · févr. → juil.'}${suite ? ' (suite)' : ''}<span>${n} épreuve${n > 1 ? 's' : ''}</span></td></tr>`;
   const note = m => `<div class="nt2"><div class="bar"><i style="width:${Math.max(2, Math.min(100, m.v * 5))}%;background:${col(m.v)}"></i>${m.cl != null ? `<u style="left:${Math.min(100, m.cl * 5)}%"></u>` : ''}</div><b style="color:${col(m.v)}">${f(m.v)}</b></div>`;
-  const ligne = (m, z) => { const [ty, tc] = ficheType(m.t), L = m.L, d = L.length ? L[L.length - 1].d : '', th = thmDe(m.t);
-    return deux
-      ? `<tr${z ? ' class="z"' : ''}><td class="dt">${esc(d)}</td><td class="ep"><span class="ty" style="background:${tc};width:auto;padding:.8mm 1.1mm;margin-right:1.2mm">${ty === 'Google Test' ? 'G' : ty === 'Certificat' ? 'C' : ty === 'DS' ? 'DS' : 'T'}</span><b>${esc(m.t)}</b>${L.length > 1 ? ` <span style="color:#64748b;font-size:6.4pt">×${L.length}</span>` : ''}${th ? `<span class="th">${esc(th)}</span>` : ''}</td><td>${note(m)}</td><td class="cl n">${f(m.cl)}</td></tr>`
-      : `<tr${z ? ' class="z"' : ''}><td class="dt">${esc(d)}</td><td class="c"><span class="ty" style="background:${tc}">${ty}</span></td><td class="ep"><b>${esc(m.t)}</b>${th ? `<span class="th">${esc(th)}</span>` : ''}</td><td class="es">${essais(m)}</td>${qd(m)}<td>${note(m)}</td><td class="cl n">${f(m.cl)}</td></tr>`; };
+  const ligne = (m, z) => { const [ty, tc] = ficheType(m.t), th = thmDe(m.t), cls = [z ? 'z' : '', m.n > 1 && !m.ret ? 'nr' : ''].filter(Boolean).join(' ');
+    const ess = m.mn ? '<span class="ret">note changée</span>' : m.n > 1 ? `${m.ret ? '<u>' : ''}${m.i + 1}<sup>${m.i ? 'e' : 'er'}</sup> essai${m.ret ? '</u>' : ''}` : '';
+    return `<tr${cls ? ` class="${cls}"` : ''}><td class="dt">${esc(m.d || '')}</td><td class="c"><span class="ty" style="background:${tc}">${ty}</span></td><td class="ep"><b>${esc(m.t)}</b>${th ? `<span class="th">${esc(th)}</span>` : ''}</td><td class="es">${ess}</td>${qd(m)}<td>${note(m)}</td><td class="cl n">${f(m.cl)}</td></tr>`; };
   function qd(m) {   // tests seulement : questions et temps passé de l'essai retenu
     const ty = ficheType(m.t)[0]; if (ty !== 'Test' && ty !== 'Google Test') return '<td></td><td></td>';
-    const e = m.L.find(y => y.ms === m.ms) || m.L[m.L.length - 1] || {};
-    return `<td class="qd n">${e.q ? e.q : '—'}</td><td class="qd n">${dureeTxt(e.du)}</td>`; }
+    if (m.mn) return '<td></td><td></td>';
+    return `<td class="qd n">${m.q ? m.q : '—'}</td><td class="qd n">${dureeTxt(m.du)}</td>`; }
   const table = (L, suite) => { let z = false, cur = suite;
     const tete = deux ? '<colgroup><col style="width:11.5mm"><col><col style="width:26mm"><col style="width:8.5mm"></colgroup><thead><tr><th>Date</th><th>Épreuve</th><th class="n">Note /20</th><th class="n">Cl.</th></tr></thead>'
-      : '<colgroup><col style="width:13mm"><col style="width:21mm"><col><col style="width:22mm"><col style="width:15mm"><col style="width:14mm"><col style="width:36mm"><col style="width:13mm"></colgroup><thead><tr><th>Date</th><th class="c">Type</th><th>Épreuve · thématique</th><th>Essais</th><th class="n">Questions</th><th class="n">Durée</th><th class="n">Note retenue /20</th><th class="n">Classe</th></tr></thead>';
+      : '<colgroup><col style="width:13mm"><col style="width:21mm"><col><col style="width:22mm"><col style="width:15mm"><col style="width:14mm"><col style="width:36mm"><col style="width:13mm"></colgroup><thead><tr><th>Date</th><th class="c">Type</th><th>Épreuve · thématique</th><th>Essai</th><th class="n">Questions</th><th class="n">Durée</th><th class="n">Note /20</th><th class="n">Classe</th></tr></thead>';
     let b = '';
     L.forEach((it, i) => { if (it.sb) { b += semLib(it.sb, it.n); z = false; return; }
       if (i === 0 && cur) b += semLib(cur.sb, cur.n, true);
@@ -3999,7 +4007,7 @@ function ficheHTML(c, e, photo, N, moyCl, rec, O, A, sem) {
 <div class="fid"><div class="m">Physique-chimie · <span>Lycée La Joliverie</span> · ${an}-${an + 1}</div><div class="e">${esc(ec.nom)}<small>${esc(ec.prenom)} · ${esc(c.nom)}</small></div></div>
 ${vie}
 <h2>Toutes les épreuves <small>· ${mine.length} au total</small></h2>
-${mine.length ? `<div class="${cls}">${rows}</div><div class="lg">Barre : note retenue sur 20 (vert ≥ 14, orange ≥ 10, rouge &lt; 10) <u></u> moyenne de la classe.${deux ? ' T : test · DS · G : Google Test · C : certificat · ×n : nombre d’essais.' : ' Essais : la note retenue est soulignée.'}</div>` : '<div class="vide">Aucune épreuve enregistrée pour l’instant.</div>'}
+${mine.length ? `<div class="${cls}">${rows}</div><div class="lg">Barre : note retenue sur 20 (vert ≥ 14, orange ≥ 10, rouge &lt; 10) <u></u> moyenne de la classe.${deux ? ' T : test · DS · G : Google Test · C : certificat · ×n : nombre d’essais.' : ' Test fait plusieurs fois : une ligne par essai, l’essai retenu est souligné.'}</div>` : '<div class="vide">Aucune épreuve enregistrée pour l’instant.</div>'}
 ${ap ? `<div class="ap"><div class="aph"><b>Appréciation provisoire</b><span>${sem === 'S1' ? 'Semestre 1' : 'Semestre 2'} · semestre en cours</span></div><p>${esc(ap)}</p><div class="apn">Provisoire : elle peut encore évoluer d’ici le conseil de classe.</div></div>` : ''}
 <div class="foot"><span>Données du tableau de bord Domstoolbox · ${esc(ec.prenom)} ${esc(ec.nom)} · ${esc(c.nom)}</span><span>Imprimé le ${new Date().toLocaleDateString('fr-FR')}<b class="pg"></b></span></div>
 </div></div>`;
