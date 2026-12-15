@@ -2191,18 +2191,14 @@ async function outilMsgClasse() {
   const etat = !av.length ? '' : `<div class="msgEt on"><b>Message en cours chez ${av.length} élève${av.length > 1 ? 's' : ''} sur ${L.length}</b>${textes.length > 1 ? ' · messages différents' : ''} · lu par ${lu.length}
     ${lu.length ? `<ul><li><b>Lu :</b> ${lu.map(nm).join(', ')}</li>${pasLu.length ? `<li><b>Pas encore lu :</b> ${pasLu.map(nm).join(', ')}</li>` : ''}</ul>` : ''}</div>`;
   const w = fenetre('msgOv', '✉️ Message à toute la classe ' + esc(c.nom), `${etat}
-    <p class="msgAide">Chaque élève de la classe le voit en grand au début de ses tests, certificats et DS, juste après son identification, et le ferme avec « J’ai bien pris connaissance de ce message. ». Il remplace les messages en cours.</p>
+    <p class="msgAide">Chaque élève de la classe le voit en grand au début de ses tests, certificats et DS, juste après son identification, et le ferme avec « J’ai bien pris connaissance de ce message. ». Si l’élève a aussi un message personnel, les deux s’affichent ensemble : celui de la classe d’abord. Un nouveau message de classe remplace l’ancien.</p>
     <textarea id="msgTx" rows="6" maxlength="3000" placeholder="Ton message…">${esc(commun ? commun.texte : '')}</textarea>
     <div class="msgOpt"><label>Nombre d’affichages <input type="number" id="msgMax" min="1" max="99" placeholder="illimité" value="${commun && commun.max ? commun.max : ''}"></label><label>Jusqu’au <input type="date" id="msgJq" value="${commun ? iso(commun.jusqua) : ''}"></label></div>
     <div class="apc">${av.length ? '<button type="button" class="go" data-m="sup" style="background:#b91c1c">Supprimer pour toute la classe</button>' : ''}<span class="grow"></span><button type="button" class="go" data-m="ok">Envoyer à toute la classe</button></div>`, 'msgw');
   w.addEventListener('click', async e => {
     const b = e.target.closest('[data-m]'); if (!b) return;
     if (b.dataset.m === 'ok' && !$('msgTx').value.trim()) { $('msgTx').focus(); return; }
-    if (b.dataset.m === 'sup' && !(await confirmer('Supprimer le message de tous les élèves de la ' + c.nom + ' (messages personnels compris) ?'))) return;
-    const freq = {}; av.forEach(x => { freq[x.message.texte] = (freq[x.message.texte] || 0) + 1; });
-    const deClasse = Object.keys(freq).find(t => freq[t] > 1 && freq[t] === Math.max(...Object.values(freq)));   // le message de classe déjà en cours
-    const autres = av.filter(x => x.message.texte !== $('msgTx').value.trim() && x.message.texte !== deClasse);   // messages personnels
-    if (b.dataset.m === 'ok' && autres.length && !(await confirmer('Ce message remplacera les messages personnels en cours de ' + autres.length + ' élève' + (autres.length > 1 ? 's' : '') + '.', autres.map(x => x.prenom + ' ' + String(x.nom).toUpperCase())))) return;
+    if (b.dataset.m === 'sup' && !(await confirmer('Supprimer le message de la ' + c.nom + ' ? Les messages personnels ne sont pas touchés.'))) return;
     b.disabled = true;
     const jq = $('msgJq').value, r = await call('msgClasse', b.dataset.m === 'sup' ? { classe: c.nom, eleves: E, mode: 'sup' } : { classe: c.nom, eleves: E, mode: 'ecrire', texte: $('msgTx').value, max: $('msgMax').value, jusqua: jq ? jq.split('-').reverse().join('/') : '' });
     b.disabled = false;
@@ -2352,7 +2348,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '15/12/2026 - 01h25';
+const VERSION_PAGE = '15/12/2026 - 01h40';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
