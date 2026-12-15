@@ -1050,7 +1050,7 @@ function setSync(cls, txt) { $('sync').className = 'sync ' + cls; if (txt !== un
 let SEQ = 0, DERNIERE_MODIF = 0, MODIFS_EN_COURS = 0;
 // Encart d'attente (même style que les tests) pour les opérations que le professeur attend ; jamais pour l'actualisation automatique ni l'appel
 // Seulement les opérations longues qu'on attend vraiment (ouvrir le relevé, chercher les copies, enregistrer les classes, remise à zéro) ; jamais pour un clic rapide (statut d'un élève, suppression d'une ligne…)
-const ATT_TXT = { connexions: 'Chargement de l’historique…', carnet: 'Chargement du relevé de notes…', recherche: 'Recherche des copies…', classes: 'Enregistrement des classes…', raz: 'Remise à zéro…', donneesLire: 'Chargement…', recapAppels: 'Chargement des absences…' };
+const ATT_TXT = { connexions: 'Chargement de l’historique…', carnet: 'Chargement du relevé de notes…', recherche: 'Recherche des copies…', classes: 'Enregistrement des classes…', raz: 'Remise à zéro…', donneesLire: 'Chargement…', recapAppels: 'Chargement des absences…', msgLire: 'Ouverture du message…', msgEcrire: 'Enregistrement du message…', msgSuppr: 'Suppression du message…', msgClasse: 'Message de la classe…' };
 async function call(action, extra) {
   const attT = extra && extra.sansAttente ? '' : ATT_TXT[action] || (action === 'admin' && !S ? 'Connexion…' : '');
   let attEl = null; const attTm = attT ? setTimeout(() => { attEl = document.createElement('div'); attEl.id = 'att4'; attEl.innerHTML = '<div></div>'; attEl.firstChild.textContent = attT; document.body.appendChild(attEl); }, 300) : 0;
@@ -2154,7 +2154,7 @@ $('swDepot').onclick = async () => {
 let FI_MSG = null;
 async function fiMsgEtat() {
   const el = FI_EL, pt = document.querySelector('#fiMsg .fimsgpt'); pt.hidden = true; FI_MSG = null;
-  const o = await call('msgLire', el); if (FI_EL !== el || !o || !o.ok) return;
+  const o = await call('msgLire', { ...el, sansAttente: 1 }); if (FI_EL !== el || !o || !o.ok) return;   // en arrière-plan : pas de roue d'attente
   FI_MSG = o.message; pt.hidden = !(FI_MSG && FI_MSG.actif);
 }
 $('fiMsg').onclick = async () => {
@@ -2175,7 +2175,7 @@ $('fiMsg').onclick = async () => {
       : await call('msgEcrire', { ...el, texte: $('msgTx').value, max: $('msgMax').value, jusqua: jq ? jq.split('-').reverse().join('/') : '' });
     b.disabled = false;
     if (!r || !r.ok) { toast('Non enregistré : Google ne répond pas'); return; }
-    toast(b.dataset.m === 'sup' ? 'Message supprimé' : 'Message enregistré'); w.remove(); fiMsgEtat();
+    toast(b.dataset.m === 'sup' ? 'Message supprimé' : 'Message prêt : il s’affichera au début de la prochaine épreuve de ' + el.prenom); w.remove(); fiMsgEtat();
   });
   setTimeout(() => $('msgTx').focus(), 50);
 };
@@ -2203,7 +2203,7 @@ async function outilMsgClasse() {
     const jq = $('msgJq').value, r = await call('msgClasse', b.dataset.m === 'sup' ? { classe: c.nom, eleves: E, mode: 'sup' } : { classe: c.nom, eleves: E, mode: 'ecrire', texte: $('msgTx').value, max: $('msgMax').value, jusqua: jq ? jq.split('-').reverse().join('/') : '' });
     b.disabled = false;
     if (!r || !r.ok) { toast('Non enregistré : Google ne répond pas'); return; }
-    toast(b.dataset.m === 'sup' ? 'Message supprimé pour la classe' : 'Message envoyé à ' + r.n + ' élève' + (r.n > 1 ? 's' : '')); w.remove();
+    toast(b.dataset.m === 'sup' ? 'Message de la classe supprimé' : 'Message prêt : il s’affichera au début de la prochaine épreuve de chaque élève de la ' + c.nom); w.remove();
   });
   setTimeout(() => $('msgTx').focus(), 50);
 }
@@ -2348,7 +2348,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '15/12/2026 - 01h40';
+const VERSION_PAGE = '15/12/2026 - 01h35';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
