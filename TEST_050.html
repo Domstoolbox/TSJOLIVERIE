@@ -492,7 +492,7 @@ function attente4(txt) {
     <div class="res ko" id="codeMsg" hidden style="background:#fde8e6;color:#b42318;margin-top:10px;max-width:300px;margin-left:auto;margin-right:auto;">Code incorrect.</div>
   </div>
 
-  <div id="codeCredit">By Domstoolbox pour La Joliverie<br><small>Version du 15/12/2026 - 01h45</small></div>
+  <div id="codeCredit">By Domstoolbox pour La Joliverie<br><small>Version du 15/12/2026 - 15h50</small></div>
 
   <div id="idwarning" hidden>
     <div id="idStep"></div>
@@ -2838,7 +2838,7 @@ function pdfRichLine(doc, line, x, y) {
 }
 
 function cl(s) {
-  s = String(s).split('<sup>').join('^').split('</sup>').join('').split('<sub>').join('').split('</sub>').join('').split('≈').join('~').split('⇒').join('=>').split('Δ').join('D').split('η').join('eta').split('−').join('-');
+  s = String(s).split('<sup>').join('^').split('</sup>').join('').split('<sub>').join('').split('</sub>').join('').split('≈').join('~').split('⇒').join('=>').split('Δ').join('D').split('η').join('eta').split('−').join('-').split('œ').join('oe').split('Œ').join('OE');   // œ absent de la police des PDF
   return [...s].filter(c => c.charCodeAt(0) < 256 || '’—–…'.includes(c)).join('');
 }
 
