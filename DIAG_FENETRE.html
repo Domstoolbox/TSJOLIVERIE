@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Diagnostic fenêtre flottante</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;background:#f1f5f9;color:#0f172a}
+header{position:sticky;top:0;z-index:2;background:#1e293b;color:#fff;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+h1{margin:0;font-size:17px}
+.etat{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.etat div{border-radius:10px;padding:8px 4px;text-align:center;font-weight:800;font-size:13px;background:#334155}
+.etat .ok{background:#16a34a}.etat .ko{background:#dc2626}
+.btns{display:flex;gap:6px}
+.btns button{flex:1;border:0;border-radius:10px;padding:10px 6px;font:700 14px inherit;font-family:inherit;background:#3b82f6;color:#fff}
+.btns button.g{background:#64748b}
+.aide{margin:10px 12px;padding:10px 12px;border-radius:12px;background:#fff;border:1px solid #cbd5e1;font-size:14px;line-height:1.45}
+#log{margin:0 12px 40px;padding:0;list-style:none;font:13px/1.35 ui-monospace,Consolas,monospace}
+#log li{padding:5px 8px;border-bottom:1px solid #e2e8f0;background:#fff}
+#log li.r{background:#fee2e2;color:#991b1b;font-weight:700}
+#log li.v{background:#dcfce7;color:#166534}
+#log li b{color:#475569;margin-right:6px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🔎 Diagnostic : que voit la page ?</h1>
+  <div class="etat"><div id="eFocus">Focus ?</div><div id="eVis">Visible ?</div><div id="eFs">Plein écran ?</div></div>
+  <div class="btns"><button id="bFs">Plein écran</button><button id="bCopie" class="g">Copier le journal</button><button id="bVide" class="g">Effacer</button></div>
+</header>
+<div class="aide"><b>Mode d'emploi</b> : ouvrir cette page sur le téléphone de l'élève (même navigateur que pour les tests), toucher une fois la page, passer en plein écran, puis refaire exactement la manœuvre : fenêtre flottante de ChatGPT, taper dedans, capture d'écran… Chaque signal reçu par la page s'inscrit ci-dessous, avec l'heure. Ensuite : « Copier le journal » et me le coller, ou faire une capture.</div>
+<ul id="log"></ul>
+<script>
+const T0 = Date.now(), log = document.getElementById('log');
+const h = () => { const d = new Date(); return d.toLocaleTimeString('fr-FR') + '.' + String(d.getMilliseconds()).padStart(3, '0'); };
+function note(txt, c) { const li = document.createElement('li'); if (c) li.className = c; li.innerHTML = '<b>' + h() + '</b>' + txt.replace(/</g, '&lt;'); log.prepend(li); }
+const etat = () => {
+  const f = document.hasFocus(), v = document.visibilityState === 'visible', fs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+  eFocus.className = f ? 'ok' : 'ko'; eFocus.textContent = f ? 'Focus OUI' : 'Focus NON';
+  eVis.className = v ? 'ok' : 'ko'; eVis.textContent = v ? 'Visible OUI' : 'Visible NON';
+  eFs.className = fs ? 'ok' : 'ko'; eFs.textContent = fs ? 'Plein écran OUI' : 'Plein écran NON';
+};
+note('Navigateur : ' + navigator.userAgent);
+note('Écran ' + screen.width + '×' + screen.height + ' · fenêtre ' + innerWidth + '×' + innerHeight + ' · pointer coarse : ' + matchMedia('(pointer: coarse)').matches);
+// événements de la fenêtre
+['focus', 'blur', 'pagehide', 'pageshow', 'freeze', 'resume', 'orientationchange'].forEach(ev => window.addEventListener(ev, () => note('window ' + ev + ' · focus=' + document.hasFocus(), ev === 'blur' || ev === 'freeze' || ev === 'pagehide' ? 'r' : 'v'), true));
+['visibilitychange', 'fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, () => note('document ' + ev + ' · ' + document.visibilityState + ' · plein écran=' + !!(document.fullscreenElement || document.webkitFullscreenElement), document.visibilityState === 'hidden' || !(document.fullscreenElement || document.webkitFullscreenElement) ? 'r' : 'v')));
+window.addEventListener('resize', () => note('resize ' + innerWidth + '×' + innerHeight + ' (écran ' + screen.width + '×' + screen.height + ')', 'r'));
+if (window.visualViewport) visualViewport.addEventListener('resize', () => note('visualViewport ' + Math.round(visualViewport.width) + '×' + Math.round(visualViewport.height) + ' échelle ' + visualViewport.scale.toFixed(2), 'r'));
+document.addEventListener('focusout', e => note('focusout ' + (e.target.tagName || '')));
+['pointercancel', 'touchcancel'].forEach(ev => document.addEventListener(ev, () => note(ev, 'r'), true));
+document.addEventListener('pointerdown', () => note('touche sur la page · focus=' + document.hasFocus()), true);
+document.addEventListener('copy', () => note('copier', 'r')); document.addEventListener('contextmenu', () => note('menu contextuel', 'r'));
+// changement d'état détecté par sondage (au cas où aucun événement n'arrive)
+let pF = null, pV = null, pW = innerWidth + 'x' + innerHeight, pS = screen.width + 'x' + screen.height, pR = performance.now();
+setInterval(() => {
+  const f = document.hasFocus(), v = document.visibilityState, w = innerWidth + 'x' + innerHeight, s = screen.width + 'x' + screen.height, now = performance.now();
+  if (f !== pF && pF !== null) note('SONDAGE : focus ' + (f ? 'revenu' : 'PERDU'), f ? 'v' : 'r');
+  if (v !== pV && pV !== null) note('SONDAGE : visibilité ' + v, v === 'visible' ? 'v' : 'r');
+  if (w !== pW) note('SONDAGE : fenêtre ' + pW + ' → ' + w, 'r');
+  if (s !== pS) note('SONDAGE : écran ' + pS + ' → ' + s, 'r');
+  if (now - pR > 1500) note('SONDAGE : page gelée ' + Math.round(now - pR) + ' ms', 'r');
+  pF = f; pV = v; pW = w; pS = s; pR = now; etat();
+}, 250);
+// la page est-elle encore dessinée ? (animation ralentie ou arrêtée quand elle est recouverte)
+let fr = 0, fr0 = performance.now(); (function boucle() { fr++; const n = performance.now(); if (n - fr0 >= 2000) { const ips = Math.round(fr * 1000 / (n - fr0)); if (ips < 40) note('images/s : ' + ips, 'r'); fr = 0; fr0 = n; } requestAnimationFrame(boucle); })();
+bFs.onclick = () => { const e = document.documentElement; (e.requestFullscreen || e.webkitRequestFullscreen).call(e).catch(er => note('plein écran refusé : ' + er.message, 'r')); };
+bVide.onclick = () => { log.innerHTML = ''; };
+bCopie.onclick = () => { const t = [...log.children].reverse().map(li => li.textContent).join('\n'); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => note('journal copié', 'v')).catch(() => note('copie impossible : faites une capture', 'r')); };
+etat();
+</script>
+</body>
+</html>
