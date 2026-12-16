@@ -4098,7 +4098,8 @@ window.pfDepot = suite => {
       } else document.body.appendChild(pill);
       DERN = Date.now(); appel('chronoDebut', { debut: T0, duree: m }).then(bonus);
     }
-    if (fini()) { clearInterval(IV); if (pill) pill.remove(); if (!fait) try { localStorage.removeItem(KEY); localStorage.removeItem(KEY + '|mi'); } catch (e) {} return; }
+    if (fini()) { clearInterval(IV); if (pill) pill.remove(); if (T0) { let k = 0; const fin = () => appel('chronoFin').then(o => { if (!(o && o.ok) && ++k < 240) setTimeout(fin, 5000); }); fin(); }   // épreuve envoyée (dès qu'Internet revient) : un nouveau passage le même jour aura tout son temps
+      if (!fait) try { localStorage.removeItem(KEY); localStorage.removeItem(KEY + '|mi'); } catch (e) {} return; }
     if (Date.now() - DERN > 20000) { DERN = Date.now(); appel('chronoLire').then(bonus); }
     const r = Math.max(0, Math.ceil((window.PF_FIN - Date.now()) / 1000));
     pill.textContent = Math.floor(r / 60) + ':' + String(r % 60).padStart(2, '0');
