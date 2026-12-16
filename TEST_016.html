@@ -496,7 +496,7 @@ function attente4(txt) {
     <div class="res ko" id="codeMsg" hidden style="background:#fde8e6;color:#b42318;margin-top:10px;max-width:300px;margin-left:auto;margin-right:auto;">Code incorrect.</div>
   </div>
 
-  <div id="codeCredit">By Domstoolbox pour La Joliverie<br><small>Version du 16/12/2026 - 11h05</small></div>
+  <div id="codeCredit">By Domstoolbox pour La Joliverie<br><small>Version du 16/12/2026 - 13h45</small></div>
 
   <div id="idwarning" hidden>
     <div id="idStep"></div>
@@ -3839,6 +3839,9 @@ function generatePDF() {
 #pfAv .pfav-i{margin:0;font-size:clamp(1.1rem,3vw,1.5rem);font-weight:800}
 #pfAv .pfav-n{margin:0;max-width:720px;font-size:clamp(.95rem,2.4vw,1.15rem);background:rgba(0,0,0,.18);border-radius:12px;padding:10px 16px}
 #pfAv button{margin-top:10px;border:0;border-radius:14px;background:#fff;color:#b91c1c;font:800 clamp(1.1rem,3vw,1.4rem) system-ui,sans-serif;padding:16px 36px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#pfAv .pfrc-d{display:flex;gap:8px}#pfAv .pfrc-d span{width:44px;height:56px;border-radius:12px;background:#fff;color:#0f172a;font:800 30px system-ui,sans-serif;display:flex;align-items:center;justify-content:center}
+#pfAv .pfrc-k{display:grid;grid-template-columns:repeat(3,76px);gap:8px}#pfAv .pfrc-k button{margin:0;padding:0;height:56px;border-radius:14px;background:rgba(255,255,255,.2);color:#fff;font:800 26px system-ui,sans-serif;box-shadow:none}#pfAv .pfrc-k button.ok{background:#16a34a}
+#pfAv button.pfrc-c{margin:0;padding:9px 16px;background:none;border:1.5px solid rgba(255,255,255,.65);color:#fff;font:700 14px system-ui,sans-serif;box-shadow:none}
 #pfAv .pfav-m{min-height:1.3em;margin:0;font-weight:800;color:#fde68a!important}
 </style>
 <style>
@@ -3921,6 +3924,41 @@ window.pfFraudeSet = v => { v = parseInt(v, 10); if (v >= 0 && v <= 5) { window.
 window.pfMax = () => { if (window.PF_MAX == null) { let v = null; try { v = localStorage.getItem('pf_fraude'); } catch (e) {} window.PF_MAX = v !== null && /^[0-5]$/.test(v) ? +v : 3; } return window.PF_MAX; };
 window.pfAlertes = window.pfAlertes || [];
 window.pfAlertesTxt = () => (window.pfAlertes || []).map(a => a.r + (a.h ? ' (' + a.h + ')' : '')).join(' ; ');
+// Relance avec un code (tests et DS) : petit papier à 6 chiffres à usage unique, déblocage depuis « En direct », ou carte enseignant (si pas de réseau)
+window.pfRelanceCode = (o, fin) => {
+  const qui = (typeof IDENT !== 'undefined' && IDENT.who) ? IDENT.who : null, NOMT = typeof ID_TEST !== 'undefined' ? ID_TEST : window.ID_TEST || '';
+  const call = (action, plus) => (typeof idCall === 'function' && qui && navigator.onLine) ? idCall(Object.assign({ action, code: IDENT.code, test: NOMT, classe: qui.classe, nom: qui.nom, prenom: qui.prenom }, plus || {})).catch(() => null) : Promise.resolve(null);
+  const t0 = Date.now(); let saisie = '', essais = 0, finie = false, sond = 0;
+  o.innerHTML = `<h1>🔑 Code de relance</h1><p class="pfav-i">Va voir ton professeur : il te donnera un petit papier avec un code à 6 chiffres.</p><div class="pfrc-d"></div>
+    <div class="pfrc-k">${['1', '2', '3', '4', '5', '6', '7', '8', '9'].map(k => `<button type="button" data-k="${k}">${k}</button>`).join('')}<button type="button" data-k="del">⌫</button><button type="button" data-k="0">0</button><button type="button" data-k="ok" class="ok">OK</button></div>
+    <p class="pfav-m"></p><button type="button" class="pfrc-c">🪪 Carte enseignant</button>`;
+  const D = o.querySelector('.pfrc-d'), M = o.querySelector('.pfav-m');
+  const aff = () => { D.innerHTML = [0, 1, 2, 3, 4, 5].map(i => `<span>${saisie[i] || ''}</span>`).join(''); };
+  const clav = e => { if (finie || !document.body.contains(o) || document.getElementById('pfScan') || document.getElementById('pfMdp')) return;
+    if (/^[0-9]$/.test(e.key)) { e.preventDefault(); touche(e.key); } else if (e.key === 'Backspace') { e.preventDefault(); touche('del'); } else if (e.key === 'Enter') { e.preventDefault(); touche('ok'); } };
+  const reussi = comment => {
+    if (finie) return; finie = true; clearInterval(sond); removeEventListener('keydown', clav, true);
+    try { if (typeof window.idActivite === 'function') window.idActivite('relance', { raison: new Date().toLocaleTimeString('fr-FR').slice(0, 5) + ' ' + comment }); } catch (e) {}
+    o.innerHTML = '<h1>✅ Relance autorisée</h1><p class="pfav-i">Appuie sur le bouton pour reprendre là où tu en étais.</p><button type="button" class="pfrc-go">Reprendre</button><p class="pfav-m"></p>';
+    o.querySelector('.pfrc-go').onclick = () => { const m = fin(); if (m && document.body.contains(o)) o.querySelector('.pfav-m').textContent = m; };
+    try { o.querySelector('.pfrc-go').focus(); } catch (e) {}
+  };
+  const valider = async () => {
+    if (saisie.length !== 6 || finie) return;
+    if (essais >= 5) { M.textContent = 'Trop d’essais : appelle ton professeur.'; saisie = ''; aff(); return; }
+    const c = saisie; saisie = ''; aff(); M.textContent = 'Vérification…';
+    const r = await call('relanceUtiliser', { saisie: c });
+    if (r && r.ok) { reussi('relancé avec un code de relance'); return; }
+    if (!r) { M.textContent = 'Pas de réseau : demande à ton professeur de passer sa carte.'; return; }
+    essais++; M.textContent = r.err === 'deja' ? 'Ce code a déjà servi.' : essais >= 5 ? 'Trop d’essais : appelle ton professeur.' : 'Code incorrect.';
+  };
+  const touche = k => { if (finie) return; if (k === 'ok') { valider(); return; } if (k === 'del') saisie = saisie.slice(0, -1); else if (saisie.length < 6) saisie += k; M.textContent = ''; aff(); if (saisie.length === 6) valider(); };
+  addEventListener('keydown', clav, true);
+  o.querySelector('.pfrc-k').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) { b.blur(); touche(b.dataset.k); } });
+  o.querySelector('.pfrc-c').onclick = () => { if (window.pfProfSeul) window.pfProfSeul(() => reussi('débloqué avec la carte enseignant')); };
+  sond = setInterval(async () => { if (finie || !document.body.contains(o)) { clearInterval(sond); return; } const r = await call('relanceLire', { depuis: t0 }); if (r && r.debloque) reussi('débloqué depuis le tableau de bord'); }, 4000);
+  aff();
+};
 window.pfAvert = (raison, relancer) => {
   const L = window.pfAlertes, M = window.pfMax();
   if (L.filter(a => !a.av).length >= M || typeof relancer !== 'function') return false;   // av : alertes d'avant une reprise (DS 001), notées mais non comptées
@@ -3941,9 +3979,9 @@ window.pfAvert = (raison, relancer) => {
     <button type="button">Relancer ${quoi}</button><p class="pfav-m"></p>`;
   o.querySelector('.pfav-r').textContent = String(raison || '');
   o.querySelector('button').onclick = () => {
-    let m = ''; try { m = relancer() || ''; } catch (e) {}
-    if (m) { o.querySelector('.pfav-m').textContent = m; return; }
-    o.remove();
+    const fin = () => { let m = ''; try { m = relancer() || ''; } catch (e) {} if (!m) o.remove(); return m; };
+    if (quoi !== 'le certificat' && window.pfRelanceCode) { window.pfRelanceCode(o, fin); return; }   // tests et DS : il faut un code de relance
+    const m = fin(); if (m) o.querySelector('.pfav-m').textContent = m;
   };
   document.body.appendChild(o);
   try { o.querySelector('button').focus(); } catch (e) {}
@@ -3970,10 +4008,12 @@ window.pfAvert = (raison, relancer) => {
   const journal = (type, detail) => { try { idCall({ action: 'journalProf', type, detail: detail || '', jeton, appareil: APP, test: NOM }).catch(() => {}); } catch (e) {} };   // vu sur le tableau de bord
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const stop = () => { if (cam) { clearTimeout(cam.t); try { cam.s.getTracks().forEach(t => t.stop()); } catch (e) {} cam = null; } const o = document.getElementById('pfScan'); if (o) o.remove(); };
+  let apresProf = null;   // relance après une alerte : la carte (ou le mot de passe) débloque l'élève au lieu d'ouvrir l'espace enseignant
+  window.pfProfSeul = cb => { apresProf = cb; ouvrirScan(); };
   XS.forEach(X => X.addEventListener('click', ouvrirScan));
   async function ouvrirScan(e) {
-    if (e) e.stopPropagation(); if (TYPE === 'test' && codeValidated) return; if (document.getElementById('pfScan') || document.getElementById('pfOv')) return;
-    const o = document.createElement('div'); o.id = 'pfScan'; o.innerHTML = '<video playsinline muted></video><button type="button" class="pfkpb">⌨ Saisir le code</button><button type="button" class="pfsw" title="Changer de caméra" aria-label="Changer de caméra" hidden style="position:absolute;top:14px;right:14px;z-index:3;width:46px;height:46px;border-radius:50%;border:none;background:#fff;color:#1f2937;font-size:22px;line-height:1;cursor:pointer">⟲</button>';
+    if (e) e.stopPropagation(); if (TYPE === 'test' && codeValidated && !apresProf) return; if (document.getElementById('pfScan') || document.getElementById('pfOv')) return;
+    const o = document.createElement('div'); o.id = 'pfScan'; if (apresProf) o.style.zIndex = '2147483600'; o.innerHTML = '<video playsinline muted></video><button type="button" class="pfkpb">⌨ Saisir le code</button><button type="button" class="pfsw" title="Changer de caméra" aria-label="Changer de caméra" hidden style="position:absolute;top:14px;right:14px;z-index:3;width:46px;height:46px;border-radius:50%;border:none;background:#fff;color:#1f2937;font-size:22px;line-height:1;cursor:pointer">⟲</button>';
     o.querySelector('.pfsw').addEventListener('click', ev => { ev.stopPropagation(); if (window.CAMSEL) CAMSEL.suivant = true; stop(); ouvrirScan(); });   // webcam suivante
     o.querySelector('.pfkpb').addEventListener('click', ev => { ev.stopPropagation(); stop(); mdpProf(); });   // même pavé de 9 touches que le tableau de bord
     let nb = 0, tm = 0;   // 3 clics (ou 3 tapes) rapides sur le scanner : mot de passe du tableau de bord à la place de la carte
@@ -3991,7 +4031,7 @@ window.pfAvert = (raison, relancer) => {
         if (v.videoWidth) {
           const k = Math.min(1, 640 / v.videoWidth); cv.width = v.videoWidth * k | 0; cv.height = v.videoHeight * k | 0; g.drawImage(v, 0, 0, cv.width, cv.height);
           const q = jsQR(g.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height, { inversionAttempts: 'attemptBoth' }), t = q && String(q.data).trim();
-          if (t) { stop(); if (sha256hex(t) === CARTE_H) { jeton = t.split(':').pop(); bip(); journal('ouverture'); panneau(); } else journal('echec', 'QR code inconnu'); return; }
+          if (t) { stop(); if (sha256hex(t) === CARTE_H) { jeton = t.split(':').pop(); bip(); if (apresProf) { const f = apresProf; apresProf = null; journal('ouverture', 'relance'); f(); return; } journal('ouverture'); panneau(); } else journal('echec', 'QR code inconnu'); return; }
         }
         cam.t = setTimeout(boucle, 120);
       };
@@ -4003,7 +4043,7 @@ window.pfAvert = (raison, relancer) => {
   }
   function mdpProf() {   // pavé à 9 symboles du tableau de bord : rien ne montre ce qui est tapé ; le clavier de l'ordinateur marche aussi
     if (document.getElementById('pfMdp') || document.getElementById('pfOv')) return;
-    const m = document.createElement('div'); m.id = 'pfMdp'; let saisie = '';
+    const m = document.createElement('div'); m.id = 'pfMdp'; let saisie = ''; if (apresProf) m.style.zIndex = '2147483600';
     m.innerHTML = '<div class="pfkw"><b>🔒 Code du tableau de bord</b><div class="pfkp">' + ['#', '{', '[', '|', '@', ']', '}', '¤', '%'].map(k => '<button type="button" data-k="' + k + '">' + k + '</button>').join('') + '<button type="button" class="ok">OK</button></div><p></p><button type="button" class="pfcarte">📷 Scanner ma carte</button></div>';
     document.body.appendChild(m);
     const w = m.querySelector('.pfkw'), msg = m.querySelector('p'), ok = m.querySelector('.ok');
@@ -4013,7 +4053,7 @@ window.pfAvert = (raison, relancer) => {
       const v = saisie; saisie = ''; if (!v || ok.disabled) return; ok.disabled = true; msg.textContent = '';
       let r = null; try { r = await (window.attenteReelle ? window.attenteReelle('Vérification du code…', idCall({ action: 'jetonProf', mdp: v })) : idCall({ action: 'jetonProf', mdp: v })); } catch (e) {}
       ok.disabled = false;
-      if (r && r.ok && r.jeton) { jeton = r.jeton; fermer(); journal('ouverture', 'code'); panneau(); return; }
+      if (r && r.ok && r.jeton) { jeton = r.jeton; fermer(); if (apresProf) { const f = apresProf; apresProf = null; journal('ouverture', 'relance'); f(); return; } journal('ouverture', 'code'); panneau(); return; }
       non(r && r.err === 'mdp' ? 'Code incorrect' : 'Tableau de bord injoignable'); if (r && r.err === 'mdp') journal('echec', 'code');
     };
     const clav = e => { if (!document.body.contains(m) || e.ctrlKey || e.metaKey) return; if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); fermer(); return; }

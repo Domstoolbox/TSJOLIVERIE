@@ -454,7 +454,7 @@ body.cardg::before{content:"";position:fixed;inset:0;z-index:900;background:rgba
 /* Détail des alertes d'un élève (clic sur ⚠️ dans « En direct ») */
 .lval{cursor:pointer}.lvn{cursor:pointer}.lvn:hover{text-decoration:underline}
 #alPop{position:fixed;z-index:950;max-width:340px;background:#fff;border:1px solid #fdba74;border-left:5px solid #ea580c;border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:10px 12px;font-size:13px;color:#1e293b}
-#alPop b{display:block;margin-bottom:6px;color:#c2410c}#alPop div{padding:3px 0;border-top:1px solid #fde7d3}#alPop div:first-of-type{border-top:0}#alPop span{font-weight:800;color:#9a3412;margin-right:6px}
+#alPop b{display:block;margin-bottom:6px;color:#c2410c}#alPop .alDeb{display:block;width:100%;margin-top:8px;border:0;border-radius:9px;background:#ea580c;color:#fff;font:800 14px var(--f);padding:8px 0;cursor:pointer}#alPop .alDeb:disabled{opacity:.5;cursor:wait}#alPop .alM{margin:6px 0 0;font-size:12px;color:#64748b}#alPop .alM:empty{display:none}#alPop div{padding:3px 0;border-top:1px solid #fde7d3}#alPop div:first-of-type{border-top:0}#alPop span{font-weight:800;color:#9a3412;margin-right:6px}
 table{border-collapse:separate;border-spacing:0;width:100%;min-width:1100px;font-size:13px}
 th{position:sticky;top:0;z-index:1;background:#1b1b1f;color:#fff;font-weight:600;font-size:12px;text-align:left;padding:0 10px;height:36px;white-space:nowrap}
 td{padding:0 10px;height:33px;border-top:1px solid var(--line);white-space:nowrap}
@@ -528,7 +528,7 @@ td.n{font-family:var(--fm);color:var(--muted)}
 .stt .switch{align-self:flex-start;flex:none;height:38px}   /* même interrupteur que AUTRE / BADGE de l'accueil */
 .stt .frB{display:grid;grid-template-columns:repeat(6,1fr);width:100%}.stt .frB button{width:auto;height:42px}
 .stbtn{height:42px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);box-shadow:var(--sh);font:700 15px var(--f);cursor:pointer;padding:0 14px}.stbtn:hover{background:#f8f9fc}
-.stbtn.rouge{background:#fee2e2;color:#991b1b;border-color:#fecaca}.stbtn.rouge.arme{background:#dc2626;color:#fff}
+.stbtn.rouge{background:#fee2e2;color:#991b1b;border-color:#fecaca}.rlB{display:flex;gap:8px}.rlB .stbtn{flex:1;min-width:0}.stbtn.rouge.arme{background:#dc2626;color:#fff}
 .set .tabs{display:flex;flex-direction:column;gap:6px;position:sticky;top:0;align-self:start}
 .set .tab{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 12px;text-align:left;font-weight:700;display:flex;justify-content:space-between}
 .set .tab.on{background:var(--violet);border-color:var(--violet);color:#fff}
@@ -924,6 +924,7 @@ img.ph{object-fit:cover;border-radius:50%;flex:none;background:#e2e8f0}
         <div class="stt mt"><b>Météo du jour</b><button type="button" class="switch autre unk" id="swMeteo" aria-pressed="false"><span class="knob"></span><b id="mtB">…</b></button><small id="mtI"></small></div>
         <div class="stt dp"><b>Téléphones déposés</b><button type="button" class="switch autre unk" id="swDepot" aria-pressed="false"><span class="knob"></span><b id="dpB">…</b></button><small id="dpI"></small></div>
         <div class="stt es"><b>Mes essais du jour</b><button type="button" class="stbtn rouge" id="btnRaz" title="Effacer mes copies d’essai d’aujourd’hui (faites avec un code enseignant). Les copies et les notes des élèves ne sont jamais effacées.">Effacer</button><small>Copies faites avec un code enseignant</small></div>
+        <div class="stt rl"><b>Codes de relance</b><div class="rlB"><button type="button" class="stbtn" id="rlPdf" title="Imprime une page de 40 nouveaux codes à découper">Imprimer</button><button type="button" class="stbtn rouge" id="rlAnn">Annuler</button></div><small id="rlI">Petits papiers à usage unique : un élève qui a déclenché une alerte en a besoin pour relancer son test ou son DS.</small></div>
         <div class="stt cx"><b>Connexions</b><button type="button" class="stbtn" id="cnxBtn">Historique des appareils</button><small>Qui s’est connecté au tableau de bord</small></div>
       </div>
       <div class="set" id="stCl" hidden>
@@ -2063,11 +2064,16 @@ function alertesPop(el, a) {
   const old = $('alPop'); if (old) { old.remove(); if (old.dataset.k === a.nom + a.prenom + a.test) return; }
   const p = document.createElement('div'); p.id = 'alPop'; p.dataset.k = a.nom + a.prenom + a.test;
   const L = a.alertes || [];
+  const debloc = a.etat === 'encours' && !/^CERTIFICAT/i.test(a.test || '');   // tests et DS : l'élève attend un code de relance
   p.innerHTML = `<b>⚠️ ${L.length} alerte${L.length > 1 ? 's' : ''} · ${esc(a.prenom)} ${esc(a.nom)} · ${esc(a.test)}</b>` + L.map(t => { const m = /^(\S+)\s+(.*)$/.exec(t) || ['', '', t]; return `<div><span>${esc(m[1])}</span>${esc(m[2])}</div>`; }).join('');
+  if (debloc) p.insertAdjacentHTML('beforeend', '<button type="button" class="alDeb">Débloquer</button><p class="alM"></p>');
   document.body.appendChild(p);
   const r = el.getBoundingClientRect(), w = p.offsetWidth, h = p.offsetHeight;
   p.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.right - w)) + 'px';
   p.style.top = (r.bottom + h + 8 < innerHeight ? r.bottom + 6 : Math.max(8, r.top - h - 6)) + 'px';
+  const bd = p.querySelector('.alDeb'); if (bd) bd.onclick = async ev => { ev.stopPropagation(); bd.disabled = true; p.querySelector('.alM').textContent = 'Envoi…';
+    const o = await call('relanceDebloquer', { test: a.test, nom: a.nom, prenom: a.prenom, sansAttente: 1 });
+    if (o && o.ok) { p.remove(); toast(a.prenom + ' est débloqué(e) : son test reprend dans quelques secondes'); } else { bd.disabled = false; p.querySelector('.alM').textContent = 'Non envoyé (script à redéployer ?)'; } };
 }
 $('live').addEventListener('click', e => {
   const tl = e.target.closest('.lvtl');
@@ -2198,6 +2204,34 @@ function stOng(o) {
 }
 $('stOng').addEventListener('click', e => { const b = e.target.closest('[data-o]'); if (b) stOng(b.dataset.o); });
 $('cnxBtn').onclick = () => ouvrirConnexions();
+// ---------- Codes de relance : PDF de petits papiers à découper (codes enregistrés dans le Google Sheet, usage unique) ----------
+async function rlInfo() { const o = await call('relanceEtat', { sansAttente: 1 }); if (o && o.ok) $('rlI').textContent = o.libres + ' code' + (o.libres > 1 ? 's' : '') + ' disponible' + (o.libres > 1 ? 's' : '') + ' · ' + o.utilises + ' utilisé' + (o.utilises > 1 ? 's' : '') + '. Un élève qui a déclenché une alerte en a besoin pour relancer son test ou son DS.'; }
+$('btnGear').addEventListener('click', () => setTimeout(rlInfo, 300));
+$('rlPdf').onclick = async () => {
+  const w = window.open('', '_blank'); if (!w) { toast('Autorise les fenêtres pour imprimer'); return; }
+  w.document.write('<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Codes de relance</title></head><body style="font:16px Arial,sans-serif;padding:40px;color:#334155">Préparation des codes…</body></html>'); w.document.close();
+  const o = await call('relanceGenerer', { n: 40 });
+  if (!o || !o.ok || !o.codes) { try { w.close(); } catch (e) {} toast('Codes non créés (script à redéployer ?)'); return; }
+  rlInfo();
+  const j = new Date().toLocaleDateString('fr-FR');
+  w.document.open();
+  w.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Codes de relance</title><style>
+    @page{size:A4 portrait;margin:8mm}*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#0f172a;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .g{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:28mm}
+    .c{border:.3mm dashed #94a3b8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2mm}
+    .c small{font-size:7.5pt;font-weight:700;color:#b91c1c;letter-spacing:.04em;text-transform:uppercase}
+    .c b{font:bold 22pt 'Courier New',monospace;letter-spacing:.12em}
+    .c i{font-style:normal;font-size:6.5pt;color:#64748b}
+    </style></head><body><div class="g">${o.codes.map(c => `<div class="c"><small>🔑 Code de relance</small><b>${c}</b><i>Usage unique · ${j}</i></div>`).join('')}</div>
+    <script>window.onload=()=>setTimeout(()=>window.print(),400)<\/script></body></html>`);
+  w.document.close();
+};
+$('rlAnn').onclick = async () => {
+  const e = await call('relanceEtat', { sansAttente: 1 }); if (!e || !e.ok) { toast('Script à redéployer'); return; }
+  if (!e.libres) { toast('Aucun code disponible : rien à annuler'); return; }
+  if (!(await confirmer('Annuler les ' + e.libres + ' codes de relance non utilisés ? Les papiers déjà imprimés ne marcheront plus.'))) return;
+  const o = await call('relanceAnnuler'); if (o && o.ok) { toast(o.annules + ' code' + (o.annules > 1 ? 's' : '') + ' annulé' + (o.annules > 1 ? 's' : '')); rlInfo(); }
+};
 // ---------- Roue dentée : tentatives de fraude tolérées (même règle pour tous les tests, DS et certificats) ----------
 // ---------- Roue dentée : « Météo du jour » (énergie et moral de l'élève, une fois par jour, après l'identification) ----------
 function mtAff() {
@@ -2426,7 +2460,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '16/12/2026 - 09h00';
+const VERSION_PAGE = '16/12/2026 - 13h45';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
