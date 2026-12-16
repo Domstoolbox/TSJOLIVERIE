@@ -2426,7 +2426,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '16/12/2026 - 08h10';
+const VERSION_PAGE = '16/12/2026 - 09h00';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
@@ -3970,11 +3970,11 @@ h2{font:900 9.5pt/1 Inter,Arial;letter-spacing:.14em;text-transform:uppercase;co
 .ty{display:inline-block;width:100%;text-align:center;color:#fff;font:800 5.8pt/1 Inter,Arial;letter-spacing:.05em;text-transform:uppercase;padding:.9mm 0;border-radius:1mm}
 .nt2{display:flex;align-items:center;justify-content:flex-end;gap:2mm}.nt2 b{display:inline-block;width:8.5mm;text-align:right;font-weight:900;font-size:9pt;font-variant-numeric:tabular-nums}
 .bar{position:relative;flex:1;height:2.2mm;border-radius:1.1mm;background:#e2e8f0}.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:1.1mm}
-.bar u{position:absolute;top:-.7mm;width:.5mm;height:3.6mm;background:#0f172a;margin-left:-.25mm}
+.bar u{position:absolute;top:-.7mm;width:.5mm;height:3.6mm;background:#0f172a;margin-left:-.25mm}.bar u.md{background:#dc2626}
 .eps2{display:grid;grid-template-columns:1fr 1fr;gap:0 5mm;align-items:start}
 .eps2 .ept{font-size:7.4pt}.eps2 .ept td{height:5mm;padding:0 1.2mm}.eps2 .ept th{padding:0 1.2mm 1.2mm}.eps2 .nt2 b{width:7mm;font-size:8pt}.eps2 .ty{font-size:5.4pt}.eps2 .ept td.dt{font-size:6.8pt;text-overflow:clip}
 .mini .ept td{height:4.3mm;font-size:6.8pt}.mini .ept tr.sb td{height:4.3mm}
-.lg{font:600 6.6pt Inter,Arial;color:#64748b;margin-top:1.2mm}.lg u{display:inline-block;width:.5mm;height:2.8mm;background:#0f172a;vertical-align:-.5mm;margin:0 .8mm}
+.lg{font:600 6.6pt Inter,Arial;color:#64748b;margin-top:1.2mm}.lg u{display:inline-block;width:.5mm;height:2.8mm;background:#0f172a;vertical-align:-.5mm;margin:0 .8mm}.lg u.md{background:#dc2626}
 .vide{font:600 8.5pt Inter,Arial;color:#94a3b8;padding:3mm 0}
 .fnote{font:600 7pt Inter,Arial;color:#64748b;margin-top:1mm}.fnote u{display:inline-block;width:.6mm;height:3mm;background:#0f172a;vertical-align:-.6mm;margin:0 1mm}
 .ap{margin:3mm 0 0;border-radius:3mm;border:.35mm solid #ddd6fe;background:linear-gradient(160deg,#faf5ff,#eef2ff);padding:3mm 4mm;break-inside:avoid}
@@ -3987,13 +3987,13 @@ function ficheType(t) {
   t = String(t).toUpperCase();
   return t.startsWith('DS') ? ['DS', '#dc2626'] : t.startsWith('CERTIF') ? ['Certificat', '#7c3aed'] : t.startsWith('TEST') ? ['Test', '#2563eb'] : ['Google Test', '#0d9488'];
 }
-function ficheHTML(c, e, photo, N, moyCl, rec, O, A, sem) {
+function ficheHTML(c, e, photo, N, moyCl, rec, O, A, sem, medCl) {
   const k = cleNom(e.nom, e.prenom), nb = x => parseFloat(String(x).replace(',', '.')), f = x => x == null || isNaN(x) ? '—' : fmt1(Math.round(x * 100) / 100);
   const col = v => v >= 14 ? '#16a34a' : v >= 10 ? '#f59e0b' : '#dc2626';
   const ec = Object.assign({}, e, { nom: String(e.nom).trim().toLocaleUpperCase('fr-FR'), prenom: String(e.prenom).trim(), classe: c.nom });
   // épreuves de l'élève (note retenue d'après la règle du carnet de notes)
   const mine = N.tests.map(T => ({ T, x: T.cells[k] })).filter(o => o.x && (o.x.n > 0 || o.x.mn) && !isNaN(nb(o.x.v)))
-    .map(({ T, x }) => ({ t: T.t, v: nb(x.v), L: x.L || [], ms: (x.L && x.L.length ? x.L[0].ms : x.ms) || 0, cl: moyCl[T.t], regle: T.regle, mn: !!x.mn }));
+    .map(({ T, x }) => ({ t: T.t, v: nb(x.v), L: x.L || [], ms: (x.L && x.L.length ? x.L[0].ms : x.ms) || 0, cl: moyCl[T.t], md: medCl ? medCl[T.t] : null, regle: T.regle, mn: !!x.mn }));
   const [a1] = semBornes('S1'), [a2] = semBornes('S2');
   const semDe = ms => ms >= a2 ? 'S2' : 'S1';
   // Tableau des épreuves : une ligne par épreuve, colonnes fixes ; deux tableaux côte à côte s'il y en a beaucoup
@@ -4002,8 +4002,8 @@ function ficheHTML(c, e, photo, N, moyCl, rec, O, A, sem) {
     const ix = L.map((y, i) => Math.abs(y.v - m.v) < .05 ? i : -1).filter(i => i >= 0); return ix.length ? (m.regle === 'derniere' ? ix[ix.length - 1] : ix[0]) : -1; };
   const passages = [];
   mine.forEach(m => { const iR = retIdx(m), L = m.L.length ? m.L : [{ v: m.v, d: '', ms: m.ms }];
-    L.forEach((y, i) => passages.push({ t: m.t, v: y.v, d: y.d, ms: y.ms || m.ms, q: y.q, du: y.du, cl: m.cl, i, n: L.length, ret: i === iR, mn: false }));
-    if (m.mn) passages.push({ t: m.t, v: m.v, d: L[L.length - 1].d, ms: (L[L.length - 1].ms || m.ms) + 1, cl: m.cl, i: -1, n: L.length, ret: true, mn: true }); });
+    L.forEach((y, i) => passages.push({ t: m.t, v: y.v, d: y.d, ms: y.ms || m.ms, q: y.q, du: y.du, cl: m.cl, md: m.md, i, n: L.length, ret: i === iR, mn: false }));
+    if (m.mn) passages.push({ t: m.t, v: m.v, d: L[L.length - 1].d, ms: (L[L.length - 1].ms || m.ms) + 1, cl: m.cl, md: m.md, i: -1, n: L.length, ret: true, mn: true }); });
   const items = [];
   ['S1', 'S2'].forEach(s => {
     const L = passages.filter(m => semDe(m.ms) === s).sort((p, q) => q.ms - p.ms); if (!L.length) return;
@@ -4015,7 +4015,7 @@ function ficheHTML(c, e, photo, N, moyCl, rec, O, A, sem) {
     const V = L.map((y, i) => i === iR ? `<u>${f(y.v)}</u>` : f(y.v));
     return L.length <= 3 ? V.join(' → ') : `${L.length} essais · ${V[iR] || f(m.v)}`; };
   const semLib = (sb, n, suite) => `<tr class="sb"><td colspan="${deux ? 4 : 8}">${sb === 'S1' ? 'Semestre 1 · sept. → janv.' : 'Semestre 2 · févr. → juil.'}${suite ? ' (suite)' : ''}<span>${n} épreuve${n > 1 ? 's' : ''}</span></td></tr>`;
-  const note = m => `<div class="nt2"><div class="bar"><i style="width:${Math.max(2, Math.min(100, m.v * 5))}%;background:${col(m.v)}"></i>${m.cl != null ? `<u style="left:${Math.min(100, m.cl * 5)}%"></u>` : ''}</div><b style="color:${col(m.v)}">${f(m.v)}</b></div>`;
+  const note = m => `<div class="nt2"><div class="bar"><i style="width:${Math.max(2, Math.min(100, m.v * 5))}%;background:${col(m.v)}"></i>${m.cl != null ? `<u style="left:${Math.min(100, m.cl * 5)}%"></u>` : ''}${m.md != null ? `<u class="md" style="left:${Math.min(100, m.md * 5)}%"></u>` : ''}</div><b style="color:${col(m.v)}">${f(m.v)}</b></div>`;
   const ligne = (m, z) => { const [ty, tc] = ficheType(m.t), th = thmDe(m.t), cls = [z ? 'z' : '', m.n > 1 && !m.ret ? 'nr' : ''].filter(Boolean).join(' ');
     const ess = m.mn ? '<span class="ret">note changée</span>' : m.n > 1 ? `${m.ret ? '<u>' : ''}${m.i + 1}<sup>${m.i ? 'e' : 'er'}</sup> essai${m.ret ? '</u>' : ''}` : '';
     return `<tr${cls ? ` class="${cls}"` : ''}><td class="dt">${esc(m.d || '')}</td><td class="c"><span class="ty" style="background:${tc}">${ty}</span></td><td class="ep"><b>${esc(m.t)}</b>${th ? `<span class="th">${esc(th)}</span>` : ''}</td><td class="es">${ess}</td>${qd(m)}<td>${note(m)}</td><td class="cl n">${f(m.cl)}</td></tr>`; };
@@ -4046,7 +4046,7 @@ function ficheHTML(c, e, photo, N, moyCl, rec, O, A, sem) {
 <div class="fid"><div class="m">Physique-chimie · <span>Lycée La Joliverie</span> · ${an}-${an + 1}</div><div class="e">${esc(ec.nom)}<small>${esc(ec.prenom)} · ${esc(c.nom)}</small></div></div>
 ${vie}
 <h2>Toutes les épreuves <small>· ${mine.length} au total</small></h2>
-${mine.length ? `<div class="${cls}">${rows}</div><div class="lg">Barre : note retenue sur 20 (vert ≥ 14, orange ≥ 10, rouge &lt; 10) <u></u> moyenne de la classe.${deux ? ' T : test · DS · G : Google Test · C : certificat · ×n : nombre d’essais.' : ' Test fait plusieurs fois : une ligne par essai, l’essai retenu est souligné.'}</div>` : '<div class="vide">Aucune épreuve enregistrée pour l’instant.</div>'}
+${mine.length ? `<div class="${cls}">${rows}</div><div class="lg">Barre : note retenue sur 20 (vert ≥ 14, orange ≥ 10, rouge &lt; 10) <u></u> moyenne de la classe <u class="md"></u> médiane de la classe.${deux ? ' T : test · DS · G : Google Test · C : certificat · ×n : nombre d’essais.' : ' Test fait plusieurs fois : une ligne par essai, l’essai retenu est souligné.'}</div>` : '<div class="vide">Aucune épreuve enregistrée pour l’instant.</div>'}
 ${ap ? `<div class="ap"><div class="aph"><b>Appréciation provisoire</b><span>${sem === 'S1' ? 'Semestre 1' : 'Semestre 2'} · semestre en cours</span></div><p>${esc(ap)}</p><div class="apn">Provisoire : elle peut encore évoluer d’ici le conseil de classe.</div></div>` : ''}
 <div class="foot"><span>Données du tableau de bord Domstoolbox · ${esc(ec.prenom)} ${esc(ec.nom)} · ${esc(c.nom)}</span><span>Imprimé le ${new Date().toLocaleDateString('fr-FR')}<b class="pg"></b></span></div>
 </div></div>`;
@@ -4066,8 +4066,9 @@ async function fichesPreparer(c, eleves, msg, tok) {
   const [car, rec, D] = await fpAttendre(Promise.all([call('carnet', { classe: c.nom, sansAttente: 1 }), call('recapAppels', { classe: c.nom, sansAttente: 1 }), donLire(['appr|' + c.nom, 'obs|' + c.nom], true), thmCharger().catch(() => null)]), tok, 90000, 'le Google Sheet ne répond pas (notes, appel ou appréciations)');
   if (!car || !car.carnet) throw new Error('notes illisibles pour l’instant, réessayez');
   car.carnet.fait = car.carnet.fait || {};
-  const N = ntCalcul(car.liste || [], car.carnet, c), moyCl = {};
-  N.tests.forEach(T => { const v = Object.values(T.cells).map(x => parseFloat(String(x.v).replace(',', '.'))).filter(x => !isNaN(x)); moyCl[T.t] = v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; });
+  const N = ntCalcul(car.liste || [], car.carnet, c), moyCl = {}, medCl = {};
+  N.tests.forEach(T => { const v = Object.values(T.cells).map(x => parseFloat(String(x.v).replace(',', '.'))).filter(x => !isNaN(x)); moyCl[T.t] = v.length ? v.reduce((s, x) => s + x, 0) / v.length : null;
+    const w = v.slice().sort((a, b) => a - b), k = w.length >> 1; medCl[T.t] = w.length ? (w.length % 2 ? w[k] : (w[k - 1] + w[k]) / 2) : null; });   // médiane de la classe (trait rouge)
   const A = (D && D['appr|' + c.nom]) || {}, O = (D && D['obs|' + c.nom]) || {};
   // Photos HD : 3 à la fois ; une photo qui ne vient pas en 20 s est remplacée par la petite photo
   const phs = new Array(eleves.length); let fait = 0, suiv = 0;
@@ -4084,7 +4085,7 @@ async function fichesPreparer(c, eleves, msg, tok) {
     } catch (er) { ok(src); } }; im.onerror = () => ok(src); im.src = src; });
   for (let i = 0; i < phs.length; i++) phs[i] = await recadrer(phs[i]);
   let pages = '';
-  for (let i = 0; i < eleves.length; i++) pages += ficheHTML(c, eleves[i], phs[i], N, moyCl, rec, O, A, sem);
+  for (let i = 0; i < eleves.length; i++) pages += ficheHTML(c, eleves[i], phs[i], N, moyCl, rec, O, A, sem, medCl);
   const fr = document.createElement('iframe');
   fr.style.cssText = 'position:fixed;left:-260mm;top:0;width:210mm;height:297mm;border:0;pointer-events:none';
   document.body.appendChild(fr);
