@@ -29,6 +29,7 @@ h1{margin:0;font-size:17px}
   <div class="etat"><div id="eFocus">Focus ?</div><div id="eVis">Visible ?</div><div id="eFs">Plein écran ?</div></div>
   <div class="btns"><button id="bFs">Plein écran</button><button id="bCopie" class="g">Copier le journal</button><button id="bVide" class="g">Effacer</button></div>
 </header>
+<div class="aide" style="background:#fef3c7;border-color:#fcd34d"><b>Essai précis</b> : 1) passer en plein écran ; 2) « Effacer » ; 3) attendre 5 s sans rien toucher ; 4) toucher <b>une seule fois</b> la fenêtre ChatGPT ; 5) attendre 5 s ; 6) toucher la page (en bas, dans le vide) ; 7) attendre 5 s ; 8) photo du journal.</div>
 <div class="aide"><b>Mode d'emploi</b> : ouvrir cette page sur le téléphone de l'élève (même navigateur que pour les tests), toucher une fois la page, passer en plein écran, puis refaire exactement la manœuvre : fenêtre flottante de ChatGPT, taper dedans, capture d'écran… Chaque signal reçu par la page s'inscrit ci-dessous, avec l'heure. Ensuite : « Copier le journal » et me le coller, ou faire une capture.</div>
 <ul id="log"></ul>
 <script>
@@ -52,6 +53,12 @@ document.addEventListener('focusout', e => note('focusout ' + (e.target.tagName 
 ['pointercancel', 'touchcancel'].forEach(ev => document.addEventListener(ev, () => note(ev, 'r'), true));
 document.addEventListener('pointerdown', () => note('touche sur la page · focus=' + document.hasFocus()), true);
 document.addEventListener('copy', () => note('copier', 'r')); document.addEventListener('contextmenu', () => note('menu contextuel', 'r'));
+// blur « orphelin » : la fenêtre perd le focus sans le retrouver dans les 300 ms (≠ passage en plein écran, qui fait blur + focus aussitôt)
+let dernierFocus = 0, derniereTouche = 0;
+window.addEventListener('focus', e => { if (e.target === window) dernierFocus = performance.now(); });
+document.addEventListener('pointerdown', () => { derniereTouche = performance.now(); }, true);
+window.addEventListener('blur', e => { if (e.target !== window) return; const t = performance.now();
+  setTimeout(() => { if (dernierFocus < t) note('BLUR SANS RETOUR (' + Math.round(t - derniereTouche) + ' ms après la dernière touche sur la page)', 'r'); }, 300); });
 // changement d'état détecté par sondage (au cas où aucun événement n'arrive)
 let pF = null, pV = null, pW = innerWidth + 'x' + innerHeight, pS = screen.width + 'x' + screen.height, pR = performance.now();
 setInterval(() => {
