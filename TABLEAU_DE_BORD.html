@@ -813,6 +813,7 @@ img.ph{object-fit:cover;border-radius:50%;flex:none;background:#e2e8f0}
 #phOv .phl em{margin-left:auto;font-style:normal}
 #fiT .pfi{cursor:pointer}
 </style>
+<style id="typoDTB">/* Typographie : jamais un mot seul en bout de ligne ; titres, boutons et textes courts équilibrés */*{text-wrap:pretty}h1,h2,h3,h4,h5,h6,p,small,button,label,li,figcaption,th,b,strong{text-wrap:balance}</style>
 </head>
 <body>
 <div class="app">
@@ -924,7 +925,7 @@ img.ph{object-fit:cover;border-radius:50%;flex:none;background:#e2e8f0}
         <div class="stt mt"><b>Météo du jour</b><button type="button" class="switch autre unk" id="swMeteo" aria-pressed="false"><span class="knob"></span><b id="mtB">…</b></button><small id="mtI"></small></div>
         <div class="stt dp"><b>Téléphones déposés</b><button type="button" class="switch autre unk" id="swDepot" aria-pressed="false"><span class="knob"></span><b id="dpB">…</b></button><small id="dpI"></small></div>
         <div class="stt es"><b>Mes essais du jour</b><button type="button" class="stbtn rouge" id="btnRaz" title="Effacer mes copies d’essai d’aujourd’hui (faites avec un code enseignant). Les copies et les notes des élèves ne sont jamais effacées.">Effacer</button><small>Copies faites avec un code enseignant</small></div>
-        <div class="stt rl"><b>Codes de relance</b><div class="rlB"><button type="button" class="stbtn" id="rlPdf" title="Imprime une page de 40 nouveaux codes à découper">Imprimer</button><button type="button" class="stbtn rouge" id="rlAnn">Annuler</button></div><small id="rlI">Petits papiers à usage unique : un élève qui a déclenché une alerte en a besoin pour relancer son test ou son DS.</small></div>
+        <div class="stt rl"><b>Codes de relance</b><div class="rlB"><button type="button" class="stbtn" id="rlPdf" title="Imprime une page de 40 nouveaux codes à découper">Imprimer</button><button type="button" class="stbtn rouge" id="rlAnn">Annuler</button></div><small id="rlI">Petits papiers à usage unique</small></div>
         <div class="stt cx"><b>Connexions</b><button type="button" class="stbtn" id="cnxBtn">Historique des appareils</button><small>Qui s’est connecté au tableau de bord</small></div>
       </div>
       <div class="set" id="stCl" hidden>
@@ -2205,7 +2206,7 @@ function stOng(o) {
 $('stOng').addEventListener('click', e => { const b = e.target.closest('[data-o]'); if (b) stOng(b.dataset.o); });
 $('cnxBtn').onclick = () => ouvrirConnexions();
 // ---------- Codes de relance : PDF de petits papiers à découper (codes enregistrés dans le Google Sheet, usage unique) ----------
-async function rlInfo() { const o = await call('relanceEtat', { sansAttente: 1 }); if (o && o.ok) $('rlI').textContent = o.libres + ' code' + (o.libres > 1 ? 's' : '') + ' disponible' + (o.libres > 1 ? 's' : '') + ' · ' + o.utilises + ' utilisé' + (o.utilises > 1 ? 's' : '') + '. Un élève qui a déclenché une alerte en a besoin pour relancer son test ou son DS.'; }
+async function rlInfo() { const o = await call('relanceEtat', { sansAttente: 1 }); if (o && o.ok) $('rlI').textContent = o.libres + ' code' + (o.libres > 1 ? 's' : '') + ' disponible' + (o.libres > 1 ? 's' : '') + ' · ' + o.utilises + ' utilisé' + (o.utilises > 1 ? 's' : ''); }
 $('btnGear').addEventListener('click', () => setTimeout(rlInfo, 300));
 $('rlPdf').onclick = async () => {
   const w = window.open('', '_blank'); if (!w) { toast('Autorise les fenêtres pour imprimer'); return; }
@@ -2460,7 +2461,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '16/12/2026 - 13h45';
+const VERSION_PAGE = '16/12/2026 - 14h00';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
