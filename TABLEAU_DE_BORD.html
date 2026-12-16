@@ -1951,12 +1951,13 @@ async function outilTrombi() {
     toast('Trombinoscope : photos ' + fait + ' / ' + L.length, 4000);
     try { w.document.body.textContent = 'Préparation du trombinoscope… photos ' + fait + ' / ' + L.length; } catch (er) { return; }
   }
+  const NM = Math.max(...S.classes.map(c => (c.eleves || []).length)), C = NM <= 12 ? 4 : NM <= 20 ? 5 : NM <= 30 ? 6 : 7, Rg = Math.ceil(NM / C);   // même grille pour toutes les classes : toutes les photos ont la même taille
   const pages = S.classes.filter(c => (c.eleves || []).length).map(c => {
     const E = c.eleves.slice().sort((a, b) => String(a.nom).localeCompare(String(b.nom), 'fr') || String(a.prenom).localeCompare(String(b.prenom), 'fr'));
-    const n = E.length, C = n <= 12 ? 4 : n <= 20 ? 5 : n <= 30 ? 6 : 7, Rg = Math.ceil(n / C);
+    const n = E.length;
     return `<section class="pg"><header><h1>${esc(c.nom)}</h1><span>Trombinoscope · ${n} élève${n > 1 ? 's' : ''} · ${new Date().toLocaleDateString('fr-FR')}</span></header>
       <div class="gr" style="grid-template-columns:repeat(${C},minmax(0,1fr));grid-template-rows:repeat(${Rg},minmax(0,1fr))">${E.map(e => { const u = ph[c.nom + '|' + cleNom(e.nom, e.prenom)];
-        return `<div class="el"><div class="ph">${u ? `<img src="${u}" alt="">` : `<b>${esc(String(e.prenom || '?').charAt(0).toUpperCase())}</b>`}</div><div class="nm"><b>${esc(String(e.nom).toLocaleUpperCase('fr-FR'))}</b> ${esc(e.prenom)}</div><div class="bd">${e.badge ? 'Badge ' + esc(String(e.badge)) : 'Pas de badge'}</div></div>`; }).join('')}</div></section>`;
+        return `<div class="el"><div class="ph">${u ? `<img src="${u}" alt="">` : `<b>${esc(String(e.prenom || '?').charAt(0).toUpperCase())}</b>`}</div><div class="nm"><span><b>${esc(String(e.nom).toLocaleUpperCase('fr-FR'))}</b> ${esc(e.prenom)}</span></div><div class="bd">${e.badge ? 'Badge ' + esc(String(e.badge)) : 'Pas de badge'}</div></div>`; }).join('')}</div></section>`;
   }).join('');
   try {
     w.document.open();
@@ -1969,7 +1970,7 @@ async function outilTrombi() {
       .el{display:flex;flex-direction:column;min-height:0;min-width:0;border:.3mm solid #cbd5e1;border-radius:2.5mm;padding:1.5mm;break-inside:avoid}
       .ph{flex:1;min-height:0;border-radius:1.8mm;overflow:hidden;background:#e2e8f0;display:flex;align-items:center;justify-content:center}
       .ph img{width:100%;height:100%;object-fit:cover;display:block}.ph b{font-size:28pt;color:#64748b}
-      .nm{margin-top:1.2mm;font-size:8.5pt;line-height:1.15;text-align:center;overflow-wrap:anywhere}
+      .nm{flex:none;height:2.3em;margin-top:1.2mm;font-size:8.5pt;line-height:1.15;text-align:center;overflow-wrap:anywhere;display:flex;align-items:center;justify-content:center;overflow:hidden}.bd{flex:none}
       .bd{font:bold 8.5pt 'Courier New',monospace;text-align:center;color:#4c1d95;margin-top:.5mm}
       </style></head><body>${pages}<script>window.onload=()=>setTimeout(()=>window.print(),500)<\/script></body></html>`);
     w.document.close();
@@ -2425,7 +2426,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '16/12/2026 - 08h00';
+const VERSION_PAGE = '16/12/2026 - 08h10';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
