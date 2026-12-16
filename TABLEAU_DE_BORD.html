@@ -568,6 +568,8 @@ td.n{font-family:var(--fm);color:var(--muted)}
 .erow input.nom{text-transform:uppercase;font-weight:700}
 .erow input.mail{grid-column:1/-1;height:32px;font-size:13px;color:#334155;background:#f8fafc;margin-top:-2px}.erow input.mail.bad{border-color:#dc2626;background:#fef2f2;color:#b91c1c}
 .erow input.mail{grid-column:1/3}
+.erow .opts{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin-top:-2px}.erow .opts span{flex:none;padding-left:10px;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);white-space:nowrap;min-width:150px}
+.erow .opts button{flex:1;height:32px;border-radius:8px;border:1px solid #d3d7e2;background:#fff;color:#334155;font:800 13px var(--fh);letter-spacing:.04em;cursor:pointer}.erow .opts button.on{background:#16a34a;border-color:#16a34a;color:#fff}
 .erow .joli{grid-column:3/-1;display:flex;align-items:center;gap:8px;height:32px;margin-top:-2px;padding:0 4px 0 10px;border:1px solid #d3d7e2;border-radius:8px;background:#f8fafc;min-width:0;cursor:text}
 .erow .joli span{flex:none;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
 .erow .joli input{flex:1;width:0;height:28px;border:0;outline:0;padding:0 4px;background:transparent;font:600 13px var(--fm);text-overflow:ellipsis}
@@ -635,6 +637,7 @@ td.n{font-family:var(--fm);color:var(--muted)}
   .erow .grp,.erow .pap,.erow .sw,.erow .crd,.erow .del{grid-column:span 2;width:100%;min-width:0}
   .erow.h{display:none}
   .erow input.mail,.erow .joli{grid-column:1/-1}
+  .erow .opts span{min-width:0}
   .set .tabs{position:static;flex-direction:row;flex-wrap:wrap}
   .set .tab{flex:1 1 auto;gap:10px}
   .set .add{flex:1 1 100%}
@@ -2338,6 +2341,9 @@ $('frB').addEventListener('click', async e => {
   else toast(v === 0 ? 'Fraude : effacement dès la 1re tentative' : `Fraude : ${v} avertissement${v > 1 ? 's' : ''} avant effacement`);
   frAff();
 });
+// Options de terminale STI2D (colonne « Option envisagée » de l'onglet Élèves, ex. « EE, SIN »)
+const OPTIONS = [['EE', 'Énergies et environnement'], ['AC', 'Architecture et construction'], ['ITEC', 'Innovation technologique et éco-conception'], ['SIN', 'Systèmes d’information et numérique']];
+const optDe = e => String((e && e.option) || '').split(/[\s,;]+/).map(x => x.trim().toUpperCase()).filter(Boolean);
 function renderSet() {
   $('setTabs').innerHTML = draft.map((c, i) => `<button type="button" class="tab ${i === curTab ? 'on' : ''}" data-t="${i}"><span>${esc(c.nom || 'Sans nom')}</span><small>${c.eleves.length}</small></button>`).join('') +
     '<button type="button" class="add" id="addCls">＋ Ajouter une classe</button>';
@@ -2345,7 +2351,7 @@ function renderSet() {
   if (!c) { $('setPane').innerHTML = '<div class="empty">Aucune classe. Clique sur « Ajouter une classe ».</div>'; return; }
   $('setPane').innerHTML = `<div class="crow"><input id="clsName" value="${esc(c.nom)}" aria-label="Nom de la classe" placeholder="Nom de la classe"><button type="button" class="btn dan" id="delCls">${POUB} Supprimer la classe</button></div>
     <div class="erows"><div class="erow h"><span>NOM</span><span>Prénom</span><span>N° de badge</span><span>Groupe</span><span>PAP</span><span>Statut</span><span></span><span></span></div>` +
-    c.eleves.map((e, i) => `<div class="erow" data-i="${i}"><input class="nom" data-f="nom" value="${esc(e.nom)}" aria-label="NOM"><input data-f="prenom" value="${esc(e.prenom)}" aria-label="Prénom"><input data-f="badge" value="${esc(e.badge || '')}" aria-label="N° de badge" inputmode="numeric" maxlength="6" placeholder="000000" style="font-family:var(--fm)"><button type="button" class="grp g${e.groupe === 'B' ? 'B' : 'A'}" data-grp title="Groupe (clic pour changer)" aria-label="Groupe ${e.groupe === 'B' ? 'B' : 'A'}">${e.groupe === 'B' ? 'B' : 'A'}</button><button type="button" class="pap${e.pap ? ' on' : ''}" data-pap title="${e.pap ? 'Bénéficie d’un PAP' : 'Pas de PAP'} (clic pour changer)" aria-label="PAP : ${e.pap ? 'oui' : 'non'}" aria-pressed="${!!e.pap}">PAP</button><button type="button" class="sw ${e.ok ? 'ok' : 'no'}" data-sw title="${e.ok ? 'Autorisé' : 'Bloqué'}" aria-label="${e.ok ? 'Autorisé' : 'Bloqué'}"></button><button type="button" class="crd" data-crd title="Fabriquer la carte de l’élève" aria-label="Fabriquer la carte"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.2"/><circle cx="8" cy="11" r="2.2"/><path d="M4.8 16.2c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M14 10h4.5M14 13.5h3"/></svg></button><button type="button" class="del" data-del title="Supprimer cet élève" aria-label="Supprimer">${POUB}</button><input class="mail${mailBad(e.email) ? ' bad' : ''}" data-f="email" type="email" value="${esc(e.email || '')}" aria-label="Adresse e-mail" placeholder="Adresse e-mail de l’élève" autocomplete="off" spellcheck="false"><label class="joli${e.joliverie ? ' plein' : ''}"><span>N° de badge Joliverie</span><input data-f="joliverie" value="${esc(e.joliverie || '')}" aria-label="N° de badge Joliverie" autocomplete="off" spellcheck="false"${JOLI ? '' : ' disabled'}></label></div>`).join('') +
+    c.eleves.map((e, i) => `<div class="erow" data-i="${i}"><input class="nom" data-f="nom" value="${esc(e.nom)}" aria-label="NOM"><input data-f="prenom" value="${esc(e.prenom)}" aria-label="Prénom"><input data-f="badge" value="${esc(e.badge || '')}" aria-label="N° de badge" inputmode="numeric" maxlength="6" placeholder="000000" style="font-family:var(--fm)"><button type="button" class="grp g${e.groupe === 'B' ? 'B' : 'A'}" data-grp title="Groupe (clic pour changer)" aria-label="Groupe ${e.groupe === 'B' ? 'B' : 'A'}">${e.groupe === 'B' ? 'B' : 'A'}</button><button type="button" class="pap${e.pap ? ' on' : ''}" data-pap title="${e.pap ? 'Bénéficie d’un PAP' : 'Pas de PAP'} (clic pour changer)" aria-label="PAP : ${e.pap ? 'oui' : 'non'}" aria-pressed="${!!e.pap}">PAP</button><button type="button" class="sw ${e.ok ? 'ok' : 'no'}" data-sw title="${e.ok ? 'Autorisé' : 'Bloqué'}" aria-label="${e.ok ? 'Autorisé' : 'Bloqué'}"></button><button type="button" class="crd" data-crd title="Fabriquer la carte de l’élève" aria-label="Fabriquer la carte"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.2"/><circle cx="8" cy="11" r="2.2"/><path d="M4.8 16.2c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M14 10h4.5M14 13.5h3"/></svg></button><button type="button" class="del" data-del title="Supprimer cet élève" aria-label="Supprimer">${POUB}</button><input class="mail${mailBad(e.email) ? ' bad' : ''}" data-f="email" type="email" value="${esc(e.email || '')}" aria-label="Adresse e-mail" placeholder="Adresse e-mail de l’élève" autocomplete="off" spellcheck="false"><label class="joli${e.joliverie ? ' plein' : ''}"><span>N° de badge Joliverie</span><input data-f="joliverie" value="${esc(e.joliverie || '')}" aria-label="N° de badge Joliverie" autocomplete="off" spellcheck="false"${JOLI ? '' : ' disabled'}></label><div class="opts"><span>Option envisagée</span>${OPTIONS.map(o => `<button type="button" data-opt="${o[0]}" class="${optDe(e).includes(o[0]) ? 'on' : ''}" title="${o[1]}" aria-pressed="${optDe(e).includes(o[0])}">${o[0]}</button>`).join('')}</div></div>`).join('') +
     `</div><div style="margin-top:10px"><button type="button" class="btn sec" id="addStu">＋ Ajouter un élève</button></div>`;
 }
 $('setTabs').addEventListener('click', e => {
@@ -2368,6 +2374,8 @@ $('setPane').addEventListener('click', e => {
   if (e.target.closest('[data-sw]')) { c.eleves[i].ok = !c.eleves[i].ok; renderSet(); }
   if (e.target.closest('[data-grp]')) { c.eleves[i].groupe = c.eleves[i].groupe === 'B' ? 'A' : 'B'; renderSet(); }
   if (e.target.closest('[data-pap]')) { c.eleves[i].pap = !c.eleves[i].pap; renderSet(); }
+  const ob = e.target.closest('[data-opt]');   // option envisagée en terminale : plusieurs possibles (l'élève hésite)
+  if (ob) { const L = optDe(c.eleves[i]), o = ob.dataset.opt, n = L.includes(o) ? L.filter(x => x !== o) : L.concat(o); c.eleves[i].option = OPTIONS.map(x => x[0]).filter(x => n.includes(x)).join(', '); ob.classList.toggle('on', n.includes(o)); ob.setAttribute('aria-pressed', n.includes(o)); }
   if (e.target.closest('[data-del]')) { const el = c.eleves[i]; confirmer('Supprimer ' + ((el.prenom || '') + ' ' + (el.nom || '')).trim() + ' ?').then(v => { if (v) { c.eleves.splice(c.eleves.indexOf(el), 1); renderSet(); } }); }
   if (e.target.closest('[data-crd]')) carteOuvrir(curTab, i);
 });
@@ -2461,7 +2469,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '16/12/2026 - 17h10';
+const VERSION_PAGE = '16/12/2026 - 17h30';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
@@ -3986,7 +3994,7 @@ const FICHE_CSS = `@page{size:A4;margin:0}*{box-sizing:border-box}html,body{marg
 .v{border-radius:2.6mm;border:.3mm solid var(--bd);background:var(--bg);padding:2mm 2.6mm;display:flex;gap:2.4mm;align-items:center}
 .vh{display:flex;align-items:center;gap:1.4mm;flex:none}.vh i{font-style:normal;width:6.4mm;height:6.4mm;border-radius:50%;background:var(--c);display:flex;align-items:center;justify-content:center;flex:none}.vh i svg{width:4.2mm;height:4.2mm;display:block}
 .vh b{font:900 15pt/1 Inter,Arial;color:var(--c)}.vh small{font:800 5.8pt/1.15 Inter,Arial;letter-spacing:.06em;text-transform:uppercase;color:#475569;max-width:21mm;margin-right:1mm}
-.vie.m4{grid-template-columns:repeat(4,minmax(0,1fr));gap:2.5mm;align-items:stretch}.vie.m4 .v{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:1.6mm}.vie.m4 .vh small{max-width:none}.vie.m4 .vc:empty{display:none}.mt .mtr{display:grid;grid-template-columns:auto 1fr;gap:1mm 1.6mm;align-items:center}.mt .vac{font:600 7pt Inter,Arial;color:#94a3b8}.mt .mtr small{font:800 5.8pt/1 Inter,Arial;letter-spacing:.06em;text-transform:uppercase;color:#475569}.mt .pts{display:flex;gap:.5mm;overflow:hidden}.mt .pts i{width:2mm;height:2mm;border-radius:50%;flex:none}.mt .pts .g{background:#22c55e}.mt .pts .o{background:#f59e0b}.mt .pts .r{background:#ef4444}.vc{display:flex;flex-wrap:wrap;gap:1mm}.vc span{background:#fff;border:.25mm solid var(--bd);border-radius:1.2mm;padding:.5mm 1.3mm;font:800 7pt/1.15 Inter,Arial;white-space:nowrap}.vc em{font:600 7pt Inter,Arial;color:#94a3b8}
+.vie.m4{grid-template-columns:repeat(4,minmax(0,1fr));gap:2.5mm;align-items:stretch}.vie.m4 .v{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:1.6mm}.vie.m4 .vh small{max-width:none}.vie.m4 .vc:empty{display:none}.mt .mtr{display:grid;grid-template-columns:auto 1fr;gap:1mm 1.6mm;align-items:center}.mt .vac{font:600 7pt Inter,Arial;color:#94a3b8}.mt .mtr small{font:800 5.8pt/1 Inter,Arial;letter-spacing:.06em;text-transform:uppercase;color:#475569}.mt .pts{display:flex;gap:.5mm;overflow:hidden}.mt .pts i{width:2mm;height:2mm;border-radius:50%;flex:none}.mt .pts .g{background:#22c55e}.mt .pts .o{background:#f59e0b}.mt .pts .r{background:#ef4444}.vc{display:flex;flex-wrap:wrap;gap:1mm}.opt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2.5mm;margin:0 0 1mm}.opt div{border-radius:2.6mm;border:.3mm solid #cbd5e1;background:#fff;padding:1.4mm 2.4mm;display:flex;align-items:center;gap:2mm;min-width:0}.opt b{font:900 11pt/1 Inter,Arial;color:#334155}.opt small{font:700 6pt/1.2 Inter,Arial;color:#64748b;text-wrap:balance}.opt div.on{background:#16a34a;border-color:#16a34a}.opt div.on b,.opt div.on small{color:#fff}.vc span{background:#fff;border:.25mm solid var(--bd);border-radius:1.2mm;padding:.5mm 1.3mm;font:800 7pt/1.15 Inter,Arial;white-space:nowrap}.vc em{font:600 7pt Inter,Arial;color:#94a3b8}
 h2{font:900 9.5pt/1 Inter,Arial;letter-spacing:.14em;text-transform:uppercase;color:#1e3a8a;margin:4mm 0 2mm}h2 small{font:700 7.5pt Inter,Arial;letter-spacing:.04em;color:#64748b;text-transform:none}
 .ept{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:8.2pt}
 .ept th{font:800 6pt/1 Inter,Arial;letter-spacing:.1em;text-transform:uppercase;color:#64748b;text-align:left;padding:0 1.6mm 1.4mm;border-bottom:.35mm solid #cbd5e1;white-space:nowrap}
@@ -4083,6 +4091,8 @@ function ficheHTML(c, e, photo, N, moyCl, rec, O, A, sem, MT) {
 <div class="cards"><div><div class="cut idc">${carteHTML(ec, photo)}</div><div class="cap">✂ Recto</div></div><div><div class="cut idc">${carteVersoHTML(ec)}</div><div class="cap">✂ Verso · QR code du badge</div></div></div>
 <div class="fid"><div class="m">Physique-chimie · <span>Lycée La Joliverie</span> · ${an}-${an + 1}</div><div class="e">${esc(ec.nom)}<small>${esc(ec.prenom)} · ${esc(c.nom)}</small></div></div>
 ${vie}
+<h2>Option envisagée en TSTI2D</h2>
+<div class="opt">${OPTIONS.map(o => `<div class="${optDe(e).includes(o[0]) ? 'on' : ''}"><b>${o[0]}</b><small>${o[1]}</small></div>`).join('')}</div>
 <h2>Toutes les épreuves <small>· ${mine.length} au total</small></h2>
 ${mine.length ? `<div class="${cls}">${rows}</div><div class="lg">Barre : note retenue sur 20 (vert ≥ 14, orange ≥ 10, rouge &lt; 10) <u></u> moyenne de la classe.${deux ? ' T : test · DS · G : Google Test · C : certificat · ×n : nombre d’essais.' : ' Test fait plusieurs fois : une ligne par essai, l’essai retenu est souligné.'}</div>` : '<div class="vide">Aucune épreuve enregistrée pour l’instant.</div>'}
 ${ap ? `<div class="ap"><div class="aph"><b>Appréciation provisoire</b><span>${sem === 'S1' ? 'Semestre 1' : 'Semestre 2'} · semestre en cours</span></div><p>${esc(ap)}</p><div class="apn">Provisoire : elle peut encore évoluer d’ici le conseil de classe.</div></div>` : ''}
