@@ -984,10 +984,23 @@ function fsAvailable() {
 let netExempt = false;
 const netCut = () => !navigator.onLine || netExempt;
 function fsRequired() { return fsAvailable() && papChosen && !adminMode && !testSubmitted && !fraudTriggered; }
+// Ordinateur (pas téléphone ni tablette) : navigateur qui refuse le plein écran → test bloqué, il faut changer de navigateur
+function fsRefusPc() {
+  if ((window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || adminMode || !papChosen || testSubmitted || fraudTriggered || inFullscreen()) return false;
+  const en = (document.fullscreenEnabled !== undefined) ? document.fullscreenEnabled : document.webkitFullscreenEnabled;
+  return !FS_SUPPORTED || fsSkipped || en === false;
+}
+let fsTxt0 = null;
 function updateFsGate() {
-  const need = fsRequired() && netCut() && !inFullscreen();
+  const refus = fsRefusPc() && netCut();
+  const need = refus || (fsRequired() && netCut() && !inFullscreen());
   document.body.classList.toggle('need-fs', need);
-  document.getElementById('fswarning').hidden = !need;
+  const w = document.getElementById('fswarning'), h = w.querySelector('h2'), p = w.querySelector('p');
+  if (!fsTxt0) fsTxt0 = [h.textContent, p.textContent];
+  h.textContent = refus ? '🖥️ Plein écran refusé' : fsTxt0[0];
+  p.textContent = refus ? 'Lance ce test dans un autre navigateur car ce navigateur n’accepte pas d’afficher le test en plein écran.' : fsTxt0[1];
+  document.getElementById('fsBtn').hidden = refus;
+  w.hidden = !need;
   updateRulesGate();
   stopSpeakingIfBoxHidden();
 }
@@ -1007,7 +1020,7 @@ function updateRulesGate() {
   buildRulesList();
   // État calculé directement (et non lu dans les classes CSS) : réseau d'abord, puis plein écran, puis barème
   const netBlocked = !adminMode && !netExempt && navigator.onLine;
-  const fsBlocked = fsRequired() && netCut() && !inFullscreen();
+  const fsBlocked = (fsRequired() && netCut() && !inFullscreen()) || (fsRefusPc() && netCut());
   const need = papChosen && !rulesOk && !netBlocked && !fsBlocked && !splitBlocked() && !testSubmitted && !fraudTriggered;
   document.body.classList.toggle('need-rules', need);
   document.getElementById('rulewarning').hidden = !need;
@@ -1052,7 +1065,7 @@ function fsRebase() {
   setTimeout(() => { fsBaseSize = fsMeasure(); }, 1200);
 }
 function onFsChange() {
-  if (inFullscreen()) { fsRebase(); updateFsGate(); return; }
+  if (inFullscreen()) { fsSkipped = false; fsRebase(); updateFsGate(); return; }   // plein écran arrivé en retard : plus de blocage
   if (fsRequired() && detectorsArmed()) { triggerFraud('Sortie du mode plein écran'); return; }
   updateFsGate();
 }
