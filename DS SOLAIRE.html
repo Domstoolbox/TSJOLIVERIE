@@ -900,6 +900,27 @@ function attente4(txt) {
     if (document.hasFocus && !document.hasFocus()) triggerFraud("Perte de focus de la page (changement de fenêtre ou d'application)");
   }, 500);
 
+  // ===== Téléphone / tablette : fenêtre flottante, écran partagé, bulle de discussion =====
+  // Toucher une autre fenêtre (ChatGPT flottant…) retire le focus à la page, même en plein écran.
+  // Alerte si le focus part plus de 1 s d'un coup, ou à la 2e absence de plus de 0,2 s (« je touche et je reviens »).
+  function telVeille(arme, alerte) {
+    const coarse = () => !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+    let vu = false, b = 0, n = 0;
+    const go = r => { b = 0; n = 0; alerte(r); };
+    window.addEventListener('blur', e => { if (e.target !== window || !coarse() || !arme() || !vu) return; if (!b) b = Date.now(); });
+    window.addEventListener('focus', e => { if (e.target !== window) return;
+      if (b && coarse() && arme() && Date.now() - b >= 200 && ++n >= 2) go("Pertes de focus répétées (fenêtre flottante ou autre application)");
+      b = 0; });
+    setInterval(() => {
+      if (!coarse() || !arme()) { b = 0; return; }
+      if (document.hasFocus()) { vu = true; b = 0; return; }
+      if (!vu) return;
+      if (!b) b = Date.now();
+      else if (Date.now() - b >= 1000) go("Perte de focus de la page (fenêtre flottante ou autre application)");
+    }, 200);
+  }
+  telVeille(() => !IN_FRAME && armed(), r => triggerFraud(r));
+
 })();
 </script>
 
