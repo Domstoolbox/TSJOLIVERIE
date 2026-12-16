@@ -4319,9 +4319,8 @@ window.pfDejaFait = async (nom, prenom, classe, suite) => {
   try {   // certificats et DS : identification dans un bloc privé, donnée par pfIdCtx ; tests : variables globales
     C = (window.pfIdCtx || pfIdCtxGlobal)();
     if (window.DS_REPRISE || !navigator.onLine || !C.IDENT.code) { suite(); return; }
-    o = await attenteReelle('Recherche de tes résultats…', Promise.race([
-      C.idCall({ action: 'dejaFait', code: C.IDENT.code, nom, prenom, classe }).catch(() => null),
-      new Promise(r => setTimeout(() => r(null), 5000))]));
+    const essai = ms => Promise.race([C.idCall({ action: 'dejaFait', code: C.IDENT.code, nom, prenom, classe }).catch(() => null), new Promise(r => setTimeout(() => r(null), ms))]);
+    o = await attenteReelle('Recherche de tes résultats…', essai(12000).then(x => x && x.ok ? x : essai(10000)));   // Google parfois lent (toute la classe en même temps) : 12 s, puis un 2e essai ; sinon météo et message étaient sautés
   } catch (e) { o = null; }
   if (o && o.ok && o.meteo) { try { await pfMeteo(C, nom, prenom, classe); } catch (e) {} }
   if (o && o.ok && o.message) { try { await pfMessage(C, o.message, nom, prenom, classe); } catch (e) {} }   // message personnel de l'enseignant (fenêtre de l'élève, ✉️)   // « Météo du jour » (réglage du tableau de bord), une fois par jour
