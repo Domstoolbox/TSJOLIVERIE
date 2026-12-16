@@ -2486,7 +2486,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '16/12/2026 - 18h00';
+const VERSION_PAGE = '16/12/2026 - 18h10';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
@@ -4006,7 +4006,7 @@ const FICHE_CSS = `@page{size:A4;margin:0}*{box-sizing:border-box}html,body{marg
 .cap{font:700 6.5pt/1 Inter,Arial;letter-spacing:.12em;text-transform:uppercase;color:#94a3b8;margin:1.4mm 0 0 1mm}
 .fid{margin:5mm 0 0;display:flex;align-items:baseline;justify-content:space-between;border-bottom:.8mm solid #1e3a8a;padding-bottom:2mm}
 .fid .m{font:800 8.5pt/1 Inter,Arial;letter-spacing:.14em;text-transform:uppercase;color:#1e3a8a}.fid .m span{color:#7c3aed}
-.fid .e{font:900 15pt/1 Inter,Arial}.fid .e small{font:700 10pt Inter,Arial;color:#475569;margin-left:2mm}.fid .e .vig{color:#dc2626;font-weight:800}.c-am{position:absolute;top:0;bottom:0;right:0;width:19.8mm;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.8mm}.c-am i{position:relative;width:10mm;height:10mm;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden}.c-am b{font:900 9pt/1 Inter,Arial;color:#fff;letter-spacing:-.02em}.c-am svg{width:6.4mm;height:6.4mm}.c-am i:has(s) b{font-size:7.2pt}.c-am s{position:absolute;left:.9mm;right:.9mm;top:50%;height:.5mm;margin-top:-.25mm;background:#fff;border-radius:.3mm;transform:rotate(-30deg)}
+.fid .e{font:900 15pt/1 Inter,Arial}.fid .e small{font:700 10pt Inter,Arial;color:#475569;margin-left:2mm}.fid .e .vig{color:#dc2626;font-weight:800}.c-am{position:absolute;top:0;bottom:0;right:0;width:19.8mm;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.8mm}.c-am i{position:relative;width:10mm;height:10mm;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden}.c-am b{font:900 9pt/1 Inter,Arial;color:#fff;letter-spacing:-.02em}.c-am svg{width:6.4mm;height:6.4mm}.c-am i:has(s) b{font-size:9pt;color:#0f172a;letter-spacing:-.03em}.c-am s{position:absolute;left:.6mm;right:.6mm;top:50%;height:.45mm;margin-top:-.22mm;background:#0f172a;border-radius:.3mm;transform:rotate(-30deg)}
 .vie{display:grid;grid-template-columns:repeat(3,1fr);gap:2.5mm;margin:3.5mm 0 1mm}
 .v{border-radius:2.6mm;border:.3mm solid var(--bd);background:var(--bg);padding:2mm 2.6mm;display:flex;gap:2.4mm;align-items:center}
 .vh{display:flex;align-items:center;gap:1.4mm;flex:none}.vh i{font-style:normal;width:6.4mm;height:6.4mm;border-radius:50%;background:var(--c);display:flex;align-items:center;justify-content:center;flex:none}.vh i svg{width:4.2mm;height:4.2mm;display:block}
