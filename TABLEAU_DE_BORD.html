@@ -1938,12 +1938,50 @@ function mtEleve(c, r) {
     <table class="mtt mtl2"><thead><tr><th>Date</th><th>Épreuve</th><th>Énergie</th><th>Moral</th></tr></thead><tbody>${r.L.slice().reverse().map(x => `<tr><td>${esc(x.d)} <small>${esc(x.h)}</small></td><td>${esc(x.t)}</td><td>${mtJauge(x.e, 'Énergie ' + x.e + '/10')}</td><td>${mtJauge(x.m, 'Moral ' + x.m + '/10')}</td></tr>`).join('') || '<tr><td colspan="4">Aucune réponse.</td></tr>'}</tbody></table>`, 'lg');
 }
 
+// ---------- Trombinoscope : toutes les classes, une page A4 par classe (photo HD, NOM Prénom, n° de badge) → Imprimer / Enregistrer en PDF ----------
+async function outilTrombi() {
+  if (!S || !S.classes || !S.classes.length) return;
+  const w = window.open('', '_blank'); if (!w) { toast('Autorise les fenêtres pour imprimer'); return; }   // ouverte tout de suite (sinon bloquée), remplie ensuite
+  w.document.write('<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Trombinoscope</title></head><body style="font:16px Arial,sans-serif;padding:40px;color:#334155">Préparation du trombinoscope…</body></html>'); w.document.close();
+  await chargerPhotos();
+  const L = []; S.classes.forEach(c => (c.eleves || []).forEach(e => L.push({ c, e })));
+  let fait = 0; const ph = {};
+  for (let i = 0; i < L.length; i += 4) {   // photos HD, 4 à la fois
+    await Promise.all(L.slice(i, i + 4).map(async ({ c, e }) => { let u = ''; try { u = await photoHD(c.nom, e.nom, e.prenom); } catch (er) { u = photoDe(c.nom, e.nom, e.prenom); } ph[c.nom + '|' + cleNom(e.nom, e.prenom)] = u || ''; fait++; }));
+    toast('Trombinoscope : photos ' + fait + ' / ' + L.length, 4000);
+    try { w.document.body.textContent = 'Préparation du trombinoscope… photos ' + fait + ' / ' + L.length; } catch (er) { return; }
+  }
+  const pages = S.classes.filter(c => (c.eleves || []).length).map(c => {
+    const E = c.eleves.slice().sort((a, b) => String(a.nom).localeCompare(String(b.nom), 'fr') || String(a.prenom).localeCompare(String(b.prenom), 'fr'));
+    const n = E.length, C = n <= 12 ? 4 : n <= 20 ? 5 : n <= 30 ? 6 : 7, Rg = Math.ceil(n / C);
+    return `<section class="pg"><header><h1>${esc(c.nom)}</h1><span>Trombinoscope · ${n} élève${n > 1 ? 's' : ''} · ${new Date().toLocaleDateString('fr-FR')}</span></header>
+      <div class="gr" style="grid-template-columns:repeat(${C},minmax(0,1fr));grid-template-rows:repeat(${Rg},minmax(0,1fr))">${E.map(e => { const u = ph[c.nom + '|' + cleNom(e.nom, e.prenom)];
+        return `<div class="el"><div class="ph">${u ? `<img src="${u}" alt="">` : `<b>${esc(String(e.prenom || '?').charAt(0).toUpperCase())}</b>`}</div><div class="nm"><b>${esc(String(e.nom).toLocaleUpperCase('fr-FR'))}</b> ${esc(e.prenom)}</div><div class="bd">${e.badge ? 'Badge ' + esc(String(e.badge)) : 'Pas de badge'}</div></div>`; }).join('')}</div></section>`;
+  }).join('');
+  try {
+    w.document.open();
+    w.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Trombinoscope</title><style>
+      @page{size:A4 portrait;margin:8mm}*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#0f172a;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+      .pg{height:280mm;display:flex;flex-direction:column;break-after:page;overflow:hidden}.pg:last-child{break-after:auto}
+      header{display:flex;align-items:baseline;justify-content:space-between;background:linear-gradient(135deg,#4c1d95,#2563eb);color:#fff;border-radius:3mm;padding:3mm 5mm;margin-bottom:4mm}
+      h1{margin:0;font-size:20pt}header span{font-size:10pt;opacity:.9}
+      .gr{flex:1;display:grid;gap:3mm;min-height:0}
+      .el{display:flex;flex-direction:column;min-height:0;min-width:0;border:.3mm solid #cbd5e1;border-radius:2.5mm;padding:1.5mm;break-inside:avoid}
+      .ph{flex:1;min-height:0;border-radius:1.8mm;overflow:hidden;background:#e2e8f0;display:flex;align-items:center;justify-content:center}
+      .ph img{width:100%;height:100%;object-fit:cover;display:block}.ph b{font-size:28pt;color:#64748b}
+      .nm{margin-top:1.2mm;font-size:8.5pt;line-height:1.15;text-align:center;overflow-wrap:anywhere}
+      .bd{font:bold 8.5pt 'Courier New',monospace;text-align:center;color:#4c1d95;margin-top:.5mm}
+      </style></head><body>${pages}<script>window.onload=()=>setTimeout(()=>window.print(),500)<\/script></body></html>`);
+    w.document.close();
+  } catch (er) {}
+}
+
 // Menu « Outils » (un seul bouton dans l'en-tête pour ne pas surcharger)
 (function () {
-  const b = $('clOutils'); if (!b) return; const m = document.createElement('div'); m.id = 'clOutM'; m.hidden = true; m.innerHTML = `<button type="button" data-o="qfq">📋 Qui a fait quoi ?</button><button type="button" data-o="mto">🌤️ Météo du jour</button><button type="button" data-o="msg">✉️ Message à toute la classe</button><button type="button" data-o="tir">🎲 Tirage au sort</button><button type="button" data-o="grp">👥 Groupes aléatoires</button><button type="button" data-o="plan">🪑 Plan de classe</button><button type="button" data-o="appr">💬 Appréciations S1 / S2</button><button type="button" data-o="cns">📄 Fiche conseil de classe</button>`; document.body.appendChild(m);
+  const b = $('clOutils'); if (!b) return; const m = document.createElement('div'); m.id = 'clOutM'; m.hidden = true; m.innerHTML = `<button type="button" data-o="qfq">📋 Qui a fait quoi ?</button><button type="button" data-o="mto">🌤️ Météo du jour</button><button type="button" data-o="msg">✉️ Message à toute la classe</button><button type="button" data-o="tir">🎲 Tirage au sort</button><button type="button" data-o="grp">👥 Groupes aléatoires</button><button type="button" data-o="plan">🪑 Plan de classe</button><button type="button" data-o="appr">💬 Appréciations S1 / S2</button><button type="button" data-o="trb">🖼️ Trombinoscope (PDF)</button><button type="button" data-o="cns">📄 Fiche conseil de classe</button>`; document.body.appendChild(m);
   b.onclick = e => { e.stopPropagation(); m.hidden = !m.hidden; if (!m.hidden) { const r = b.getBoundingClientRect(); m.style.top = (r.bottom + 6) + 'px'; m.style.left = Math.max(8, Math.min(innerWidth - 248, r.left)) + 'px'; } };
   document.addEventListener('click', e => { if (!m.hidden && !e.target.closest('#clOutM')) m.hidden = true; });
-  m.addEventListener('click', e => { const x = e.target.closest('[data-o]'); if (!x || !S || !S.classes[curCls]) return; m.hidden = true; ({ qfq: outilQfq, mto: outilMeteo, msg: outilMsgClasse, tir: outilTirage, grp: outilGroupes, plan: outilPlan, appr: outilAppr, cns: outilConseil })[x.dataset.o](); });
+  m.addEventListener('click', e => { const x = e.target.closest('[data-o]'); if (!x || !S || !S.classes[curCls]) return; m.hidden = true; ({ qfq: outilQfq, mto: outilMeteo, msg: outilMsgClasse, tir: outilTirage, grp: outilGroupes, plan: outilPlan, appr: outilAppr, cns: outilConseil, trb: outilTrombi })[x.dataset.o](); });
 })();
 
 // ---------- Récapitulatif des absences et retards d'une classe depuis le 1er septembre (affichage + impression sur une page) ----------
@@ -2387,7 +2425,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '16/12/2026 - 07h10';
+const VERSION_PAGE = '16/12/2026 - 08h00';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
