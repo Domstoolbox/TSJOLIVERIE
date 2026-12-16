@@ -1963,7 +1963,7 @@ async function outilTrombi() {
     const n = E.length;
     return `<section class="pg"><header><h1>${esc(c.nom)}</h1><span>Trombinoscope · ${n} élève${n > 1 ? 's' : ''} · ${new Date().toLocaleDateString('fr-FR')}</span></header>
       <div class="gr" style="grid-template-columns:repeat(${C},minmax(0,1fr));grid-template-rows:repeat(${Rg},minmax(0,1fr))">${E.map(e => { const u = ph[c.nom + '|' + cleNom(e.nom, e.prenom)];
-        return `<div class="el"><div class="ph">${u ? `<img src="${u}" alt="">` : `<b>${esc(String(e.prenom || '?').charAt(0).toUpperCase())}</b>`}</div><div class="nm"><span><b>${esc(String(e.nom).toLocaleUpperCase('fr-FR'))}</b> ${esc(e.prenom)}</span></div><div class="bd">${e.badge ? 'Badge ' + esc(String(e.badge)) : 'Pas de badge'}</div></div>`; }).join('')}</div></section>`;
+        return `<div class="el"><div class="ph">${u ? `<img src="${u}" alt="">` : `<b>${esc(String(e.prenom || '?').charAt(0).toUpperCase())}</b>`}</div><div class="nm"><b>${esc(String(e.nom).toLocaleUpperCase('fr-FR'))}</b><i>${esc(e.prenom)}</i></div><div class="bd">${e.badge ? 'Badge ' + esc(String(e.badge)) : 'Pas de badge'}</div></div>`; }).join('')}</div></section>`;
   }).join('');
   try {
     w.document.open();
@@ -1976,9 +1976,9 @@ async function outilTrombi() {
       .el{display:flex;flex-direction:column;min-height:0;min-width:0;border:.3mm solid #cbd5e1;border-radius:2.5mm;padding:1.5mm;break-inside:avoid}
       .ph{flex:1;min-height:0;border-radius:1.8mm;overflow:hidden;background:#e2e8f0;display:flex;align-items:center;justify-content:center}
       .ph img{width:100%;height:100%;object-fit:cover;display:block}.ph b{font-size:28pt;color:#64748b}
-      .nm{flex:none;height:2.3em;margin-top:1.2mm;font-size:8.5pt;line-height:1.15;text-align:center;overflow-wrap:anywhere;display:flex;align-items:center;justify-content:center;overflow:hidden}.bd{flex:none}
+      .nm{flex:none;height:3.5em;margin-top:1.2mm;font-size:8.5pt;line-height:1.15;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}.nm b,.nm i{display:block;max-width:100%;white-space:nowrap;font-style:normal;text-wrap-style:balance;line-height:1.15}.bd{flex:none}
       .bd{font:bold 8.5pt 'Courier New',monospace;text-align:center;color:#4c1d95;margin-top:.5mm}
-      </style></head><body>${pages}<script>window.onload=()=>setTimeout(()=>window.print(),500)<\/script></body></html>`);
+      </style></head><body>${pages}<script>function fit(){document.querySelectorAll('.nm b,.nm i').forEach(x=>{x.style.fontSize='';x.style.whiteSpace='';const W=()=>x.scrollWidth>x.parentNode.clientWidth+.5;let f=8.5;while(W()&&f>7){f-=.25;x.style.fontSize=f+'pt';}if(W()&&x.tagName==='B'){x.style.whiteSpace='normal';f=8.5;x.style.fontSize=f+'pt';const H=()=>x.getBoundingClientRect().height>2.4*parseFloat(getComputedStyle(x).lineHeight);while((W()||H())&&f>5.5){f-=.25;x.style.fontSize=f+'pt';}}else while(W()&&f>5){f-=.25;x.style.fontSize=f+'pt';}})}addEventListener('beforeprint',fit);addEventListener('afterprint',fit);try{matchMedia('print').addEventListener('change',fit)}catch(e){}window.onload=()=>{fit();setTimeout(()=>window.print(),500)}<\/script></body></html>`);
     w.document.close();
   } catch (er) {}
 }
@@ -2486,7 +2486,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '16/12/2026 - 18h20';
+const VERSION_PAGE = '16/12/2026 - 18h35';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
