@@ -3645,7 +3645,7 @@ window.pfAvert = (raison, relancer) => {
   }
   const suivre = () => idCall({ action: 'suiviTest', jeton, test: NOM }).then(suiviAff).catch(() => suiviAff(null));
   function niveauSel() { const n = document.querySelector('#pfNiv .sel'), w = document.querySelector('#pfNet .sel'), x = document.querySelector('#pfCx .sel');
-    return (TYPE === 'test' && n ? n.dataset.n : 'A') + (w && w.dataset.w === '1' ? 'W' : '') + (TYPE === 'ds' && x && x.dataset.x === '1' ? 'X' : ''); }
+    return (TYPE === 'test' && n ? n.dataset.n : 'A') + (w && w.dataset.w === '1' ? 'W' : '') + ((TYPE === 'ds' || TYPE === 'test') && x && x.dataset.x === '1' ? 'X' : ''); }
   function niveauMet(c) { c = /^[ABC]W?X?$/.test(c || '') ? c : 'AW';
     document.querySelectorAll('#pfCx button').forEach(b => b.classList.toggle('sel', (b.dataset.x === '1') === /X$/.test(c)));
     document.querySelectorAll('#pfNiv button').forEach(b => b.classList.toggle('sel', b.dataset.n === c[0]));
@@ -3659,7 +3659,7 @@ window.pfAvert = (raison, relancer) => {
         <div class="pfst" id="pfSt">…</div>
         ${TYPE === 'test' ? '<div class="pfrow"><span>Questions</span><div class="pfseg" id="pfNiv"><button data-n="A">10</button><button data-n="B">20</button><button data-n="C">30</button></div></div>' : ''}
         <div class="pfrow"><span>Internet</span><div class="pfseg" id="pfNet"><button data-w="1">📶 Permis</button><button data-w="0">✈️ Coupé</button></div></div>
-        ${TYPE === 'ds' ? '<div class="pfrow"><span>Copie</span><div class="pfseg" id="pfCx"><button data-x="0" title="QR code, note et copie à la fin">📝 À la fin</button><button data-x="1" title="Code X : ni QR code, ni note, ni copie ; vous la rendrez corrigée">✉️ Plus tard</button></div></div>' : ''}
+        ${TYPE === 'ds' || TYPE === 'test' ? '<div class="pfrow"><span>Copie</span><div class="pfseg" id="pfCx"><button data-x="0" title="QR code, note et copie à la fin">📝 À la fin</button><button data-x="1" title="Code X : ni QR code, ni note, ni copie ; vous la rendrez corrigée">✉️ Plus tard</button></div></div>' : ''}
         <div class="pfrow"><span>Durée</span><div class="pfseg" id="pfDur"><button data-dur="60" class="sel">1 h</button><button data-dur="120">2 h</button><button data-dur="soir">18h</button><button data-dur="10080">7 j</button><button data-dur="cust" title="Dates au choix">📅</button></div></div>
         <div class="pfd" id="pfCust" hidden><span>Du</span><input type="datetime-local" id="pfDeb" value="${dl(now)}"><span>au</span><input type="datetime-local" id="pfFin" value="${dl(Math.max(soir.getTime(), now + 3600000))}"></div></section>
       <section class="pfc" style="--k:#7c3aed"><h3>⏱️ Temps limité</h3><div class="pfst" id="pfTpsSt">Pas de limite</div>
@@ -3781,7 +3781,7 @@ window.pfAvert = (raison, relancer) => {
     const att = (t, pr) => window.attenteReelle ? window.attenteReelle(t, pr) : pr;   // encart d'attente (si la page l'a)
     let o = null; try { o = await att(TYPE === 'ds' ? 'Ouverture du DS…' : TYPE === 'cert' ? 'Ouverture du certificat…' : 'Ouverture du test…', idCall({ action: 'libreEtat', test: NOM })); } catch (e) {}
     if (o) window.pfFraudeSet(o.fraude); if (o) { window.pfDepotSet(o.depot); if (window.pfDureeSet) window.pfDureeSet(o.duree); }
-    if (o && o.ok && o.ouvert) { MSGOFF(); window.__libre = true; window.__codeInterne = B2() + (/^[ABC]W?X?$/.test(o.niveau || '') ? (TYPE === 'ds' ? o.niveau : o.niveau.replace('X', '')) : 'AW'); BTN().click(); }
+    if (o && o.ok && o.ouvert) { MSGOFF(); window.__libre = true; window.__codeInterne = B2() + (/^[ABC]W?X?$/.test(o.niveau || '') ? (TYPE === 'ds' || TYPE === 'test' ? o.niveau : o.niveau.replace('X', '')) : 'AW'); BTN().click(); }
     else MSG(o && o.ok && o.acces === false ? (TYPE === 'ds' ? 'Ce DS' : TYPE === 'cert' ? 'Ce certificat' : 'Ce test') + ' n’est pas ouvert pour le moment.' : o ? 'Entre le code d’accès donné par ton professeur.' : 'Entre le code d’accès (ou vérifie ta connexion Internet).', false);
   };
 })();
