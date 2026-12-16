@@ -447,7 +447,7 @@ body.cardg::before{content:"";position:fixed;inset:0;z-index:900;background:rgba
 .copies.grand .tbox{flex:1;height:auto;min-height:0}
 .live.grand .livelist{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));align-content:start;align-items:start;gap:10px}
 .live.grand .lv b,.live.grand .lv b span{white-space:normal;overflow:visible;text-overflow:clip}
-.lvdet{display:none}.live.grand .lvdet{display:block;margin-top:6px;font-size:12.5px;color:#9a3412;line-height:1.45}.live.grand .lvdet span{font-weight:800;margin-right:6px}
+.live .lv>.lvdet{display:block;margin-top:4px;font-size:12px;color:#9a3412;line-height:1.4}.lvdet span{font-weight:800;margin-right:6px}.live.grand .lv>.lvdet{margin-top:6px;font-size:12.5px;line-height:1.45}
 .post.grand .posts{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));align-content:start;align-items:start;gap:12px}.post.grand .pi{font-size:1.08em}
 .hcard.grand .hist{flex:1}.hcard.grand .today .cnt{font-size:16px}
 .cnt.go,.hrow .tests>span.go{cursor:pointer}.cnt.go:hover,.hrow .tests>span.go:hover{filter:brightness(.94);text-decoration:underline}
@@ -2387,7 +2387,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '16/12/2026 - 06h30';
+const VERSION_PAGE = '16/12/2026 - 07h10';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
