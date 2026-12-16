@@ -1572,6 +1572,26 @@ function numRender(i) {
   pv.innerHTML = 'Tapé : ' + numTyped(v) + ' → <b>' + sig + ' chiffres signif.</b>';
 }
 document.addEventListener('input', e => { if (e.target.matches && e.target.matches('input.numans')) numRender(+e.target.name.slice(1)); });
+// ===== Réponse trop rapide à un calcul : bonne réponse numérique moins de 10 s après le premier affichage de la question =====
+// Rien n'est montré à l'élève : la ligne va dans le journal de la copie et dans « En direct » du tableau de bord (⚠️), dès qu'Internet est là.
+const RAPIDE_S = 10, QVU = {}, RAPIDE = {}, RAPQ = [];
+{ const s0 = showQ; showQ = function (i) { if (!(i in QVU)) QVU[i] = Date.now(); return s0.apply(this, arguments); }; }
+{ const r0 = numRender; numRender = function (i) { const r = r0.apply(this, arguments); try { rapideVoir(i); } catch (e) {} return r; }; }
+function rapideVoir(i) {
+  if (adminMode || testSubmitted || RAPIDE[i] || !(i in QVU) || (typeof REGEN !== 'undefined' && REGEN)) return;
+  const q = Q[i]; if (!q || !isNumQ(q)) return;
+  const raw = (numInput(i) || {}).value || '', v = parseNumAnswer(raw);
+  if (v === null || !numAnswerOk(q, v, raw)) return;
+  const s = (Date.now() - QVU[i]) / 1000; if (s >= RAPIDE_S) return;
+  RAPIDE[i] = true;
+  const d = new Date(), h = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  const t = `Question ${i + 1} : bonne réponse au calcul en ${Math.max(1, Math.round(s))} s`;
+  logIncident('⚡ Réponse très rapide — ' + t);
+  RAPQ.push(h + ' ' + t); rapideEnvoi();
+}
+function rapideEnvoi() { while (RAPQ.length && navigator.onLine && !adminMode && IDENT.who && IDENT.code) idActivite('rapide', { raison: RAPQ.shift() }); }
+window.addEventListener('online', () => setTimeout(rapideEnvoi, 2000));
+setInterval(rapideEnvoi, 15000);
 function parseNumAnswer(s) { const n = normNumAnswer(s); return n === null ? null : Number(n); }
 // sf: [2, 3] -> seule la valeur exacte arrondie à 2 ou 3 chiffres significatifs est acceptée ; sinon tolérance relative tol (défaut 1 %)
 function numAnswerOk(q, v, raw) {

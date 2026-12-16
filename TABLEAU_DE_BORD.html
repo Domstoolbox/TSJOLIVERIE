@@ -1318,7 +1318,7 @@ const depuis = h => { const m = /^(\d{1,2}):(\d{2})/.exec(h || ''); if (!m) retu
 // ⏳ 3 min · ⚠2 : en cours, après 2 alarmes ; ⚠ Alarme ×2 : deuxième alarme
 function etatTxt(a) {
   const n = a.alarmes || 0;
-  const al = (a.alertes || []).length, alT = al ? ' <span class="lval" data-li="' + (a._i == null ? '' : a._i) + '" title="' + esc(al + ' alerte' + (al > 1 ? 's' : '') + ' (relance libre) :\n' + a.alertes.join('\n')) + '">⚠️' + al + '</span>' : '';   // avertissements (relance libre)
+  const al = (a.alertes || []).length, alT = al ? ' <span class="lval" data-li="' + (a._i == null ? '' : a._i) + '" title="' + esc(al + ' alerte' + (al > 1 ? 's' : '') + ' :\n' + a.alertes.join('\n')) + '">⚠️' + al + '</span>' : '';   // avertissements (relance libre)
   if (a.etat === 'fini') return (a.note ? '✓ <span class="nt">' + esc(String(a.note).replace(/\s/g, '')) + '</span>' : '✓ fini') + alT;
   if (a.etat === 'alarme') return '⚠ Alarme' + (n > 1 ? ' ×' + n : '') + alT;
   if (a.etat === 'ramassage') return '⏹ Ramassage…';
@@ -2387,7 +2387,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '15/12/2026 - 14h00';
+const VERSION_PAGE = '16/12/2026 - 06h30';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
