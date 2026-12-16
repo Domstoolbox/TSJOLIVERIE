@@ -1945,47 +1945,64 @@ function mtEleve(c, r) {
 }
 
 // ---------- Trombinoscope : toutes les classes, une page A4 par classe (photo HD, NOM Prénom, n° de badge) → Imprimer / Enregistrer en PDF ----------
+// ---------- 🖼️ Trombinoscope : aperçu de la page A4 de la classe ouverte, puis PDF ou impression (ce qu'on voit = ce qui est imprimé) ----------
+// Même grille pour toutes les classes (calculée sur la plus grande) : les photos ont toujours la même taille. Marges de 8 mm.
+function trFit(root) {   // NOM puis prénom, chacun sur sa ligne ; NOM trop long : un peu plus petit, sinon sur deux lignes
+  root.querySelectorAll('.nm b,.nm i').forEach(x => {
+    x.style.fontSize = ''; x.style.whiteSpace = ''; const W = () => x.scrollWidth > x.parentNode.clientWidth + .5; let f = 8.5;
+    while (W() && f > 7) { f -= .25; x.style.fontSize = f + 'pt'; }
+    if (W() && x.tagName === 'B') { x.style.whiteSpace = 'normal'; f = 8.5; x.style.fontSize = f + 'pt';
+      const H = () => x.offsetHeight > 2.4 * parseFloat(getComputedStyle(x).lineHeight); /* offsetHeight : hauteur réelle, même dans l’aperçu réduit */ while ((W() || H()) && f > 5.5) { f -= .25; x.style.fontSize = f + 'pt'; } }
+    else while (W() && f > 5) { f -= .25; x.style.fontSize = f + 'pt'; }
+  });
+}
 async function outilTrombi() {
-  if (!S || !S.classes || !S.classes.length) return;
-  const w = window.open('', '_blank'); if (!w) { toast('Autorise les fenêtres pour imprimer'); return; }   // ouverte tout de suite (sinon bloquée), remplie ensuite
-  w.document.write('<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Trombinoscope</title></head><body style="font:16px Arial,sans-serif;padding:40px;color:#334155">Préparation du trombinoscope…</body></html>'); w.document.close();
-  await chargerPhotos();
-  const L = []; S.classes.forEach(c => (c.eleves || []).forEach(e => L.push({ c, e })));
-  let fait = 0; const ph = {};
-  for (let i = 0; i < L.length; i += 4) {   // photos HD, 4 à la fois
-    await Promise.all(L.slice(i, i + 4).map(async ({ c, e }) => { let u = ''; try { u = await photoHD(c.nom, e.nom, e.prenom); } catch (er) { u = photoDe(c.nom, e.nom, e.prenom); } ph[c.nom + '|' + cleNom(e.nom, e.prenom)] = u || ''; fait++; }));
-    toast('Trombinoscope : photos ' + fait + ' / ' + L.length, 4000);
-    try { w.document.body.textContent = 'Préparation du trombinoscope… photos ' + fait + ' / ' + L.length; } catch (er) { return; }
-  }
-  const NM = Math.max(...S.classes.map(c => (c.eleves || []).length)), C = NM <= 12 ? 4 : NM <= 20 ? 5 : NM <= 30 ? 6 : 7, Rg = Math.ceil(NM / C);   // même grille pour toutes les classes : toutes les photos ont la même taille
-  const pages = S.classes.filter(c => (c.eleves || []).length).map(c => {
-    const E = c.eleves.slice().sort((a, b) => String(a.nom).localeCompare(String(b.nom), 'fr') || String(a.prenom).localeCompare(String(b.prenom), 'fr'));
-    const n = E.length;
-    return `<section class="pg"><header><h1>${esc(c.nom)}</h1><span>Trombinoscope · ${n} élève${n > 1 ? 's' : ''} · ${new Date().toLocaleDateString('fr-FR')}</span></header>
-      <div class="gr" style="grid-template-columns:repeat(${C},minmax(0,1fr));grid-template-rows:repeat(${Rg},minmax(0,1fr))">${E.map(e => { const u = ph[c.nom + '|' + cleNom(e.nom, e.prenom)];
-        return `<div class="el"><div class="ph">${u ? `<img src="${u}" alt="">` : `<b>${esc(String(e.prenom || '?').charAt(0).toUpperCase())}</b>`}</div><div class="nm"><b>${esc(String(e.nom).toLocaleUpperCase('fr-FR'))}</b><i>${esc(e.prenom)}</i></div><div class="bd">${e.badge ? 'Badge ' + esc(String(e.badge)) : 'Pas de badge'}</div></div>`; }).join('')}</div></section>`;
-  }).join('');
-  try {
-    w.document.open();
-    w.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Trombinoscope</title><style>
-      @page{size:A4 portrait;margin:8mm}*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#0f172a;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-      .pg{height:280mm;display:flex;flex-direction:column;break-after:page;overflow:hidden}.pg:last-child{break-after:auto}
-      header{display:flex;align-items:baseline;justify-content:space-between;background:linear-gradient(135deg,#4c1d95,#2563eb);color:#fff;border-radius:3mm;padding:3mm 5mm;margin-bottom:4mm}
-      h1{margin:0;font-size:20pt}header span{font-size:10pt;opacity:.9}
-      .gr{flex:1;display:grid;gap:3mm;min-height:0}
-      .el{display:flex;flex-direction:column;min-height:0;min-width:0;border:.3mm solid #cbd5e1;border-radius:2.5mm;padding:1.5mm;break-inside:avoid}
-      .ph{flex:1;min-height:0;border-radius:1.8mm;overflow:hidden;background:#e2e8f0;display:flex;align-items:center;justify-content:center}
-      .ph img{width:100%;height:100%;object-fit:cover;display:block}.ph b{font-size:28pt;color:#64748b}
-      .nm{flex:none;height:3.5em;margin-top:1.2mm;font-size:8.5pt;line-height:1.15;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}.nm b,.nm i{display:block;max-width:100%;white-space:nowrap;font-style:normal;text-wrap-style:balance;line-height:1.15}.bd{flex:none}
-      .bd{font:bold 8.5pt 'Courier New',monospace;text-align:center;color:#4c1d95;margin-top:.5mm}
-      </style></head><body>${pages}<script>function fit(){document.querySelectorAll('.nm b,.nm i').forEach(x=>{x.style.fontSize='';x.style.whiteSpace='';const W=()=>x.scrollWidth>x.parentNode.clientWidth+.5;let f=8.5;while(W()&&f>7){f-=.25;x.style.fontSize=f+'pt';}if(W()&&x.tagName==='B'){x.style.whiteSpace='normal';f=8.5;x.style.fontSize=f+'pt';const H=()=>x.getBoundingClientRect().height>2.4*parseFloat(getComputedStyle(x).lineHeight);while((W()||H())&&f>5.5){f-=.25;x.style.fontSize=f+'pt';}}else while(W()&&f>5){f-=.25;x.style.fontSize=f+'pt';}})}addEventListener('beforeprint',fit);addEventListener('afterprint',fit);try{matchMedia('print').addEventListener('change',fit)}catch(e){}window.onload=()=>{fit();setTimeout(()=>window.print(),500)}<\/script></body></html>`);
-    w.document.close();
-  } catch (er) {}
+  const c = S && S.classes && S.classes[curCls]; if (!c) return;
+  const NM = Math.max(1, ...S.classes.map(x => (x.eleves || []).length)), C = NM <= 12 ? 4 : NM <= 20 ? 5 : NM <= 30 ? 6 : 7, Rg = Math.ceil(NM / C);
+  const E = (c.eleves || []).slice().sort((a, b) => String(a.nom).localeCompare(String(b.nom), 'fr') || String(a.prenom).localeCompare(String(b.prenom), 'fr')), n = E.length;
+  const page = `<div class="trpg"><header><h1>${esc(c.nom)}</h1><span>Trombinoscope · ${n} élève${n > 1 ? 's' : ''} · ${new Date().toLocaleDateString('fr-FR')}</span></header>
+    <div class="gr" style="grid-template-columns:repeat(${C},minmax(0,1fr));grid-template-rows:repeat(${Rg},minmax(0,1fr))">${E.map((e, i) => `<div class="el"><div class="ph" data-i="${i}"><b>${esc(String(e.prenom || '?').charAt(0).toUpperCase())}</b></div><div class="nm"><b>${esc(String(e.nom).toLocaleUpperCase('fr-FR'))}</b><i>${esc(e.prenom)}</i></div><div class="bd">${e.badge ? 'Badge ' + esc(String(e.badge)) : 'Pas de badge'}</div></div>`).join('')}</div></div>`;
+  const w = fenetre('trOv', '🖼️ Trombinoscope · ' + esc(c.nom), `<div class="apc"><span class="trEt">Photos…</span><span class="grow"></span><button type="button" class="go" data-c="pdf">📄 PDF</button><button type="button" class="go" data-c="imp">🖨️ Imprimer</button></div><div class="trw"><div class="trbox"><div class="trsc">${page}</div></div></div>`, 'lg');
+  const pg = w.querySelector('.trpg'), sc = w.querySelector('.trsc'), zone = w.querySelector('.trw'), et = w.querySelector('.trEt');
+  const bx = w.querySelector('.trbox'), echelle = () => { const k = Math.min(1, (zone.clientWidth - 24) / 794); sc.style.transform = `scale(${k})`; bx.style.width = (794 * k) + 'px'; bx.style.height = (1123 * k) + 'px'; };
+  echelle(); const ro = new ResizeObserver(echelle); ro.observe(zone); trFit(pg);
+  const poser = (i, u) => { const d = pg.querySelector(`.ph[data-i="${i}"]`); if (d && u) { d.style.backgroundImage = `url("${u}")`; d.innerHTML = ''; } };
+  await chargerPhotos(); E.forEach((e, i) => poser(i, photoDe(c.nom, e.nom, e.prenom)));
+  let fait = 0, fini = false;
+  (async () => { for (let i = 0; i < n; i += 4) { if (!document.body.contains(w)) return;
+      await Promise.all(E.slice(i, i + 4).map(async (e, j) => { let u = ''; try { u = await photoHD(c.nom, e.nom, e.prenom); } catch (er) {} poser(i + j, u); fait++; }));
+      et.textContent = 'Photos ' + fait + ' / ' + n; }
+    fini = true; et.textContent = n + ' élève' + (n > 1 ? 's' : '') + ' · page A4, marges de 8 mm'; })();
+  const image = async () => {   // la page en image (2,5 × : bonne qualité à l'impression), dessinée à taille réelle hors de l'écran
+    await chargerH2C(); const box = document.createElement('div'); box.style.cssText = 'position:fixed;left:-20000px;top:0;width:794px;background:#fff';
+    box.innerHTML = pg.outerHTML; document.body.appendChild(box); trFit(box);
+    try { return await html2canvas(box.firstElementChild, { scale: 2.5, backgroundColor: '#ffffff', logging: false, useCORS: true }); } finally { box.remove(); } };
+  const nomF = ('Trombinoscope_' + c.nom).replace(/[^\w-]+/g, '_') + '.pdf';
+  w.addEventListener('click', async ev => {
+    const b = ev.target.closest('[data-c]'); if (!b || b.disabled) return;
+    if (!fini) toast('Photos encore en chargement : certaines seront petites', 3000);
+    b.disabled = true; const t0 = b.textContent; b.textContent = 'Préparation…';
+    try {
+      const cv = await image(), jpg = cv.toDataURL('image/jpeg', .92);
+      if (b.dataset.c === 'pdf') {
+        await chargerScript('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js', () => window.PDFLib);
+        const out = await PDFLib.PDFDocument.create(), im = await out.embedJpg(jpg);
+        out.addPage([595.28, 841.89]).drawImage(im, { x: 0, y: 0, width: 595.28, height: 841.89 });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([await out.save()], { type: 'application/pdf' })); a.download = nomF; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); toast('PDF prêt : ' + nomF);
+      } else {   // impression sans nouvel onglet : la même image, à taille réelle, dans un cadre caché
+        const fr = document.createElement('iframe'); fr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(fr);
+        const d = fr.contentDocument; d.open(); d.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Trombinoscope ${esc(c.nom)}</title><style>@page{size:A4 portrait;margin:0}html,body{margin:0}img{display:block;width:210mm;height:297mm}</style></head><body><img src="${jpg}"></body></html>`); d.close();
+        const im = d.querySelector('img'); await (im.complete ? Promise.resolve() : new Promise(r => { im.onload = r; im.onerror = r; }));
+        fr.contentWindow.focus(); fr.contentWindow.print(); setTimeout(() => fr.remove(), 60000);
+      }
+    } catch (e) { toast('Trombinoscope impossible : ' + (e && e.message || e)); }
+    finally { b.disabled = false; b.textContent = t0; }
+  });
 }
 
 // Menu « Outils » (un seul bouton dans l'en-tête pour ne pas surcharger)
 (function () {
-  const b = $('clOutils'); if (!b) return; const m = document.createElement('div'); m.id = 'clOutM'; m.hidden = true; m.innerHTML = `<button type="button" data-o="qfq">📋 Qui a fait quoi ?</button><button type="button" data-o="mto">🌤️ Météo du jour</button><button type="button" data-o="msg">✉️ Message à toute la classe</button><button type="button" data-o="tir">🎲 Tirage au sort</button><button type="button" data-o="grp">👥 Groupes aléatoires</button><button type="button" data-o="plan">🪑 Plan de classe</button><button type="button" data-o="appr">💬 Appréciations S1 / S2</button><button type="button" data-o="trb">🖼️ Trombinoscope (PDF)</button><button type="button" data-o="cns">📄 Fiche conseil de classe</button>`; document.body.appendChild(m);
+  const b = $('clOutils'); if (!b) return; const m = document.createElement('div'); m.id = 'clOutM'; m.hidden = true; m.innerHTML = `<button type="button" data-o="qfq">📋 Qui a fait quoi ?</button><button type="button" data-o="mto">🌤️ Météo du jour</button><button type="button" data-o="msg">✉️ Message à toute la classe</button><button type="button" data-o="tir">🎲 Tirage au sort</button><button type="button" data-o="grp">👥 Groupes aléatoires</button><button type="button" data-o="plan">🪑 Plan de classe</button><button type="button" data-o="appr">💬 Appréciations S1 / S2</button><button type="button" data-o="trb">🖼️ Trombinoscope</button><button type="button" data-o="cns">📄 Fiche conseil de classe</button>`; document.body.appendChild(m);
   b.onclick = e => { e.stopPropagation(); m.hidden = !m.hidden; if (!m.hidden) { const r = b.getBoundingClientRect(); m.style.top = (r.bottom + 6) + 'px'; m.style.left = Math.max(8, Math.min(innerWidth - 248, r.left)) + 'px'; } };
   document.addEventListener('click', e => { if (!m.hidden && !e.target.closest('#clOutM')) m.hidden = true; });
   m.addEventListener('click', e => { const x = e.target.closest('[data-o]'); if (!x || !S || !S.classes[curCls]) return; m.hidden = true; ({ qfq: outilQfq, mto: outilMeteo, msg: outilMsgClasse, tir: outilTirage, grp: outilGroupes, plan: outilPlan, appr: outilAppr, cns: outilConseil, trb: outilTrombi })[x.dataset.o](); });
@@ -2486,7 +2503,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '16/12/2026 - 18h35';
+const VERSION_PAGE = '16/12/2026 - 18h55';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
@@ -5202,6 +5219,7 @@ body:has(#mlBg) #fpAtt{bottom:96px}
 .tirn{font-size:clamp(26px,5vw,46px);margin:10px 0;height:1.3em;line-height:1.3em;white-space:nowrap;overflow:hidden;display:flex;align-items:center;justify-content:center}.tirn span{white-space:nowrap}.tirc{display:block;color:#475569;font-size:14px;margin-bottom:10px}.tirb{display:flex;gap:8px;justify-content:center}.tirb .go{font-size:18px!important;padding:12px 26px!important}.tirr{color:#64748b;font-size:13px;margin-top:10px}
 .tw:fullscreen .tirp{height:62vh}.tw:fullscreen .tirp .big{width:58vh!important;height:58vh!important}
 .mtl{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13.5px;color:#475569}.mtk{font-style:normal;font-weight:800;padding:2px 9px;border-radius:7px;font-size:12.5px;color:#fff}
+.trw{overflow:auto;max-height:calc(100vh - 200px);background:#e2e8f0;border-radius:12px;padding:12px 0}.trbox{margin:0 auto;overflow:hidden}.trsc{width:794px;transform-origin:top left}.trpg{width:794px;height:1123px;padding:8mm;box-sizing:border-box;display:flex;flex-direction:column;background:#fff;color:#0f172a;font-family:Arial,Helvetica,sans-serif;box-shadow:0 2px 12px rgba(15,23,42,.15)}.trpg *{box-sizing:border-box}.trpg header{display:flex;align-items:baseline;justify-content:space-between;background:linear-gradient(135deg,#4c1d95,#2563eb);color:#fff;border-radius:3mm;padding:3mm 5mm;margin-bottom:4mm}.trpg h1{margin:0;font-size:20pt}.trpg header span{font-size:10pt;opacity:.9}.trpg .gr{flex:1;display:grid;gap:3mm;min-height:0}.trpg .el{display:flex;flex-direction:column;min-height:0;min-width:0;border:.3mm solid #cbd5e1;border-radius:2.5mm;padding:1.5mm}.trpg .ph{flex:1;min-height:0;border-radius:1.8mm;background:#e2e8f0 center/cover no-repeat;display:flex;align-items:center;justify-content:center}.trpg .ph b{font-size:28pt;color:#64748b}.trpg .nm{flex:none;height:3.5em;margin-top:1.2mm;font-size:8.5pt;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}.trpg .nm b,.trpg .nm i{display:block;max-width:100%;white-space:nowrap;font-style:normal;text-wrap-style:balance;line-height:1.15}.trpg .nm i{font-weight:400}.trpg .bd{flex:none;font:bold 8.5pt 'Courier New',monospace;text-align:center;color:#4c1d95;margin-top:.5mm}.trEt{color:#64748b;font-size:13.5px}
 .mts{margin:-4px 0 10px;color:#64748b;font-size:13.5px}.mtw{overflow:auto;max-height:calc(100vh - 230px);border:1px solid var(--line);border-radius:12px}
 .mtt{border-collapse:separate;border-spacing:0;font-size:15px;width:100%;min-width:0}.mtt th{position:sticky;top:0;z-index:2;background:#f1f5f9;padding:9px 10px;font:800 13px var(--f);color:#334155;text-align:left;white-space:nowrap;border-bottom:1px solid var(--line)}
 .mtt td{padding:5px 10px;border-bottom:1px solid #eef2f7;vertical-align:middle}.mtt td.el{cursor:pointer;white-space:nowrap}.mtt td.el:hover{color:#1d4ed8}.mtt .mtn{display:flex;align-items:center;gap:9px}.mtt td.el .ph,.mtt td.el .noav{width:34px;height:34px;font-size:13px}
