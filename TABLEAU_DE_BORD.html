@@ -781,6 +781,9 @@ h2 .hgo .hgi{display:none!important}   /* les titres restent cliquables (encart 
 .cprog.orange .cpb i{background:#f59e0b}.cprog.rouge .cpb i{background:#dc2626}.cprog.rouge{color:#b91c1c}
 .cprog span{text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .clscard h2{white-space:nowrap;gap:6px;min-width:0}.clscard h2 .tag{white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}.clscard h2 .horloge{flex:none;font-size:26px}
+/* Zoom du navigateur : le titre et l'heure s'adaptent à la largeur de l'encart (jamais de débordement) */
+.clscard{container-type:inline-size}.clscard h2 .horloge{font-size:clamp(16px,10.5cqi,26px)}
+@container (max-width:260px){.clscard h2{font-size:15px;gap:4px}.clscard h2 .tag{padding:1px 7px}.clscard h2 .nbm{display:none}.clscard h2 .tag{flex:none;overflow:visible}.clscard h2 .horloge{font-size:clamp(16px,9cqi,26px)}}
 
 /* Photos des élèves (petites, pour mémoriser les visages) */
 img.ph{object-fit:cover;border-radius:50%;flex:none;background:#e2e8f0}
@@ -1285,7 +1288,7 @@ function render() {
   }
   // Classes
   const cl = S ? S.classes : [];
-  $('nbEleves').textContent = S ? cl.reduce((a, c) => a + c.eleves.length, 0) + ' élèves' : '';
+  $('nbEleves').innerHTML = S ? cl.reduce((a, c) => a + c.eleves.length, 0) + '<span class="nbm"> élèves</span>' : '';   // encart étroit (zoom) : le nombre seul
   $('classes').innerHTML = !S ? '<div class="empty">Connecte-toi pour voir tes classes.</div>' : !cl.length ? '<div class="empty">Aucune classe : ajoute-en avec la roue dentée.</div>' :
     cl.map((c, i) => { const n = c.eleves.length, ok = c.eleves.filter(e => e.ok).length, st = n && ok === n ? 'on' : ok ? 'mix' : '';
       return `<div class="clsw"><button type="button" class="cls c${i % 6}" data-cls="${i}"><b>${esc(c.nom)}</b></button><button type="button" class="ctog ${st}" data-tog="${i}" aria-label="Autoriser ou bloquer toute la classe ${esc(c.nom)}" aria-pressed="${st === 'on'}"></button></div>`; }).join('');
@@ -2503,7 +2506,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '16/12/2026 - 18h55';
+const VERSION_PAGE = '17/12/2026 - 08h00';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
