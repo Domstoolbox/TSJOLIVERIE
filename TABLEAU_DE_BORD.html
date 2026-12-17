@@ -1091,7 +1091,7 @@ function setSync(cls, txt) { $('sync').className = 'sync ' + cls; if (txt !== un
 let SEQ = 0, DERNIERE_MODIF = 0, MODIFS_EN_COURS = 0;
 // Encart d'attente (même style que les tests) pour les opérations que le professeur attend ; jamais pour l'actualisation automatique ni l'appel
 // Seulement les opérations longues qu'on attend vraiment (ouvrir le relevé, chercher les copies, enregistrer les classes, remise à zéro) ; jamais pour un clic rapide (statut d'un élève, suppression d'une ligne…)
-const ATT_TXT = { connexions: 'Chargement de l’historique…', carnet: 'Chargement du relevé de notes…', recherche: 'Recherche des copies…', classes: 'Enregistrement des classes…', raz: 'Remise à zéro…', donneesLire: 'Chargement…', recapAppels: 'Chargement des absences…', msgLire: 'Ouverture du message…', msgEcrire: 'Enregistrement du message…', msgSuppr: 'Suppression du message…', msgClasse: 'Message de la classe…' };
+const ATT_TXT = { profil: 'Ouverture du profil…', connexions: 'Chargement de l’historique…', carnet: 'Chargement du relevé de notes…', recherche: 'Recherche des copies…', classes: 'Enregistrement des classes…', raz: 'Remise à zéro…', donneesLire: 'Chargement…', recapAppels: 'Chargement des absences…', msgLire: 'Ouverture du message…', msgEcrire: 'Enregistrement du message…', msgSuppr: 'Suppression du message…', msgClasse: 'Message de la classe…' };
 async function call(action, extra) {
   const attT = extra && extra.sansAttente ? '' : ATT_TXT[action] || (action === 'admin' && !S ? 'Connexion…' : '');
   let attEl = null; const attTm = attT ? setTimeout(() => { attEl = document.createElement('div'); attEl.id = 'att4'; attEl.innerHTML = '<div></div>'; attEl.firstChild.textContent = attT; document.body.appendChild(attEl); }, 300) : 0;
@@ -2524,7 +2524,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '17/12/2026 - 11h30';
+const VERSION_PAGE = '17/12/2026 - 11h35';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
