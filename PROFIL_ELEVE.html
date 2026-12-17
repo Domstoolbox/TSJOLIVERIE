@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Mon profil · La Joliverie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--f:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--fh:"Space Grotesk",Inter,sans-serif;--bg:#f3f4f8;--card:#fff;--ink:#1b1b1f;--muted:#5d6270;--line:#e2e4ec;--r:16px;--sh:0 1px 2px rgba(16,24,40,.06),0 4px 14px rgba(16,24,40,.06);--blue:#1d4ed8;--violet:#6d28d9;--green:#15803d}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f);-webkit-text-size-adjust:100%}
+button,input,textarea{font-family:inherit}
+main{max-width:860px;margin:0 auto;padding:16px 14px 120px}
+main.centre{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding-bottom:16px}
+[hidden]{display:none!important}
+
+/* ---------- Code d'accès (même fenêtre que les tests) ---------- */
+#codewarning{width:100%;max-width:560px;margin:max(24px,10vh) auto 24px;background:#0b5ed7;color:#fff;border-radius:22px;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.14);padding:clamp(24px,4.5vw,36px) clamp(18px,4vw,36px)}
+#codewarning h2{font-weight:800;font-size:clamp(1.3rem,3.6vw,1.8rem);margin:0 0 10px;line-height:1.2}
+#codewarning .pfsous{margin:0 0 18px;font-size:1rem;line-height:1.5;font-weight:600}
+#codewarning .cg{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}
+#accessCodeInput{font:600 1.1rem ui-monospace,"Cascadia Mono",Consolas,"Liberation Mono",monospace;letter-spacing:.08em;text-transform:uppercase;text-align:center;width:min(260px,100%);height:50px;border:0;border-radius:12px;padding:0 12px;color:#1d2633;background:#fff;-webkit-text-security:disc}
+#accessCodeBtn{background:#fff;color:#0b5ed7;font-weight:700;font-size:1.05rem;height:50px;padding:0 26px;border:0;border-radius:12px;cursor:pointer}
+#accessCodeInput:focus-visible,#accessCodeBtn:focus-visible{outline:3px solid #ffd84d;outline-offset:2px}
+#codeMsg{background:#fde8e6;color:#b42318;margin:12px auto 0;max-width:300px;border-radius:10px;padding:8px 12px;font-weight:700}
+#codeCredit{margin:14px 0 0;font-size:.78rem;opacity:.75}
+#codeCredit small{font-size:.7rem;opacity:.85}
+.dtbX{cursor:pointer}
+
+/* ---------- Identification (mêmes écrans que les tests) ---------- */
+#idwarning{position:relative;width:100%;max-width:640px;align-self:center;margin:16px auto;padding:8px 0;color:#1b1b1f;text-align:center}
+#idwarning button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+#idwarning .idgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+#idwarning .idtile{min-height:104px;border:0;border-radius:20px;color:#fff;font-size:clamp(1.3rem,3.6vw,1.6rem);font-weight:800;letter-spacing:.02em;box-shadow:0 6px 18px rgba(16,24,40,.16)}
+#idwarning .idtile.idscan{background:linear-gradient(120deg,#0b1f3a,#1e3a8a);box-shadow:inset 0 -5px 0 #e8a33a,0 6px 18px rgba(16,24,40,.16);display:flex;align-items:center;justify-content:center;gap:10px;padding:0 12px;font-size:clamp(1rem,2.3vw,1.18rem);line-height:1.12;text-align:left;white-space:nowrap}
+#idwarning .idtile.idscan svg{width:44px;height:30px;flex:none;fill:none;stroke:#fff;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+#idwarning .idcam{position:relative;max-width:440px;margin:10px auto 0;aspect-ratio:4/3;border-radius:22px;overflow:hidden;background:#0b1f3a;box-shadow:0 10px 30px rgba(11,31,58,.25)}
+#idwarning .idcam video{width:100%;height:100%;object-fit:cover;display:block}
+#idwarning .idcam video.miroir{transform:scaleX(-1)}
+#idwarning .idcam i{position:absolute;inset:14% 20%;border:3px solid rgba(255,255,255,.92);border-radius:18px;box-shadow:0 0 0 999px rgba(11,31,58,.38)}
+#idwarning .idback{position:absolute;left:0;top:4px;width:44px;height:44px;border-radius:50%;border:1px solid #dfe3ec;background:#fff;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 2px 8px rgba(16,24,40,.08)}
+#idwarning svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#idwarning .idchip{display:inline-block;color:#fff;font-weight:800;font-size:1.15rem;letter-spacing:.03em;border-radius:999px;padding:9px 22px;margin:4px 0 22px;box-shadow:0 4px 14px rgba(16,24,40,.15)}
+#idwarning .idpin{display:flex;justify-content:center;gap:clamp(6px,2vw,12px)}
+#idwarning .idpin span{width:clamp(40px,11vw,54px);height:clamp(54px,14vw,66px);border-radius:14px;background:#fff;border:2px solid #dfe3ec;display:flex;align-items:center;justify-content:center}
+#idwarning .idpin span.cur{border-color:#2563eb;box-shadow:0 0 0 4px rgba(37,99,235,.15)}
+#idwarning .idpin span.on{border-color:#94a3b8}
+#idwarning .idpin span.on::after{content:"";width:16px;height:16px;border-radius:50%;background:#111827}
+#idwarning .idpin.busy span{border-color:#94a3b8;opacity:.6}
+#idwarning .idpin.err span{border-color:#dc2626;background:#fef2f2;animation:idshake .35s}
+@keyframes idshake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+#idwarning .idmsg{min-height:1.4em;margin:10px 0 6px;font-weight:700;color:#dc2626}
+#idwarning .idmsg.info{color:#475569}
+#idwarning .idpad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:300px;margin:0 auto}
+#idwarning .idpad button{height:58px;border-radius:16px;border:1px solid #e2e6ee;background:#fff;font-size:1.5rem;font-weight:700;color:#111827;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(16,24,40,.06)}
+#idwarning .idpad button:active{background:#eef2ff}
+#idwarning .idcard{display:flex;flex-direction:column;align-items:center;gap:14px;padding:8px 0}
+#idwarning .idav{width:84px;height:84px;border-radius:50%;color:#fff;font-size:1.9rem;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(16,24,40,.18)}
+#idwarning .idwho{display:flex;flex-direction:column;align-items:center;gap:2px}
+#idwarning .idwho b{font-size:clamp(1.5rem,5vw,2rem);font-weight:800}
+#idwarning .idwho span{font-size:clamp(1.15rem,3.8vw,1.4rem);color:#334155;font-weight:600}
+#idwarning .idwho i{font-style:normal;margin-top:8px;color:#fff;font-weight:800;font-size:.95rem;border-radius:999px;padding:5px 14px}
+#idwarning .idact{display:flex;gap:28px;margin-top:8px}
+#idwarning .idround{width:68px;height:68px;border-radius:50%;border:0;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 6px 18px rgba(16,24,40,.16)}
+#idwarning .idround svg{width:30px;height:30px;stroke-width:3}
+#idwarning .idround.ok{background:#16a34a;color:#fff}
+#idwarning .idround.no{background:#fff;color:#64748b;border:1px solid #dfe3ec;box-shadow:0 2px 8px rgba(16,24,40,.08)}
+#idwarning .idstop{display:inline-flex;align-items:center;gap:12px;background:#dc2626;color:#fff;border-radius:18px;padding:18px 26px;font-size:clamp(1.2rem,4vw,1.5rem);font-weight:800;box-shadow:0 8px 24px rgba(220,38,38,.3)}
+#idwarning .idstop svg{width:30px;height:30px;stroke-width:2.6}
+#idwarning .idload{width:42px;height:42px;margin:20px auto;border-radius:50%;border:4px solid #dfe3ec;border-top-color:#2563eb;animation:idspin .8s linear infinite}
+@keyframes idspin{to{transform:rotate(360deg)}}
+#idwarning h3{margin:0 0 6px;font:800 clamp(1.25rem,4vw,1.55rem) var(--fh)}
+#idwarning .idsous{margin:0 0 18px;color:#475569;font-weight:600}
+#idwarning .idlien{border:0;background:none;color:#1d4ed8;font-weight:700;font-size:.95rem;margin-top:16px;text-decoration:underline;text-underline-offset:3px}
+
+/* ---------- Le profil ---------- */
+.hero{position:relative;display:flex;align-items:center;gap:18px;border-radius:22px;padding:18px 20px;color:#fff;box-shadow:0 10px 28px rgba(16,24,40,.18);overflow:hidden}
+.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.09)}
+.hero .ph{width:96px;height:120px;flex:none;border-radius:16px;background:rgba(255,255,255,.18) center/cover no-repeat;display:flex;align-items:center;justify-content:center;font:800 2rem var(--fh);border:3px solid rgba(255,255,255,.55)}
+.hero .who{min-width:0;flex:1;position:relative;z-index:1}
+.hero .nom{font:800 clamp(1.6rem,5.5vw,2.3rem)/1.05 var(--fh);letter-spacing:.01em;overflow-wrap:anywhere}
+.hero .pre{font-size:clamp(1.1rem,3.6vw,1.35rem);font-weight:600;opacity:.95;margin-top:2px}
+.hero .cl{display:inline-block;margin-top:10px;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:4px 14px;font-weight:800;letter-spacing:.03em}
+.prog{margin:14px 2px 4px;display:flex;align-items:center;gap:12px;font-size:.9rem;font-weight:700;color:var(--muted)}
+.prog .bar{flex:1;height:10px;border-radius:99px;background:#e2e4ec;overflow:hidden}
+.prog .bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#22c55e,#16a34a);transition:width .4s}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:16px 16px 18px;margin-top:14px}
+.sec>h2{display:flex;align-items:center;gap:10px;margin:0 0 4px;font:700 1.15rem var(--fh);color:#0f172a}
+.sec>h2 i{width:30px;height:30px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;background:var(--c)}
+.sec>h2 i svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.sec>p.aide{margin:0 0 10px 40px;color:var(--muted);font-size:.9rem}
+.q{margin-top:14px}
+.q>label,.q>.lb{display:block;font-size:.78rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#64748b;margin:0 0 8px 2px}
+.tl{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
+.tl.l{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.tl.s{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.t{position:relative;min-height:48px;border:1.5px solid #d3d7e2;border-radius:14px;background:#fff;color:#334155;font-weight:700;font-size:.95rem;padding:9px 12px;cursor:pointer;display:flex;align-items:center;gap:9px;text-align:left;line-height:1.2;transition:background .15s,border-color .15s,color .15s,transform .1s;-webkit-tap-highlight-color:transparent}
+.t:active{transform:scale(.98)}
+.t svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
+.t small{display:block;font-weight:600;font-size:.74rem;opacity:.8;margin-top:1px}
+.t.on{background:var(--c);border-color:var(--c);color:#fff;box-shadow:0 4px 12px color-mix(in srgb,var(--c) 30%,transparent)}
+.t.on svg{opacity:1}
+.t:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
+.tl.s .t{justify-content:center;text-align:center}
+.in{width:100%;min-height:48px;border:1.5px solid #d3d7e2;border-radius:14px;background:#fff;padding:11px 14px;font-size:1rem;color:#111827}
+textarea.in{min-height:84px;resize:vertical;line-height:1.4}
+.in:focus{outline:none;border-color:#2563eb;box-shadow:0 0 0 4px rgba(37,99,235,.12)}
+input[type=date].in{max-width:240px}
+.prive{display:inline-flex;align-items:center;gap:6px;margin:2px 0 0 40px;font-size:.82rem;font-weight:700;color:#0f766e;background:#ccfbf1;border-radius:999px;padding:3px 10px}
+.barre{position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.barre>div{max-width:860px;margin:0 auto;display:flex;gap:10px;align-items:center}
+.barre .etat{flex:1;font-size:.9rem;font-weight:700;color:var(--muted);min-width:0}
+.barre .etat.ok{color:#15803d}.barre .etat.mod{color:#b45309}
+.btn{height:50px;border:0;border-radius:14px;padding:0 20px;font-weight:800;font-size:1rem;cursor:pointer;flex:none;min-width:130px}
+.btn.go{background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;box-shadow:0 6px 16px rgba(37,99,235,.3)}
+.btn.go:disabled{opacity:.6;cursor:default}
+.btn.sec2{background:#fff;color:#334155;border:1.5px solid #d3d7e2}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:200;background:#0f172a;color:#fff;border-radius:14px;padding:12px 18px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:92vw;text-align:center}
+#att4{position:fixed;inset:0;z-index:300;background:rgba(15,23,42,.35);display:flex;align-items:center;justify-content:center}
+#att4>div{background:#fff;border-radius:16px;padding:16px 22px;font-weight:700;box-shadow:0 12px 36px rgba(0,0,0,.2)}
+/* Espace enseignant */
+.ens{background:#ede9fe;border:1px solid #ddd6fe;color:#5b21b6;border-radius:14px;padding:10px 14px;font-weight:700;margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ens .sp{flex:1}
+.ens button{border:0;border-radius:10px;background:#fff;color:#5b21b6;font-weight:800;padding:8px 12px;cursor:pointer}
+.cls{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 14px}
+.cls button{border:0;border-radius:999px;color:#fff;font-weight:800;padding:9px 18px;cursor:pointer;opacity:.55}
+.cls button.on{opacity:1;box-shadow:0 4px 12px rgba(16,24,40,.2)}
+.lst{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.lst button{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid var(--line);background:#fff;border-radius:14px;padding:10px 12px;cursor:pointer;box-shadow:var(--sh);min-width:0}
+.lst b{display:block;font-weight:800}.lst span{display:block;font-size:.85rem;color:var(--muted)}
+.lst i{width:12px;height:12px;border-radius:50%;flex:none;background:#cbd5e1}
+.lst i.ok{background:#22c55e}.lst i.blq{background:#dc2626}
+.lst div{min-width:0}
+#pfScan{position:fixed;inset:0;z-index:100000;background:rgba(10,15,30,.88);display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center}
+#pfScan video,#pfScan .pfnocam{width:min(78vw,420px);aspect-ratio:1;object-fit:cover;border-radius:22px;border:3px solid rgba(255,255,255,.35);background:#000}
+#pfScan .pfnocam{display:flex;align-items:center;justify-content:center;color:#cbd5e1;font-weight:700}
+#pfScan video.miroir{transform:scaleX(-1)}
+#pfScan button{border:0;border-radius:14px;background:#fff;color:#1e3a8a;font-weight:800;font-size:15px;padding:12px 18px;cursor:pointer}
+#pfMdp{position:fixed;inset:0;z-index:100001;background:rgba(10,15,30,.88);display:flex;align-items:center;justify-content:center}
+#pfMdp .pfkw{background:#fff;border-radius:24px;padding:18px;box-shadow:0 30px 80px rgba(0,0,0,.4);text-align:center}
+#pfMdp .pfkw b{display:block;font-size:16px;color:#1e3a8a;margin:0 0 12px}
+#pfMdp .pfkp{display:grid;grid-template-columns:repeat(3,72px);grid-auto-rows:64px;gap:10px}
+#pfMdp .pfkp button{border:0;border-radius:16px;background:#f1f2f7;color:#1f2433;font:700 26px ui-monospace,Menlo,Consolas,monospace;cursor:pointer}
+#pfMdp .pfkp button.ok{grid-column:1/-1;background:linear-gradient(135deg,#7c3aed,#5b21b6);color:#fff;font:700 19px var(--f)}
+#pfMdp p{min-height:18px;margin:8px 0 0;font:700 13px var(--f);color:#dc2626}
+#pfMdp .pfkw.non{animation:pfNon .45s}@keyframes pfNon{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+@media (max-width:560px){
+  .hero{padding:14px;gap:14px}.hero .ph{width:76px;height:96px}
+  .sec>p.aide,.prive{margin-left:0}
+  .tl{grid-template-columns:repeat(2,minmax(0,1fr))}.tl.l{grid-template-columns:1fr}.tl.s{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .btn{min-width:0;padding:0 16px}
+}
+</style>
+<style id="typoDTB">/* Typographie : jamais un mot seul en bout de ligne ; titres, boutons et textes courts équilibrés */*{text-wrap:pretty}h1,h2,h3,h4,h5,h6,p,small,button,label,li,figcaption,th,b,strong{text-wrap:balance}</style>
+</head>
+<body>
+<main id="main" class="centre">
+  <div id="codewarning">
+    <h2>👤 MON PROFIL</h2>
+    <p class="pfsous">Saisis le code d'accès donné par ton professeur.</p>
+    <div class="cg">
+      <input type="text" id="accessCodeInput" placeholder="CODE D'ACCÈS" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" aria-label="Code d'accès">
+      <button type="button" id="accessCodeBtn">Valider</button>
+    </div>
+    <div id="codeMsg" hidden>Code incorrect.</div>
+    <div id="codeCredit">By Domstoolbo<span class="dtbX" id="dtbX">x</span> pour La Joliverie<br><small>Version du 17/12/2026 - 08h30</small></div>
+  </div>
+  <div id="idwarning" hidden><div id="idStep"></div></div>
+  <div id="profil" hidden></div>
+</main>
+<div class="barre" id="barre" hidden><div>
+  <span class="etat" id="etat"></span>
+  <button type="button" class="btn sec2" id="btFin">Terminer</button>
+  <button type="button" class="btn go" id="btSave">Enregistrer</button>
+</div></div>
+
+<script>
+'use strict';
+const TDB_URL = 'https://script.google.com/macros/s/AKfycbwxg9K8-EDTUVq2_KI4VOTDCJBAR2KaAxQzLOPMRFgpHfDwQHT6-aB-m7Kf6egNPojh2w/exec';   // script du tableau de bord
+const CARTE_H = '6d87fce4114d46747d68e4f1d4c8476fd8098d93549a78b00266c8ed1a07132b';   // empreinte du QR du verso de la carte enseignant
+const ID_COULEURS = [['#2563eb', '#1e40af'], ['#7c3aed', '#5b21b6'], ['#0d9488', '#0f766e'], ['#ea580c', '#c2410c'], ['#db2777', '#9d174d'], ['#0891b2', '#155e75']];
+const SVG = {
+  back: '<svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>', ok: '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  no: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>', del: '<svg viewBox="0 0 24 24"><path d="M21 5H9l-6 7 6 7h12z"/><path d="M17 9l-5 6M12 9l5 6"/></svg>',
+  stop: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>',
+  scan: '<svg viewBox="0 0 48 32"><rect x="1.5" y="1.5" width="45" height="29" rx="4"/><rect x="28" y="7" width="13" height="13" rx="1.5"/><path d="M31 10h3v3h-3zM35 14h3v3h-3z"/><path d="M7 9h14M7 14h10M7 24h34"/></svg>'
+};
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const ST = { code: '', classes: [], classe: '', badge: '', saisie: '', who: null, pin: '', aPin: false, step: '', prof: '', P: {}, sauve: '', jeton: '', ensClasse: '', liste: null, parScan: false, essais: 0 };
+function grad(c) { const L = ST.classes.length ? ST.classes : (ST.liste || []).map(x => x.nom); const i = L.indexOf(c), k = ID_COULEURS[(i < 0 ? 0 : i) % ID_COULEURS.length]; return `linear-gradient(135deg,${k[0]},${k[1]})`; }
+function toast(t, ms) { const o = document.createElement('div'); o.className = 'toast'; o.textContent = t; document.body.appendChild(o); setTimeout(() => o.remove(), ms || 2600); }
+function attente(txt, pr) { const o = document.createElement('div'); o.id = 'att4'; o.innerHTML = '<div></div>'; o.firstChild.textContent = txt; document.body.appendChild(o); return Promise.resolve(pr).finally(() => o.remove()); }
+async function appel(o) {
+  const ctl = 'AbortController' in window ? new AbortController() : null, t = setTimeout(() => { if (ctl) ctl.abort(); }, 25000);
+  try { const r = await fetch(TDB_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(o), redirect: 'follow', signal: ctl ? ctl.signal : undefined }); return await r.json(); }
+  finally { clearTimeout(t); }
+}
+// Élève : code du jour + badge + code secret ; enseignant : jeton de la carte + l'élève ouvert
+const prof = o => appel(Object.assign({ action: 'profil' }, ST.jeton ? Object.assign({ jeton: ST.jeton }, ST.who ? { classe: ST.who.classe, nom: ST.who.nom, prenom: ST.who.prenom } : {}) : { code: ST.code, badge: ST.badge, classe: ST.classe, pin: ST.pin }, o));
+
+// =====================================================================
+// 1. Code d'accès : le code du jour d'un test (ex. …A, …AW) ou base + P
+// =====================================================================
+async function validerCode() {
+  const c = ($('accessCodeInput').value || '').trim().toUpperCase().replace(/\s+/g, ''); if (!c) return;
+  $('codeMsg').hidden = true; ST.code = c;
+  let o = null; try { o = await attente('Vérification du code…', appel({ action: 'profil', quoi: 'debut', code: c })); } catch (e) {}
+  if (!o) { $('codeMsg').textContent = 'Connexion impossible : réessaie.'; $('codeMsg').hidden = false; return; }
+  if (!o.ok) { $('codeMsg').textContent = 'Code incorrect.'; $('codeMsg').hidden = false; $('accessCodeInput').select(); return; }
+  ST.classes = o.classes || []; $('codewarning').hidden = true; $('idwarning').hidden = false; idClasses();
+}
+$('accessCodeBtn').onclick = validerCode;
+$('accessCodeInput').addEventListener('keydown', e => { if (e.key === 'Enter') validerCode(); });
+
+// =====================================================================
+// 2. Identification (comme dans les tests) : carte scannée ou classe + n° de badge
+// =====================================================================
+function idShow(step, html) { if (step !== 'scan') camStop(); ST.step = step; $('idStep').innerHTML = html; }
+const idBack = () => `<button type="button" class="idback" data-act="back" aria-label="Retour">${SVG.back}</button>`;
+function idClasses() {
+  ST.who = null; ST.badge = ''; ST.pin = ''; ST.classe = '';
+  idShow('classes', '<div class="idgrid">' + (navigator.mediaDevices && navigator.mediaDevices.getUserMedia ? `<button type="button" class="idtile idscan" data-act="scan">${SVG.scan}<span>SCANNER<br>MA CARTE</span></button>` : '') +
+    ST.classes.map(c => `<button type="button" class="idtile" data-c="${esc(c)}" style="background:${grad(c)}">${esc(c)}</button>`).join('') + '</div>');
+}
+function idStop(t, puis) { idShow('stop', `<div class="idstop">${SVG.stop}<span>${esc(t)}</span></div>`); setTimeout(puis || idClasses, 3000); }
+// Pavé à 6 chiffres (badge) ou 4 chiffres (code secret)
+function pave(step, titre, n, msg, info, haut) {
+  ST.saisie = ''; ST.n = n;
+  const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'];
+  idShow(step, `${idBack()}${haut || ''}<div class="idchip" style="background:${ST.classe ? grad(ST.classe) : '#475569'}">${esc(titre)}</div>
+    <div class="idpin" id="idPin">${'<span></span>'.repeat(n)}</div><p class="idmsg${info ? ' info' : ''}" id="idMsg">${esc(msg || '')}</p>
+    <div class="idpad">${keys.map(k => k === '' ? '<span></span>' : `<button type="button" data-k="${k}" ${k === 'del' ? 'aria-label="Effacer"' : ''}>${k === 'del' ? SVG.del : k}</button>`).join('')}</div>`);
+  paveDessin();
+}
+function paveDessin() { document.querySelectorAll('#idPin span').forEach((c, i) => { c.classList.toggle('cur', i === ST.saisie.length); c.classList.toggle('on', i < ST.saisie.length); }); }
+function paveErr(t) { const p = $('idPin'); ST.saisie = ''; paveDessin(); if (p) { p.classList.remove('err'); void p.offsetWidth; p.classList.add('err'); } const m = $('idMsg'); if (m) { m.className = 'idmsg'; m.textContent = t; } try { navigator.vibrate && navigator.vibrate([60, 40, 60]); } catch (e) {} }
+function touche(k) {
+  if (!['badge', 'pin', 'pinNew', 'pinNew2'].includes(ST.step)) return;
+  const p = $('idPin'); if (p && p.classList.contains('err')) p.classList.remove('err');
+  if (k === 'del') ST.saisie = ST.saisie.slice(0, -1); else if (/^\d$/.test(k) && ST.saisie.length < ST.n) ST.saisie += k;
+  paveDessin();
+  if (ST.saisie.length === ST.n) { const v = ST.saisie; setTimeout(() => apresPave(v), 120); }
+}
+addEventListener('keydown', e => { if (!$('idwarning').hidden && /^\d$/.test(e.key)) touche(e.key); else if (!$('idwarning').hidden && e.key === 'Backspace') touche('del'); });
+async function apresPave(v) {
+  if (ST.step === 'badge') { ST.badge = v; await chercher(); return; }
+  if (ST.step === 'pin') { ST.pin = v; await ouvrir(); return; }
+  if (ST.step === 'pinNew') { ST.pinNew = v; pave('pinNew2', 'CODE SECRET', 4, 'Retape-le pour confirmer', true, '<h3>Confirme ton code secret</h3><p class="idsous">Le même code, une deuxième fois.</p>'); return; }
+  if (ST.step === 'pinNew2') { if (v !== ST.pinNew) { pave('pinNew', 'CODE SECRET', 4, 'Les deux codes sont différents : recommence', false, PIN_NEW_TXT); return; } enregistrer(v); }
+}
+async function chercher() {
+  const p = $('idPin'); if (p) p.classList.add('busy'); ST.step = 'wait';
+  let o = null; try { o = await attente('Identification en cours…', prof({ quoi: 'badge' })); } catch (e) {}
+  if (!o || !o.ok) { idStop(o && o.err === 'code' ? 'Code d’accès expiré' : 'Connexion impossible', o && o.err === 'code' ? retourCode : idClasses); return; }
+  if (!o.trouve) { ST.essais++; if (ST.essais >= 5) { idStop('Accès non autorisé', retourCode); return; } if (ST.parScan) scan('Carte inconnue'); else pave('badge', ST.classe || 'N° DE BADGE', 6, 'Badge inconnu'); return; }
+  ST.who = o.eleve; ST.classe = o.eleve.classe; ST.aPin = !!o.pin; ST.bloque = !!o.bloque;
+  const w = ST.who, ini = ((w.prenom || ' ')[0] + (w.nom || ' ')[0]).toUpperCase();
+  idShow('confirm', `<div class="idcard"><div class="idav" style="background:${grad(w.classe)}">${esc(ini)}</div>
+    <div class="idwho"><b>${esc(w.nom)}</b><span>${esc(w.prenom)}</span><i style="background:${grad(w.classe)}">${esc(w.classe)}</i></div>
+    <div class="idact"><button type="button" class="idround no" data-act="non" aria-label="Ce n’est pas moi">${SVG.no}</button><button type="button" class="idround ok" data-act="oui" aria-label="C’est moi">${SVG.ok}</button></div></div>`);
+}
+function apresConfirm() {
+  if (ST.bloque) { idShow('stop', `<div class="idstop">${SVG.stop}<span>Profil verrouillé</span></div><p class="idsous" style="margin-top:16px">Trop d’erreurs de code secret : demande à ton professeur de le remettre à zéro.</p>`); setTimeout(retourCode, 6000); return; }
+  if (ST.aPin) pave('pin', 'CODE SECRET', 4, 'Ton code secret à 4 chiffres', true, '<h3>Ton code secret</h3><p class="idsous">Celui que tu as choisi la première fois.</p>');
+  else ouvrir();
+}
+async function ouvrir() {
+  ST.step = 'wait';
+  let o = null; try { o = await attente('Ouverture de ton profil…', prof({ quoi: 'ouvrir' })); } catch (e) {}
+  if (!o) { idStop('Connexion impossible', apresConfirm); return; }
+  if (!o.ok) {
+    if (o.err === 'pin') { pave('pin', 'CODE SECRET', 4, '', false, '<h3>Ton code secret</h3><p class="idsous">Celui que tu as choisi la première fois.</p>'); paveErr('Code incorrect · encore ' + o.reste + ' essai' + (o.reste > 1 ? 's' : '')); return; }
+    if (o.err === 'bloque') { ST.bloque = true; apresConfirm(); return; }
+    idStop(o.err === 'code' ? 'Code d’accès expiré' : 'Erreur', retourCode); return;
+  }
+  afficherProfil(o.profil || {}, o.photo || '');
+}
+function retourCode() { camStop(); Object.assign(ST, { who: null, badge: '', pin: '', classe: '', P: {}, sauve: '', essais: 0 }); $('profil').hidden = true; $('barre').hidden = true; $('idwarning').hidden = true; $('codewarning').hidden = false; $('main').className = 'centre'; $('accessCodeInput').value = ''; ST.code = ''; }
+
+// Caméra : lecture du QR code de la carte (badge 6 chiffres ou QR Joliverie)
+let cam = null;
+function camStop() { if (cam) { clearTimeout(cam.t); try { cam.s.getTracks().forEach(x => x.stop()); } catch (e) {} cam = null; } }
+const chargerJsQR = () => window.jsQR ? Promise.resolve() : new Promise((ok, ko) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js'; s.onload = ok; s.onerror = ko; document.head.appendChild(s); });
+function bip() { try { const c = new (window.AudioContext || window.webkitAudioContext)(), o = c.createOscillator(), g = c.createGain(); o.type = 'square'; o.frequency.value = 1150; g.gain.value = .3; o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + .15); } catch (e) {} try { navigator.vibrate && navigator.vibrate(80); } catch (e) {} }
+async function lireQR(video, fini) {
+  const cv = document.createElement('canvas'), g = cv.getContext('2d', { willReadFrequently: true });
+  const boucle = () => { if (!cam) return;
+    if (video.videoWidth) { const k = Math.min(1, 640 / video.videoWidth); cv.width = video.videoWidth * k | 0; cv.height = video.videoHeight * k | 0; g.drawImage(video, 0, 0, cv.width, cv.height);
+      const q = jsQR(g.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height, { inversionAttempts: 'attemptBoth' }), t = q && String(q.data).trim();
+      if (t && fini(t)) return; }
+    cam.t = setTimeout(boucle, 140); };
+  boucle();
+}
+async function scan(msg) {
+  ST.parScan = true; ST.classe = '';
+  idShow('scan', `${idBack()}<div class="idcam"><video id="idVid" playsinline muted></video><i></i></div><p class="idmsg" id="idMsg">${esc(msg || '')}</p>`);
+  try {
+    const r = await Promise.all([navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false }), chargerJsQR()]);
+    if (ST.step !== 'scan') { r[0].getTracks().forEach(x => x.stop()); return; }
+    cam = { s: r[0], t: 0 }; const v = $('idVid'); v.srcObject = r[0];
+    const st = r[0].getVideoTracks()[0].getSettings ? r[0].getVideoTracks()[0].getSettings() : {}; if (st.facingMode !== 'environment') v.classList.add('miroir');
+    await v.play();
+    lireQR(v, t => { if (/^DTB-/.test(t) || t.length > 300 || t.length < 3) return false; bip(); camStop(); ST.badge = t; chercher(); return true; });
+  } catch (e) { camStop(); if (ST.step === 'scan') { ST.parScan = false; pave('badge', 'N° DE BADGE', 6); } }
+}
+$('idStep').addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.k) { touche(t.dataset.k); return; }
+  if (t.dataset.c) { ST.classe = t.dataset.c; ST.parScan = false; pave('badge', ST.classe, 6); return; }
+  const a = t.dataset.act;
+  if (a === 'scan') scan();
+  else if (a === 'back') { if (ST.step === 'pinNew' || ST.step === 'pinNew2') { $('idwarning').hidden = true; $('profil').hidden = false; $('barre').hidden = false; $('main').className = ''; } else idClasses(); }
+  else if (a === 'oui') apresConfirm();
+  else if (a === 'non') { if (ST.parScan) scan(); else pave('badge', ST.classe, 6); }
+});
+
+// =====================================================================
+// 3. Le profil : des tuiles qui se colorent au toucher, peu de texte
+// =====================================================================
+const IC = {
+  ecole: '<path d="M3 10l9-5 9 5-9 5-9-5z"/><path d="M7 12v4c0 1.5 2.2 3 5 3s5-1.5 5-3v-4"/>',
+  moi: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+  route: '<circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 000-6H9a3 3 0 010-6h6.5"/>',
+  pap: '<path d="M12 21s-7-4.5-7-10a4 4 0 017-2.6A4 4 0 0119 11c0 5.5-7 10-7 10z"/>',
+  classe: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+  projet: '<path d="M12 2l3 6.5 7 .9-5.2 4.8 1.4 7L12 17.8 5.8 21.2l1.4-7L2 9.4l7-.9z"/>',
+  sante: '<path d="M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7z"/>',
+  bulle: '<path d="M21 12a8 8 0 01-11.6 7.1L4 20l1.1-4.6A8 8 0 1121 12z"/>',
+  pied: '<circle cx="13" cy="4" r="2"/><path d="M10 21l2-6-3-3 2-5 4 3 3 1M9 12l-3 2"/>',
+  velo: '<circle cx="5.5" cy="17" r="3.5"/><circle cx="18.5" cy="17" r="3.5"/><path d="M5.5 17l4-8h5l4 8M9.5 9L12 17h-6.5M14 6h3"/>',
+  trott: '<circle cx="6" cy="19" r="2"/><circle cx="18" cy="19" r="2"/><path d="M8 19h8M16 19l-2-14h3"/>',
+  bus: '<rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 11h16M8 21v-3M16 21v-3"/><circle cx="8" cy="14.5" r=".8"/><circle cx="16" cy="14.5" r=".8"/>',
+  tram: '<rect x="5" y="5" width="14" height="13" rx="3"/><path d="M9 2h6M12 2v3M5 12h14M8 21l2-3M16 21l-2-3"/>',
+  train: '<rect x="5" y="3" width="14" height="14" rx="4"/><path d="M5 10h14M8 21l2-4M16 21l-2-4"/><circle cx="9" cy="13.5" r=".8"/><circle cx="15" cy="13.5" r=".8"/>',
+  moto: '<circle cx="5" cy="17" r="3"/><circle cx="19" cy="17" r="3"/><path d="M8 17h6l3-6h-4l-2-3H8M14 11l-3 6"/>',
+  voiture: '<path d="M5 16V11l2-5h10l2 5v5M3 16h18v3H3z"/><circle cx="7.5" cy="16" r="1.5"/><circle cx="16.5" cy="16" r="1.5"/>'
+};
+const ico = k => `<svg viewBox="0 0 24 24">${IC[k]}</svg>`;
+// Champs : f = clé dans le Google Sheet ; m = plusieurs choix possibles ; si = affiché seulement si … ; t = tuiles [valeur, petite précision, icône]
+const SECTIONS = [
+  { t: 'Ma scolarité', i: 'ecole', c: '#2563eb', q: [
+    { f: 'redouble', l: 'Je redouble ma première STI2D', s: 1, t: [['Non'], ['Oui']] },
+    { f: 'avant', l: 'L’an dernier, j’étais en', s: 1, si: ['redouble', 'Oui'], t: [['1re STI2D'], ['1re générale'], ['Autre']] }] },
+  { t: 'Moi', i: 'moi', c: '#7c3aed', q: [{ f: 'naissance', l: 'Date de naissance', date: 1 }] },
+  { t: 'Mon trajet', i: 'route', c: '#0d9488', q: [
+    { f: 'transports', l: 'Pour venir au lycée le matin', m: 1, t: [['À pied', '', 'pied'], ['Vélo', '', 'velo'], ['Trottinette', '', 'trott'], ['Bus', '', 'bus'], ['Tram', '', 'tram'], ['Train', '', 'train'], ['Scooter / moto', '', 'moto'], ['Voiture', '', 'voiture']] },
+    { f: 'trajet', l: 'Temps de trajet maison → lycée', s: 1, t: [['Moins de 15 min'], ['15 à 30 min'], ['30 à 45 min'], ['45 min à 1 h'], ['Plus d’1 h']] },
+    { f: 'regime', l: 'Pendant la semaine', s: 1, t: [['Externe'], ['Demi-pensionnaire'], ['Interne'], ['Logement en ville']] }] },
+  { t: 'Mon PAP', i: 'pap', c: '#db2777', aide: 'Plan d’Accompagnement Personnalisé', q: [
+    { f: 'pap', l: 'J’ai un PAP', s: 1, t: [['Non'], ['Oui']] },
+    { f: 'amenag', l: 'J’ai besoin de', m: 1, si: ['pap', 'Oui'], large: 1, t: [
+      ['1/3 temps ou sujet plus court', 'pendant les évaluations'], ['Un ordinateur en classe'], ['Des documents numériques', 'à compléter sur ordinateur'],
+      ['Un casque anti-bruit', 'en classe'], ['Des consignes lues à voix haute', 'version audio, avec écouteurs'], ['Des documents en gros caractères'],
+      ['Des fiches résumé', 'claires et colorées, une page A4']] },
+    { f: 'amenagAutre', l: 'Autre besoin', si: ['pap', 'Oui'], txt: 'Si tu as un autre besoin, écris-le ici' }] },
+  { t: 'En classe', i: 'classe', c: '#ea580c', q: [
+    { f: 'classe2', l: 'C’est utile à savoir', m: 1, large: 1, t: [['Je vois mal de loin', 'mieux vaut être devant'], ['J’entends mal', 'mieux vaut être devant'], ['Je suis gaucher / gauchère'], ['Je préfère ne pas passer au tableau']] },
+    { f: 'maison', l: 'À la maison, j’ai', m: 1, t: [['Un ordinateur'], ['Internet'], ['Une imprimante'], ['Un endroit calme', 'pour travailler']] }] },
+  { t: 'Mon projet', i: 'projet', c: '#16a34a', q: [
+    { f: 'option', l: 'Option envisagée en terminale STI2D', m: 1, codes: 1, t: [['EE', 'Énergies et environnement'], ['AC', 'Architecture et construction'], ['ITEC', 'Innovation technologique et éco-conception'], ['SIN', 'Systèmes d’information et numérique']] },
+    { f: 'apres', l: 'Après le bac, je pense à', m: 1, t: [['BTS'], ['BUT'], ['École d’ingénieurs'], ['Prépa'], ['Apprentissage'], ['Travailler'], ['Je ne sais pas encore']] }] },
+  { t: 'Ma santé', i: 'sante', c: '#dc2626', prive: 1, q: [
+    { f: 'sante', l: 'J’ai un problème de santé à signaler', s: 1, t: [['Non'], ['Oui']] },
+    { f: 'santeQuoi', l: 'Lequel ?', si: ['sante', 'Oui'], txt: 'Ex. : asthme, allergie, diabète, épilepsie…', court: 1 },
+    { f: 'santeFaire', l: 'S’il m’arrive quelque chose en cours, il faut', si: ['sante', 'Oui'], txt: 'Ex. : me laisser prendre mon inhalateur dans mon sac, appeler l’infirmerie…' },
+    { f: 'santeEviter', l: 'Il ne faut surtout pas', si: ['sante', 'Oui'], txt: 'Ex. : me laisser seul(e), me donner à manger…' }] },
+  { t: 'Libre', i: 'bulle', c: '#0891b2', aide: 'Ce que tu veux que ton professeur sache.', q: [{ f: 'libre', l: 'Message pour mon professeur', txt: 'Ce que tu veux : une passion, une difficulté, une info utile…' }] }
+];
+const QS = SECTIONS.flatMap(s => s.q);
+const valeurs = f => String(ST.P[f] || '').split(/\s*,\s*/).filter(Boolean);
+const visible = q => !q.si || valeurs(q.si[0]).includes(q.si[1]);
+function qHTML(q, c) {
+  let h = '';
+  if (q.t) { const L = valeurs(q.f), cl = q.large ? ' l' : q.codes ? '' : q.t.length <= 3 && q.t.every(x => x[0].length < 14) ? ' s' : '';
+    h = `<div class="lb" id="lb_${q.f}">${esc(q.l)}${q.m ? ' <span style="text-transform:none;letter-spacing:0;font-weight:600">· plusieurs choix possibles</span>' : ''}</div><div class="tl${cl}" role="group" aria-labelledby="lb_${q.f}">` +
+      q.t.map(x => `<button type="button" class="t${L.includes(x[0]) ? ' on' : ''}" data-f="${q.f}" data-v="${esc(x[0])}" aria-pressed="${L.includes(x[0])}" style="--c:${c}">${x[2] ? ico(x[2]) : ''}<span>${q.codes ? `<b style="font-size:1.1rem">${esc(x[0])}</b>` : esc(x[0])}${x[1] ? `<small>${esc(x[1])}</small>` : ''}</span></button>`).join('') + '</div>'; }
+  else if (q.date) h = `<label for="in_${q.f}">${esc(q.l)}</label><input class="in" type="date" id="in_${q.f}" data-in="${q.f}" value="${esc(versISO(ST.P[q.f]))}" max="${new Date().toISOString().slice(0, 10)}">`;
+  else if (q.court) h = `<label for="in_${q.f}">${esc(q.l)}</label><input class="in" type="text" id="in_${q.f}" data-in="${q.f}" maxlength="200" placeholder="${esc(q.txt)}" value="${esc(ST.P[q.f])}">`;
+  else h = `<label for="in_${q.f}">${esc(q.l)}</label><textarea class="in" id="in_${q.f}" data-in="${q.f}" maxlength="1500" placeholder="${esc(q.txt)}">${esc(ST.P[q.f])}</textarea>`;
+  return `<div class="q" data-q="${q.f}"${visible(q) ? '' : ' hidden'}>${h}</div>`;
+}
+const versISO = d => { const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(d || '')); return m ? `${m[3]}-${m[2]}-${m[1]}` : ''; };
+const versFR = d => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(d || '')); return m ? `${m[3]}/${m[2]}/${m[1]}` : ''; };
+function afficherProfil(P, photo) {
+  camStop(); ST.P = Object.assign({}, P); delete ST.P.majLe; delete ST.P.majPar; ST.sauve = JSON.stringify(ST.P);
+  const w = ST.who, ini = ((w.prenom || ' ')[0] + (w.nom || ' ')[0]).toUpperCase();
+  $('profil').innerHTML = (ST.jeton ? `<div class="ens"><span>🔒 Espace enseignant</span><span class="sp"></span>${ST.aPin ? '<button type="button" id="btPin">Remettre à zéro son code secret</button>' : ''}<button type="button" id="btListe">← Liste des élèves</button></div>` : '') +
+    `<div class="hero" style="background:${grad(w.classe)}"><div class="ph"${photo ? ` style="background-image:url('${photo}')"` : ''}>${photo ? '' : esc(ini)}</div>
+      <div class="who"><div class="nom">${esc(w.nom)}</div><div class="pre">${esc(w.prenom)}</div><span class="cl">${esc(w.classe)}</span></div></div>
+    <div class="prog"><span id="pgTxt"></span><span class="bar"><i id="pgBar"></i></span></div>` +
+    SECTIONS.map(s => `<section class="sec" style="--c:${s.c}"><h2><i>${ico(s.i)}</i>${esc(s.t)}</h2>${s.aide ? `<p class="aide">${esc(s.aide)}</p>` : ''}${s.prive ? '<span class="prive">🔒 Seul ton professeur peut lire ces informations</span>' : ''}${s.q.map(q => qHTML(q, s.c)).join('')}</section>`).join('') +
+    (P.majLe ? `<p style="text-align:center;color:var(--muted);font-size:.85rem;margin:16px 0 0">Dernière mise à jour : ${esc(P.majLe)}${P.majPar ? ' · ' + esc(P.majPar) : ''}</p>` : '');
+  $('idwarning').hidden = true; $('codewarning').hidden = true; $('profil').hidden = false; $('barre').hidden = false; $('main').className = '';
+  scrollTo(0, 0); majEtat(); actif();
+}
+function majEtat() {
+  const vis = QS.filter(visible), rempli = vis.filter(q => String(ST.P[q.f] || '').trim()).length, pc = Math.round(100 * rempli / Math.max(1, vis.length));
+  $('pgTxt').textContent = 'Profil complété à ' + pc + ' %'; $('pgBar').style.width = pc + '%';
+  const mod = JSON.stringify(ST.P) !== ST.sauve, e = $('etat');
+  e.className = 'etat' + (mod ? ' mod' : ST.sauve !== '{}' ? ' ok' : ''); e.textContent = mod ? '● Non enregistré' : ST.dejaSauve ? '✓ Enregistré' : '';
+}
+$('profil').addEventListener('click', e => {
+  const b = e.target.closest('.t[data-f]');
+  if (b) {
+    const q = QS.find(x => x.f === b.dataset.f), v = b.dataset.v; let L = valeurs(q.f);
+    if (q.m) L = L.includes(v) ? L.filter(x => x !== v) : q.t.map(x => x[0]).filter(x => L.includes(x) || x === v);
+    else L = L.includes(v) ? [] : [v];
+    ST.P[q.f] = L.join(', ');
+    b.parentNode.querySelectorAll('.t').forEach(x => { const on = L.includes(x.dataset.v); x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
+    QS.filter(x => x.si && x.si[0] === q.f).forEach(x => { const d = document.querySelector(`.q[data-q="${x.f}"]`); if (d) d.hidden = !visible(x); });
+    majEtat(); return;
+  }
+  if (e.target.id === 'btListe') { quitterSiModifie(() => ensListe()); return; }
+  if (e.target.id === 'btPin') ensPinZero();
+});
+$('profil').addEventListener('input', e => { const f = e.target.dataset.in; if (!f) return; ST.P[f] = e.target.type === 'date' ? versFR(e.target.value) : e.target.value; majEtat(); });
+function quitterSiModifie(f) { if (JSON.stringify(ST.P) !== ST.sauve && !confirm('Tes modifications ne sont pas enregistrées. Quitter quand même ?')) return; f(); }
+
+// Enregistrer : la 1re fois, l'élève choisit son code secret (4 chiffres)
+const PIN_NEW_TXT = '<h3>Choisis ton code secret</h3><p class="idsous">4 chiffres, pour protéger ton profil. Garde-le pour toi : il te sera demandé pour le modifier.</p>';
+$('btSave').onclick = () => {
+  if (ST.jeton || ST.aPin) { enregistrer(); return; }
+  $('profil').hidden = true; $('barre').hidden = true; $('idwarning').hidden = false; $('main').className = 'centre';
+  pave('pinNew', 'CODE SECRET', 4, '', false, PIN_NEW_TXT);
+};
+async function enregistrer(nouveauPin) {
+  const b = $('btSave'); b.disabled = true;
+  let o = null; try { o = await attente('Enregistrement…', prof(Object.assign({ quoi: 'ecrire', profil: ST.P }, nouveauPin ? { nouveauPin } : {}))); } catch (e) {}
+  b.disabled = false;
+  if (nouveauPin) { $('idwarning').hidden = true; $('profil').hidden = false; $('barre').hidden = false; $('main').className = ''; }
+  if (!o || !o.ok) { toast(o && o.err === 'code' ? 'Code d’accès expiré : redemande-le à ton professeur' : 'Enregistrement impossible : réessaie', 3500); return; }
+  if (nouveauPin) { ST.pin = nouveauPin; ST.aPin = true; }
+  ST.sauve = JSON.stringify(ST.P); ST.dejaSauve = true; majEtat(); toast('✓ Profil enregistré');
+}
+$('btFin').onclick = () => quitterSiModifie(() => { if (ST.jeton) ensListe(); else { $('profil').hidden = true; $('barre').hidden = true; $('profil').innerHTML = ''; ST.P = {}; $('idwarning').hidden = false; $('main').className = 'centre'; idClasses(); toast('À bientôt !'); } });
+// Ordinateur partagé : sans activité pendant 10 minutes, le profil se ferme tout seul
+let tInactif = 0;
+function actif() { clearTimeout(tInactif); if ($('profil').hidden || ST.jeton) return; tInactif = setTimeout(() => { if ($('profil').hidden) return; $('profil').hidden = true; $('barre').hidden = true; $('profil').innerHTML = ''; ST.P = {}; $('idwarning').hidden = false; $('main').className = 'centre'; idClasses(); }, 10 * 60000); }
+['click', 'keydown', 'input', 'touchstart'].forEach(ev => addEventListener(ev, actif, { passive: true }));
+addEventListener('beforeunload', e => { if (!$('profil').hidden && JSON.stringify(ST.P) !== ST.sauve) { e.preventDefault(); e.returnValue = ''; } });
+
+// =====================================================================
+// 4. Espace enseignant : clic sur le « x » de Domstoolbox → carte enseignant (ou code du tableau de bord)
+//    → liste des élèves de chaque classe, ouverture et modification de n'importe quel profil
+// =====================================================================
+async function sha256hex(t) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+function ensFermerScan() { camStop(); const o = $('pfScan'); if (o) o.remove(); }
+async function ensScan() {
+  if ($('pfScan') || $('pfMdp')) return;
+  const o = document.createElement('div'); o.id = 'pfScan'; o.innerHTML = '<video playsinline muted></video><button type="button" class="kb">⌨ Saisir le code</button>';
+  o.addEventListener('click', ev => { if (ev.target === o) ensFermerScan(); if (ev.target.closest('.kb')) { ensFermerScan(); ensMdp(); } });
+  document.body.appendChild(o);
+  try {
+    const r = await Promise.all([navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false }), chargerJsQR()]);
+    if (!$('pfScan')) { r[0].getTracks().forEach(x => x.stop()); return; }
+    cam = { s: r[0], t: 0 }; const v = o.querySelector('video'); v.srcObject = r[0]; await v.play();
+    lireQR(v, t => { sha256hex(t).then(h => { if (h === CARTE_H) { bip(); ST.jeton = t.split(':').pop(); ensFermerScan(); ensListe(); } }); return false; });
+  } catch (e) { camStop(); const v = o.querySelector('video'); if (v) v.outerHTML = '<div class="pfnocam">Caméra indisponible</div>'; }
+}
+function ensMdp() {
+  const m = document.createElement('div'); m.id = 'pfMdp'; let saisie = '';
+  m.innerHTML = '<div class="pfkw"><b>🔒 Code du tableau de bord</b><div class="pfkp">' + ['#', '{', '[', '|', '@', ']', '}', '¤', '%'].map(k => `<button type="button" data-k="${k}">${k}</button>`).join('') + '<button type="button" class="ok">OK</button></div><p></p></div>';
+  document.body.appendChild(m);
+  const w = m.querySelector('.pfkw'), msg = m.querySelector('p'), ok = m.querySelector('.ok');
+  const fermer = () => { m.remove(); removeEventListener('keydown', clav, true); };
+  const valider = async () => { const v = saisie; saisie = ''; if (!v || ok.disabled) return; ok.disabled = true; msg.textContent = '';
+    let r = null; try { r = await attente('Vérification du code…', appel({ action: 'jetonProf', mdp: v })); } catch (e) {}
+    ok.disabled = false;
+    if (r && r.ok && r.jeton) { ST.jeton = r.jeton; fermer(); ensListe(); return; }
+    msg.textContent = r && r.err === 'mdp' ? 'Code incorrect' : 'Tableau de bord injoignable'; w.classList.remove('non'); void w.offsetWidth; w.classList.add('non'); };
+  const clav = e => { if (e.key === 'Escape') { fermer(); return; } if (e.key === 'Enter') { e.preventDefault(); valider(); } else if (e.key === 'Backspace') { e.preventDefault(); saisie = saisie.slice(0, -1); } else if (e.key.length === 1) { e.preventDefault(); saisie += e.key; } };
+  addEventListener('keydown', clav, true);
+  m.addEventListener('click', ev => { if (ev.target === m) { fermer(); return; } const k = ev.target.closest('[data-k]'); if (k) { saisie += k.dataset.k; msg.textContent = ''; return; } if (ev.target.closest('.ok')) valider(); });
+}
+$('dtbX').addEventListener('click', ensScan);
+async function ensListe() {
+  ST.who = null;
+  $('barre').hidden = true; $('codewarning').hidden = true; $('idwarning').hidden = true; $('main').className = '';
+  let o = null; try { o = await attente('Chargement des élèves…', prof({ quoi: 'liste' })); } catch (e) {}
+  if (!o || !o.ok) { toast(o && o.err === 'carte' ? 'Carte refusée' : 'Connexion impossible', 3500); ST.jeton = ''; retourCode(); return; }
+  ST.liste = o.classes || []; if (!ST.ensClasse || !ST.liste.some(c => c.nom === ST.ensClasse)) ST.ensClasse = (ST.liste[0] || {}).nom || '';
+  ensDessin();
+}
+function ensDessin() {
+  const c = ST.liste.find(x => x.nom === ST.ensClasse) || { eleves: [] }, n = c.eleves.filter(e => e.maj).length;
+  $('profil').innerHTML = `<div class="ens"><span>🔒 Espace enseignant · profils des élèves</span><span class="sp"></span><button type="button" id="btQuit">Quitter</button></div>
+    <div class="cls">${ST.liste.map(x => `<button type="button" data-cl="${esc(x.nom)}" class="${x.nom === ST.ensClasse ? 'on' : ''}" style="background:${grad(x.nom)}">${esc(x.nom)}</button>`).join('')}</div>
+    <p style="color:var(--muted);font-weight:700;margin:0 0 10px">${n} profil${n > 1 ? 's' : ''} rempli${n > 1 ? 's' : ''} sur ${c.eleves.length}</p>
+    <div class="lst">${c.eleves.map((e, i) => `<button type="button" data-i="${i}"><i class="${e.bloque ? 'blq' : e.maj ? 'ok' : ''}"></i><div><b>${esc(e.nom)}</b><span>${esc(e.prenom)}${e.bloque ? ' · verrouillé' : e.maj ? ' · ' + esc(String(e.maj).slice(0, 10)) : ' · pas encore rempli'}</span></div></button>`).join('')}</div>`;
+  $('profil').hidden = false;
+}
+document.addEventListener('click', async e => {
+  if (!ST.jeton || $('profil').hidden) return;
+  const cl = e.target.closest('[data-cl]'); if (cl) { ST.ensClasse = cl.dataset.cl; ensDessin(); return; }
+  if (e.target.id === 'btQuit') { ST.jeton = ''; ST.who = null; $('profil').innerHTML = ''; retourCode(); return; }
+  const b = e.target.closest('.lst [data-i]'); if (!b) return;
+  const el = (ST.liste.find(x => x.nom === ST.ensClasse) || { eleves: [] }).eleves[+b.dataset.i]; if (!el) return;
+  let o = null; try { o = await attente('Ouverture du profil…', prof({ quoi: 'lire', classe: ST.ensClasse, nom: el.nom, prenom: el.prenom })); } catch (x) {}
+  if (!o || !o.ok) { toast('Ouverture impossible', 3000); return; }
+  ST.who = o.eleve; ST.aPin = !!o.pin; ST.dejaSauve = false; afficherProfil(o.profil || {}, o.photo || '');
+});
+async function ensPinZero() {
+  if (!confirm('Remettre à zéro le code secret de ' + ST.who.prenom + ' ? Il en choisira un nouveau au prochain enregistrement.')) return;
+  let o = null; try { o = await attente('Remise à zéro…', appel({ action: 'profil', jeton: ST.jeton, quoi: 'pinZero', classe: ST.who.classe, nom: ST.who.nom, prenom: ST.who.prenom })); } catch (e) {}
+  if (o && o.ok) { ST.aPin = false; const b = $('btPin'); if (b) b.remove(); toast('Code secret remis à zéro'); } else toast('Impossible', 3000);
+}
+</script>
+</body>
+</html>
