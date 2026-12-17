@@ -2235,7 +2235,7 @@ async function profilVoir(classe, nom, prenom, photo) {
     ? `<div class="pvs"><h4>⚠️ Santé${v('santeQuoi') ? ' : ' + esc(v('santeQuoi')) : ''}</h4>${v('santeFaire') ? `<p><span>À faire</span>${esc(v('santeFaire'))}</p>` : ''}${v('santeEviter') ? `<p><span>À ne pas faire</span>${esc(v('santeEviter'))}</p>` : ''}</div>`
     : `<div class="pvs ok">${v('sante') === 'Non' ? 'Santé : rien à signaler' : 'Santé : non renseignée'}</div>`;
   const corps = !P.majLe ? '<p class="mts">Pas encore de profil : l’élève ne l’a pas rempli.</p>' : sante +
-    L('PAP', v('pap')) + L('Besoins (PAP)', [v('amenag'), v('amenagAutre')].filter(Boolean).join(', ')) +
+    L('PAP', v('pap')) + (v('amenag') || v('amenagAutre') ? `<div class="pvl"><span>Aménagements</span><b>${v('amenag').split(/\s*,\s*/).concat(v('amenagAutre') ? [v('amenagAutre')] : []).filter(Boolean).map(x => '• ' + esc(x)).join('<br>')}</b></div>` : '') +
     L('Redoublant', v('redouble') + (v('redouble') === 'Oui' && v('avant') ? ' · l’an dernier en ' + v('avant') : '')) + L('Né(e) le', v('naissance')) +
     L('Transports', v('transports')) + L('Trajet', v('trajet')) + L('Semaine', v('regime')) +
     `<p class="mts" style="margin:10px 0 0">Mis à jour le ${esc(P.majLe)}${P.majPar ? ' · ' + esc(P.majPar) : ''}</p>`;
@@ -2536,7 +2536,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '17/12/2026 - 16h30';
+const VERSION_PAGE = '17/12/2026 - 19h10';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');

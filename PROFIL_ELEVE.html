@@ -86,7 +86,7 @@ main.centre{min-height:100vh;min-height:100dvh;display:flex;flex-direction:colum
 .q{margin-top:14px}
 .q>label,.q>.lb{display:block;font-size:.78rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#64748b;margin:0 0 8px 2px}
 .tl{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
-.tl.l{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.tl.l{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}.tl.u{grid-template-columns:1fr}.tl.u .t{min-height:52px;font-weight:600}
 .tl.s{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
 .t{position:relative;min-height:48px;border:1.5px solid #d3d7e2;border-radius:14px;background:#fff;color:#334155;font-weight:700;font-size:.95rem;padding:9px 12px;cursor:pointer;display:flex;align-items:center;gap:9px;text-align:left;line-height:1.2;transition:background .15s,border-color .15s,color .15s,transform .1s;-webkit-tap-highlight-color:transparent}
 .t:active{transform:scale(.98)}
@@ -151,7 +151,7 @@ input[type=date].in{max-width:240px}
 <main id="main" class="centre">
   <div id="idwarning"><div id="idStep"><div class="idload"></div></div></div>
   <div id="profil" hidden></div>
-  <p id="credit">By Domstoolbo<span class="dtbX" id="dtbX">x</span> pour La Joliverie<br><small>Version du 17/12/2026 - 09h30</small></p>
+  <p id="credit">By Domstoolbo<span class="dtbX" id="dtbX">x</span> pour La Joliverie<br><small>Version du 17/12/2026 - 19h10</small></p>
 </main>
 <div class="barre" id="barre" hidden><div>
   <span class="etat" id="etat"></span>
@@ -316,10 +316,11 @@ const SECTIONS = [
     { f: 'regime', l: 'Pendant la semaine', s: 1, t: [['Externe'], ['Interne'], ['Logement en ville']] }] },
   { t: 'Mon PAP', i: 'pap', c: '#db2777', aide: 'Plan d’Accompagnement Personnalisé', q: [
     { f: 'pap', l: 'J’ai un PAP', s: 1, t: [['Non'], ['Oui']] },
-    { f: 'amenag', l: 'J’ai besoin de', m: 1, si: ['pap', 'Oui'], large: 1, t: [
-      ['1/3 temps ou sujet plus court', 'pendant les évaluations'], ['Un ordinateur en classe'], ['Des documents numériques', 'à compléter sur ordinateur'],
-      ['Un casque anti-bruit', 'en classe'], ['Des consignes lues à voix haute', 'version audio, avec écouteurs'], ['Des documents en gros caractères'],
-      ['Des fiches résumé', 'claires et colorées, une page A4']] },
+    { f: 'amenag', l: 'Les aménagements de mon PAP', m: 1, si: ['pap', 'Oui'], large: 1, une: 1, t: [
+      ['Accorder un temps majoré ou diminuer le nombre d’exercices et de questions lors des évaluations'], ['Permettre l’utilisation d’un ordinateur en classe'],
+      ['Fournir systématiquement une version numérique modifiable des documents distribués'], ['Agrandir les documents (police adaptée)'],
+      ['Fournir régulièrement des fiches de synthèse claires et colorées résumant l’essentiel de ce qu’il faut connaître'], ['Autoriser le port de protections auditives en classe'],
+      ['Formuler ou reformuler oralement les consignes et les questions lors des évaluations et des exercices (écouteurs autorisés)'], ['Ne pas pénaliser l’orthographe ni la grammaire dans les matières scientifiques']] },
     { f: 'amenagAutre', l: 'Autre besoin', si: ['pap', 'Oui'], txt: 'Si tu as un autre besoin, écris-le ici' }] },
   { t: 'Ma santé', i: 'sante', c: '#dc2626', prive: 1, q: [
     { f: 'sante', l: 'J’ai un problème de santé à signaler', s: 1, t: [['Non'], ['Oui']] },
@@ -332,7 +333,7 @@ const valeurs = f => String(ST.P[f] || '').split(/\s*,\s*/).filter(Boolean);
 const visible = q => !q.si || valeurs(q.si[0]).includes(q.si[1]);
 function qHTML(q, c) {
   let h = '';
-  if (q.t) { const L = valeurs(q.f), cl = q.large ? ' l' : q.codes ? '' : q.t.length <= 3 && q.t.every(x => x[0].length < 14) ? ' s' : '';
+  if (q.t) { const L = valeurs(q.f), cl = q.une ? ' u' : q.large ? ' l' : q.codes ? '' : q.t.length <= 3 && q.t.every(x => x[0].length < 14) ? ' s' : '';
     h = `<div class="lb" id="lb_${q.f}">${esc(q.l)}${q.m ? ' <span style="text-transform:none;letter-spacing:0;font-weight:600">· plusieurs choix possibles</span>' : ''}</div><div class="tl${cl}" role="group" aria-labelledby="lb_${q.f}">` +
       q.t.map(x => `<button type="button" class="t${L.includes(x[0]) ? ' on' : ''}" data-f="${q.f}" data-v="${esc(x[0])}" aria-pressed="${L.includes(x[0])}" style="--c:${c}">${x[2] ? ico(x[2]) : ''}<span>${q.codes ? `<b style="font-size:1.1rem">${esc(x[0])}</b>` : esc(x[0])}${x[1] ? `<small>${esc(x[1])}</small>` : ''}</span></button>`).join('') + '</div>'; }
   else if (q.date) h = `<label for="in_${q.f}">${esc(q.l)}</label><input class="in" type="date" id="in_${q.f}" data-in="${q.f}" value="${esc(versISO(ST.P[q.f]))}" max="${new Date().toISOString().slice(0, 10)}">`;
