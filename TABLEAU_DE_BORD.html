@@ -972,7 +972,7 @@ img.ph{object-fit:cover;border-radius:50%;flex:none;background:#e2e8f0}
         <div class="cabadge"><span>N° de badge</span><b id="caBadge"></b><button type="button" class="btn sec" id="caNew">Nouveau numéro</button><small id="caBadgeInfo"></small></div>
       </div>
     </div></div>
-    <div class="wfoot"><span class="grow"></span><button type="button" class="btn sec" id="caCancel">Annuler</button><button type="button" class="btn sec" id="caJpeg" title="Enregistrer la carte en image JPEG (300 dpi)">🖼 Image JPEG</button><button type="button" class="btn pri" id="caPrint">🖨 Imprimer la carte</button></div>
+    <div class="wfoot"><span class="grow"></span><button type="button" class="btn sec" id="caCancel">Annuler</button><button type="button" class="btn sec" id="caJpeg" title="Enregistrer la carte en image JPEG (300 dpi)">🖼 Image JPEG</button><button type="button" class="btn pri" id="caSave">Enregistrer</button><button type="button" class="btn pri" id="caPrint">🖨 Imprimer la carte</button></div>
   </div>
 </div>
 
@@ -2536,7 +2536,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '17/12/2026 - 11h45';
+const VERSION_PAGE = '17/12/2026 - 16h30';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
@@ -2725,6 +2725,32 @@ function carteOuvrir(cls, i) {
   photoHD(draft[cls].nom, e.nom, e.prenom).then(h => { if (h || u) poser(h || u); }, () => { if (u) poser(u); });   // une seule image (HD, sinon la petite) : pas de saut de cadrage
 }
 function carteFermer() { carteStopCam(); $('ovCarte').hidden = true; CA = null; }
+const carteNouvellePhoto = () => !!(CA && CA.img && CA.img !== CA.auto && CA.img !== CA.photoSauvee);
+async function carteFermerDemande() {   // une photo choisie (fichier, webcam) mais pas enregistrée : on demande
+  if (carteNouvellePhoto() && !(await confirmer('La nouvelle photo n’est pas enregistrée. Fermer quand même ?'))) return;
+  carteFermer();
+}
+// Enregistre la photo de la carte dans le Google Sheet (onglet Photos : petite + HD), comme l'outil Photos
+async function carteSauverPhoto() {
+  if (!carteNouvellePhoto()) return true;
+  const src = document.createElement('canvas'); src.width = 500; src.height = 640;
+  const im = new Image(); await new Promise(r => { im.onload = r; im.onerror = r; im.src = carteCrop(); });
+  const cv = document.createElement('canvas'); cv.width = 300; cv.height = 384; cv.getContext('2d').drawImage(im, 0, 0, 300, 384);
+  let q = 0.9, hd = cv.toDataURL('image/jpeg', q); while (hd.length > 44000 && q > 0.5) { q -= 0.08; hd = cv.toDataURL('image/jpeg', q); }
+  const cm = document.createElement('canvas'); cm.width = cm.height = 160; cm.getContext('2d').drawImage(im, 0, 64, 500, 500, 0, 0, 160, 160);
+  const mini = cm.toDataURL('image/jpeg', 0.8), c = draft[CA.cls], e = CA.eleve;
+  const r = await call('photo', { classe: c.nom, nom: e.nom, prenom: e.prenom, photo: mini, hd });
+  if (!r || r.ok === false) { toast('Photo non enregistrée : réessaie'); return false; }
+  photoMaj(c.nom, e.nom, e.prenom, mini); HDC[c.nom + '|' + cleNom(e.nom, e.prenom)] = hd; CA.photoSauvee = CA.img;
+  return true;
+}
+async function carteEnregistrer() {
+  const b = $('caSave'); b.disabled = true; b.textContent = 'Enregistrement…';
+  const okP = await carteSauverPhoto(), okB = CA && String(CA.eleve.badge) !== CA.badge0 ? await enregistrerClasses(false) : true;
+  b.disabled = false; b.textContent = 'Enregistrer';
+  if (okP && okB === true) { if (CA) CA.badge0 = String(CA.eleve.badge); toast('Photo et carte enregistrées'); carteFermer(); render(); }
+  else if (okB !== true) toast(okB || 'Enregistrement impossible');
+}
 function carteBadgesUtilises() {
   const u = new Set();
   draft.forEach(c => c.eleves.forEach(x => { if (x !== CA.eleve && x.badge) u.add(String(x.badge)); }));
@@ -2808,7 +2834,7 @@ function carteImage(src) {
     } catch (err) { CA.stream = null; toast('Webcam inaccessible'); }
   };
   $('caNew').onclick = () => { carteNouveauBadge(); cartePreview(); };
-  $('caClose').onclick = carteFermer; $('caCancel').onclick = carteFermer;
+  $('caClose').onclick = carteFermerDemande; $('caCancel').onclick = carteFermerDemande; $('caSave').onclick = carteEnregistrer;
   $('caPrint').onclick = cartePrint;
   $('caJpeg').onclick = carteJpeg;
 })();
@@ -2824,7 +2850,7 @@ function chargerH2C() {
 async function carteJpeg() {
   if (!CA.img) { toast('Il manque la photo'); return; }
   const bt = $('caJpeg'); bt.disabled = true; bt.textContent = 'Enregistrement…';
-  const ok = await enregistrerClasses(false);   // le badge de l'image doit être celui du Google Sheet
+  const ok = (await carteSauverPhoto()) ? await enregistrerClasses(false) : 'Photo non enregistrée';   // la photo et le badge de l'image doivent être ceux du Google Sheet
   if (ok !== true) { bt.disabled = false; bt.textContent = '🖼 Image JPEG'; toast(ok || 'Enregistrement impossible : image non créée'); return; }
   CA.badge0 = String(CA.eleve.badge);
   bt.textContent = 'Image…';
@@ -2853,7 +2879,7 @@ async function cartePrint() {
   if (!CA.img) { toast('Il manque la photo'); return; }
   // Le badge imprimé doit être celui du Google Sheet : on enregistre d'abord
   $('caPrint').disabled = true; $('caPrint').textContent = 'Enregistrement…';
-  const ok = await enregistrerClasses(false);
+  const ok = (await carteSauverPhoto()) ? await enregistrerClasses(false) : 'Photo non enregistrée : carte non imprimée';
   $('caPrint').disabled = false; $('caPrint').textContent = '🖨 Imprimer la carte';
   if (ok !== true) { toast(ok || 'Enregistrement impossible : carte non imprimée'); return; }
   CA.badge0 = String(CA.eleve.badge);
