@@ -368,7 +368,7 @@ body.proj #btnProj{background:var(--violet);border-color:var(--violet);color:#ff
 .fichewin{width:min(900px,100%)}
 /* Fenêtre d'un élève sur ordinateur : tout l'écran, épreuves sur deux colonnes séparées par un trait */
 @media (min-width:1000px) and (hover:hover){#ovFiche{padding:0}#ovFiche .fichewin{width:100vw;height:100vh;height:100dvh;max-height:none;border-radius:0}
-  #fiList{columns:2;column-gap:36px;column-rule:1px solid var(--line)}#fiList .frow{break-inside:avoid;grid-template-columns:minmax(110px,1.3fr) minmax(60px,.7fr) 100px 70px 140px;gap:10px}#ovFiche .ficurve svg{max-height:30vh}#fiList .frow .cl{display:none}#fiList .empty{column-span:all}}
+  #fiList{columns:2 560px;column-gap:36px;column-rule:1px solid var(--line)}#fiList .frow{break-inside:avoid;grid-template-columns:minmax(110px,1.3fr) minmax(60px,.7fr) 100px 70px 140px;gap:10px}#ovFiche .ficurve svg{max-height:30vh}#fiList .frow .cl{display:none}#fiList .empty{column-span:all}}
 #fiHead{background:linear-gradient(110deg,#1e3a8a,#7c3aed)}
 #ovJournal .whead{background:linear-gradient(110deg,#1e3a8a,#7c3aed)}
 #fiHead h3 small{display:block;font:600 14px var(--f);opacity:.85;margin-top:2px}
@@ -2506,7 +2506,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '17/12/2026 - 08h00';
+const VERSION_PAGE = '17/12/2026 - 10h35';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
