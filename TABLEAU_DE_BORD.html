@@ -2200,6 +2200,7 @@ function renderClass() {
     if (hors ? !(a.etat === 'encours' || a.etat === 'alarme' || a.etat === 'ramassage') : (cr && !cr.some(x => t >= x.s - 5 && t <= x.e))) return;
     (act[cleEl(a.classe, a.nom, a.prenom)] = act[cleEl(a.classe, a.nom, a.prenom)] || []).push(a); });
   requestAnimationFrame(() => $('students').querySelectorAll('.stu b').forEach(x => { x.style.fontSize = ''; let f = parseFloat(getComputedStyle(x).fontSize), n = 0; while (x.scrollWidth > x.clientWidth + 1 && n++ < 12) { f -= .6; x.style.fontSize = f + 'px'; } }));   // nom trop long : plus petit, jamais coupé
+  profilsClasse(c.nom);   // en arrière-plan : la fiche s'ouvrira tout de suite au clic sur une photo
   $('students').innerHTML = c.eleves.map((e, i) => { const L = (act[cleEl(c.nom, e.nom, e.prenom)] || []).sort((x, y) => mn(x.debut || x.heure) - mn(y.debut || y.heure));
     const pr = APPEL && APPEL.cls === curCls ? (APPEL.presents.has(cleNom(e.nom, e.prenom)) ? ' present' : APPEL.concernes.has(cleNom(e.nom, e.prenom)) ? '' : ' horsgrp')
       : VUE && VUE.cls === curCls && !VUE.st[cleNom(e.nom, e.prenom)] ? ' horsgrp' : '';
@@ -2209,16 +2210,27 @@ function renderClass() {
 $('students').addEventListener('click', async e => {
   const b = e.target.closest('[data-i]'); if (!b) return;
   const c = S.classes[curCls], el = c.eleves[+b.dataset.i];
-  if (e.target.closest('.ph')) { profilVoir(c.nom, el.nom, el.prenom); return; }   // clic sur la photo : sa fiche PROFIL_ELEVE (santé en premier)
+  { const im = e.target.closest('.ph'); if (im) { profilVoir(c.nom, el.nom, el.prenom, im.tagName === 'IMG' ? im.src : ''); return; } }   // clic sur la photo : sa fiche PROFIL_ELEVE (santé en premier)
   el.ok = !el.ok; render(); appelCnt();                  // affichage immédiat (et compteur de l'appel)
   await call('eleve', { classe: c.nom, nom: el.nom, prenom: el.prenom, ok: el.ok });
 });
 
 // ---------- Fiche PROFIL_ELEVE d'un élève (clic sur sa photo) : lecture seule, santé en premier ----------
-async function profilVoir(classe, nom, prenom) {
-  let o = null; try { o = await call('profil', { quoi: 'lire', classe, nom, prenom }); } catch (e) {}
-  if (!o || !o.ok) { toast('Profil illisible : ' + ((o && (o.err || o.detail)) || 'connexion'), 3500); return; }
-  const P = o.profil || {}, v = k => String(P[k] || '').trim(), L = (t, x) => x ? `<div class="pvl"><span>${t}</span><b>${esc(x)}</b></div>` : '';
+// Les profils de la classe sont lus d'un coup (en arrière-plan à l'ouverture de la classe) : le clic sur la photo est immédiat
+const PROFILS = {}, kNP = (n, p) => [n, p].map(x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim()).join('|');
+async function profilsClasse(classe, attendre) {
+  const c = PROFILS[classe]; if (c && c.p && Date.now() - c.t < 120000) return c.p;
+  if (c && c.en && !attendre) return null;
+  const pr = (c && c.en) || call('profil', Object.assign({ quoi: 'classe', classe }, attendre ? {} : { sansAttente: 1 })).catch(() => null);
+  PROFILS[classe] = { t: 0, p: c && c.p, en: pr };
+  const o = await pr; PROFILS[classe] = o && o.ok ? { t: Date.now(), p: o.profils || {} } : { t: 0, p: c && c.p };
+  return PROFILS[classe].p || null;
+}
+async function profilVoir(classe, nom, prenom, photo) {
+  const LP = await profilsClasse(classe, true);
+  if (!LP) { toast('Profils illisibles : connexion', 3500); return; }
+  const o = { photo: photo || '' };
+  const P = LP[kNP(nom, prenom)] || {}, v = k => String(P[k] || '').trim(), L = (t, x) => x ? `<div class="pvl"><span>${t}</span><b>${esc(x)}</b></div>` : '';
   const sante = v('sante') === 'Oui'
     ? `<div class="pvs"><h4>⚠️ Santé${v('santeQuoi') ? ' : ' + esc(v('santeQuoi')) : ''}</h4>${v('santeFaire') ? `<p><span>À faire</span>${esc(v('santeFaire'))}</p>` : ''}${v('santeEviter') ? `<p><span>À ne pas faire</span>${esc(v('santeEviter'))}</p>` : ''}</div>`
     : `<div class="pvs ok">${v('sante') === 'Non' ? 'Santé : rien à signaler' : 'Santé : non renseignée'}</div>`;
@@ -2524,7 +2536,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '17/12/2026 - 11h35';
+const VERSION_PAGE = '17/12/2026 - 11h45';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
