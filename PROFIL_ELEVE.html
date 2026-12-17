@@ -17,17 +17,7 @@ main{max-width:860px;margin:0 auto;padding:16px 14px 120px}
 main.centre{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding-bottom:16px}
 [hidden]{display:none!important}
 
-/* ---------- Code d'accès (même fenêtre que les tests) ---------- */
-#codewarning{width:100%;max-width:560px;margin:max(24px,10vh) auto 24px;background:#0b5ed7;color:#fff;border-radius:22px;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.14);padding:clamp(24px,4.5vw,36px) clamp(18px,4vw,36px)}
-#codewarning h2{font-weight:800;font-size:clamp(1.3rem,3.6vw,1.8rem);margin:0 0 10px;line-height:1.2}
-#codewarning .pfsous{margin:0 0 18px;font-size:1rem;line-height:1.5;font-weight:600}
-#codewarning .cg{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}
-#accessCodeInput{font:600 1.1rem ui-monospace,"Cascadia Mono",Consolas,"Liberation Mono",monospace;letter-spacing:.08em;text-transform:uppercase;text-align:center;width:min(260px,100%);height:50px;border:0;border-radius:12px;padding:0 12px;color:#1d2633;background:#fff;-webkit-text-security:disc}
-#accessCodeBtn{background:#fff;color:#0b5ed7;font-weight:700;font-size:1.05rem;height:50px;padding:0 26px;border:0;border-radius:12px;cursor:pointer}
-#accessCodeInput:focus-visible,#accessCodeBtn:focus-visible{outline:3px solid #ffd84d;outline-offset:2px}
-#codeMsg{background:#fde8e6;color:#b42318;margin:12px auto 0;max-width:300px;border-radius:10px;padding:8px 12px;font-weight:700}
-#codeCredit{margin:14px 0 0;font-size:.78rem;opacity:.75}
-#codeCredit small{font-size:.7rem;opacity:.85}
+#credit{text-align:center;font-size:.78rem;color:#64748b;margin:18px 0 0}#profil:not([hidden])~#credit{display:none}
 .dtbX{cursor:pointer}
 
 /* ---------- Identification (mêmes écrans que les tests) ---------- */
@@ -74,6 +64,7 @@ main.centre{min-height:100vh;min-height:100dvh;display:flex;flex-direction:colum
 @keyframes idspin{to{transform:rotate(360deg)}}
 #idwarning h3{margin:0 0 6px;font:800 clamp(1.25rem,4vw,1.55rem) var(--fh)}
 #idwarning .idsous{margin:0 0 18px;color:#475569;font-weight:600}
+#idwarning .idtape{border:0;border-radius:12px;background:#2563eb;color:#fff;font-weight:800;font-size:16px;padding:12px 22px;margin-top:12px}
 #idwarning .idlien{border:0;background:none;color:#1d4ed8;font-weight:700;font-size:.95rem;margin-top:16px;text-decoration:underline;text-underline-offset:3px}
 
 /* ---------- Le profil ---------- */
@@ -124,7 +115,7 @@ input[type=date].in{max-width:240px}
 /* Espace enseignant */
 .ens{background:#ede9fe;border:1px solid #ddd6fe;color:#5b21b6;border-radius:14px;padding:10px 14px;font-weight:700;margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .ens .sp{flex:1}
-.ens button{border:0;border-radius:10px;background:#fff;color:#5b21b6;font-weight:800;padding:8px 12px;cursor:pointer}
+.ens button{border:0;border-radius:10px;background:#fff;color:#5b21b6;font-weight:800;padding:8px 12px;cursor:pointer}.ens #btOuv.on{background:#16a34a;color:#fff}
 .cls{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 14px}
 .cls button{border:0;border-radius:999px;color:#fff;font-weight:800;padding:9px 18px;cursor:pointer;opacity:.55}
 .cls button.on{opacity:1;box-shadow:0 4px 12px rgba(16,24,40,.2)}
@@ -158,18 +149,9 @@ input[type=date].in{max-width:240px}
 </head>
 <body>
 <main id="main" class="centre">
-  <div id="codewarning">
-    <h2>👤 MON PROFIL</h2>
-    <p class="pfsous">Saisis le code d'accès donné par ton professeur.</p>
-    <div class="cg">
-      <input type="text" id="accessCodeInput" placeholder="CODE D'ACCÈS" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" aria-label="Code d'accès">
-      <button type="button" id="accessCodeBtn">Valider</button>
-    </div>
-    <div id="codeMsg" hidden>Code incorrect.</div>
-    <div id="codeCredit">By Domstoolbo<span class="dtbX" id="dtbX">x</span> pour La Joliverie<br><small>Version du 17/12/2026 - 08h30</small></div>
-  </div>
-  <div id="idwarning" hidden><div id="idStep"></div></div>
+  <div id="idwarning"><div id="idStep"><div class="idload"></div></div></div>
   <div id="profil" hidden></div>
+  <p id="credit">By Domstoolbo<span class="dtbX" id="dtbX">x</span> pour La Joliverie<br><small>Version du 17/12/2026 - 09h00</small></p>
 </main>
 <div class="barre" id="barre" hidden><div>
   <span class="etat" id="etat"></span>
@@ -199,34 +181,28 @@ async function appel(o) {
   try { const r = await fetch(TDB_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(o), redirect: 'follow', signal: ctl ? ctl.signal : undefined }); return await r.json(); }
   finally { clearTimeout(t); }
 }
-// Élève : code du jour + badge + code secret ; enseignant : jeton de la carte + l'élève ouvert
-const prof = o => appel(Object.assign({ action: 'profil' }, ST.jeton ? Object.assign({ jeton: ST.jeton }, ST.who ? { classe: ST.who.classe, nom: ST.who.nom, prenom: ST.who.prenom } : {}) : { code: ST.code, badge: ST.badge, classe: ST.classe, pin: ST.pin }, o));
+// Élève : son badge ; enseignant : jeton de la carte + l'élève ouvert
+const prof = o => appel(Object.assign({ action: 'profil' }, ST.jeton ? Object.assign({ jeton: ST.jeton }, ST.who ? { classe: ST.who.classe, nom: ST.who.nom, prenom: ST.who.prenom } : {}) : { badge: ST.badge }, o));
 
 // =====================================================================
-// 1. Code d'accès : le code du jour d'un test (ex. …A, …AW) ou base + P
+// 1. Au lancement : la page ne fonctionne que le jour où l'enseignant a ouvert les profils
 // =====================================================================
-async function validerCode() {
-  const c = ($('accessCodeInput').value || '').trim().toUpperCase().replace(/\s+/g, ''); if (!c) return;
-  $('codeMsg').hidden = true; ST.code = c;
-  let o = null; try { o = await attente('Vérification du code…', appel({ action: 'profil', quoi: 'debut', code: c })); } catch (e) {}
-  if (!o) { $('codeMsg').textContent = 'Connexion impossible : réessaie.'; $('codeMsg').hidden = false; return; }
-  if (!o.ok) { $('codeMsg').textContent = 'Code incorrect.'; $('codeMsg').hidden = false; $('accessCodeInput').select(); return; }
-  ST.classes = o.classes || []; $('codewarning').hidden = true; $('idwarning').hidden = false; idClasses();
+function ferme() { idShow('stop', `<div class="idstop">${SVG.stop}<span>Profils fermés</span></div><p class="idsous" style="margin-top:16px">Ton professeur ouvrira cette page en classe.</p>`); }
+async function demarrer() {
+  let o = null; try { o = await appel({ action: 'profil', quoi: 'debut' }); } catch (e) {}
+  if (!o || !o.ok) { idShow('stop', `<div class="idstop">${SVG.stop}<span>Connexion impossible</span></div><p><button type="button" class="idtape" data-act="retry">Réessayer</button></p>`); return; }
+  if (!o.ouvert) { ferme(); return; }
+  ST.classes = o.classes || []; scan();
 }
-$('accessCodeBtn').onclick = validerCode;
-$('accessCodeInput').addEventListener('keydown', e => { if (e.key === 'Enter') validerCode(); });
 
 // =====================================================================
 // 2. Identification (comme dans les tests) : carte scannée ou classe + n° de badge
 // =====================================================================
 function idShow(step, html) { if (step !== 'scan') camStop(); ST.step = step; $('idStep').innerHTML = html; }
 const idBack = () => `<button type="button" class="idback" data-act="back" aria-label="Retour">${SVG.back}</button>`;
-function idClasses() {
-  ST.who = null; ST.badge = ''; ST.pin = ''; ST.classe = '';
-  idShow('classes', '<div class="idgrid">' + (navigator.mediaDevices && navigator.mediaDevices.getUserMedia ? `<button type="button" class="idtile idscan" data-act="scan">${SVG.scan}<span>SCANNER<br>MA CARTE</span></button>` : '') +
-    ST.classes.map(c => `<button type="button" class="idtile" data-c="${esc(c)}" style="background:${grad(c)}">${esc(c)}</button>`).join('') + '</div>');
-}
+function idClasses() { ST.who = null; ST.badge = ''; scan(); }
 function idStop(t, puis) { idShow('stop', `<div class="idstop">${SVG.stop}<span>${esc(t)}</span></div>`); setTimeout(puis || idClasses, 3000); }
+const retourCode = () => { $('profil').hidden = true; $('barre').hidden = true; $('profil').innerHTML = ''; ST.P = {}; $('idwarning').hidden = false; $('main').className = 'centre'; idClasses(); };
 // Pavé à 6 chiffres (badge) ou 4 chiffres (code secret)
 function pave(step, titre, n, msg, info, haut) {
   ST.saisie = ''; ST.n = n;
@@ -239,47 +215,34 @@ function pave(step, titre, n, msg, info, haut) {
 function paveDessin() { document.querySelectorAll('#idPin span').forEach((c, i) => { c.classList.toggle('cur', i === ST.saisie.length); c.classList.toggle('on', i < ST.saisie.length); }); }
 function paveErr(t) { const p = $('idPin'); ST.saisie = ''; paveDessin(); if (p) { p.classList.remove('err'); void p.offsetWidth; p.classList.add('err'); } const m = $('idMsg'); if (m) { m.className = 'idmsg'; m.textContent = t; } try { navigator.vibrate && navigator.vibrate([60, 40, 60]); } catch (e) {} }
 function touche(k) {
-  if (!['badge', 'pin', 'pinNew', 'pinNew2'].includes(ST.step)) return;
+  if (ST.step !== 'badge') return;
   const p = $('idPin'); if (p && p.classList.contains('err')) p.classList.remove('err');
   if (k === 'del') ST.saisie = ST.saisie.slice(0, -1); else if (/^\d$/.test(k) && ST.saisie.length < ST.n) ST.saisie += k;
   paveDessin();
   if (ST.saisie.length === ST.n) { const v = ST.saisie; setTimeout(() => apresPave(v), 120); }
 }
 addEventListener('keydown', e => { if (!$('idwarning').hidden && /^\d$/.test(e.key)) touche(e.key); else if (!$('idwarning').hidden && e.key === 'Backspace') touche('del'); });
-async function apresPave(v) {
-  if (ST.step === 'badge') { ST.badge = v; await chercher(); return; }
-  if (ST.step === 'pin') { ST.pin = v; await ouvrir(); return; }
-  if (ST.step === 'pinNew') { ST.pinNew = v; pave('pinNew2', 'CODE SECRET', 4, 'Retape-le pour confirmer', true, '<h3>Confirme ton code secret</h3><p class="idsous">Le même code, une deuxième fois.</p>'); return; }
-  if (ST.step === 'pinNew2') { if (v !== ST.pinNew) { pave('pinNew', 'CODE SECRET', 4, 'Les deux codes sont différents : recommence', false, PIN_NEW_TXT); return; } enregistrer(v); }
-}
+async function apresPave(v) { if (ST.step === 'badge') { ST.badge = v; await chercher(); } }
 async function chercher() {
   const p = $('idPin'); if (p) p.classList.add('busy'); ST.step = 'wait';
   let o = null; try { o = await attente('Identification en cours…', prof({ quoi: 'badge' })); } catch (e) {}
-  if (!o || !o.ok) { idStop(o && o.err === 'code' ? 'Code d’accès expiré' : 'Connexion impossible', o && o.err === 'code' ? retourCode : idClasses); return; }
-  if (!o.trouve) { ST.essais++; if (ST.essais >= 5) { idStop('Accès non autorisé', retourCode); return; } if (ST.parScan) scan('Carte inconnue'); else pave('badge', ST.classe || 'N° DE BADGE', 6, 'Badge inconnu'); return; }
-  ST.who = o.eleve; ST.classe = o.eleve.classe; ST.aPin = !!o.pin; ST.bloque = !!o.bloque;
+  if (!o || !o.ok) { idStop('Connexion impossible'); return; }
+  if (!o.ouvert) { ferme(); return; }
+  if (!o.trouve) { if (ST.parScan) scan('Carte inconnue'); else pave('badge', 'N° DE BADGE', 6, 'Badge inconnu'); return; }
+  ST.who = o.eleve; ST.classe = o.eleve.classe;
   const w = ST.who, ini = ((w.prenom || ' ')[0] + (w.nom || ' ')[0]).toUpperCase();
   idShow('confirm', `<div class="idcard"><div class="idav" style="background:${grad(w.classe)}">${esc(ini)}</div>
     <div class="idwho"><b>${esc(w.nom)}</b><span>${esc(w.prenom)}</span><i style="background:${grad(w.classe)}">${esc(w.classe)}</i></div>
     <div class="idact"><button type="button" class="idround no" data-act="non" aria-label="Ce n’est pas moi">${SVG.no}</button><button type="button" class="idround ok" data-act="oui" aria-label="C’est moi">${SVG.ok}</button></div></div>`);
 }
-function apresConfirm() {
-  if (ST.bloque) { idShow('stop', `<div class="idstop">${SVG.stop}<span>Profil verrouillé</span></div><p class="idsous" style="margin-top:16px">Trop d’erreurs de code secret : demande à ton professeur de le remettre à zéro.</p>`); setTimeout(retourCode, 6000); return; }
-  if (ST.aPin) pave('pin', 'CODE SECRET', 4, 'Ton code secret à 4 chiffres', true, '<h3>Ton code secret</h3><p class="idsous">Celui que tu as choisi la première fois.</p>');
-  else ouvrir();
-}
+function apresConfirm() { ouvrir(); }
 async function ouvrir() {
   ST.step = 'wait';
   let o = null; try { o = await attente('Ouverture de ton profil…', prof({ quoi: 'ouvrir' })); } catch (e) {}
   if (!o) { idStop('Connexion impossible', apresConfirm); return; }
-  if (!o.ok) {
-    if (o.err === 'pin') { pave('pin', 'CODE SECRET', 4, '', false, '<h3>Ton code secret</h3><p class="idsous">Celui que tu as choisi la première fois.</p>'); paveErr('Code incorrect · encore ' + o.reste + ' essai' + (o.reste > 1 ? 's' : '')); return; }
-    if (o.err === 'bloque') { ST.bloque = true; apresConfirm(); return; }
-    idStop(o.err === 'code' ? 'Code d’accès expiré' : 'Erreur', retourCode); return;
-  }
+  if (!o.ok || !o.ouvert) { if (o.ok) ferme(); else idStop('Erreur'); return; }
   afficherProfil(o.profil || {}, o.photo || '');
 }
-function retourCode() { camStop(); Object.assign(ST, { who: null, badge: '', pin: '', classe: '', P: {}, sauve: '', essais: 0 }); $('profil').hidden = true; $('barre').hidden = true; $('idwarning').hidden = true; $('codewarning').hidden = false; $('main').className = 'centre'; $('accessCodeInput').value = ''; ST.code = ''; }
 
 // Caméra : lecture du QR code de la carte (badge 6 chiffres ou QR Joliverie)
 let cam = null;
@@ -297,7 +260,7 @@ async function lireQR(video, fini) {
 }
 async function scan(msg) {
   ST.parScan = true; ST.classe = '';
-  idShow('scan', `${idBack()}<div class="idcam"><video id="idVid" playsinline muted></video><i></i></div><p class="idmsg" id="idMsg">${esc(msg || '')}</p>`);
+  idShow('scan', `<h3>Présente ta carte</h3><p class="idsous">Badge du lycée ou carte Joliverie</p><div class="idcam"><video id="idVid" playsinline muted></video><i></i></div><p class="idmsg" id="idMsg">${esc(msg || '')}</p><button type="button" class="idtape" data-act="tape">Taper mon n° de badge</button>`);
   try {
     const r = await Promise.all([navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false }), chargerJsQR()]);
     if (ST.step !== 'scan') { r[0].getTracks().forEach(x => x.stop()); return; }
@@ -310,12 +273,13 @@ async function scan(msg) {
 $('idStep').addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
   if (t.dataset.k) { touche(t.dataset.k); return; }
-  if (t.dataset.c) { ST.classe = t.dataset.c; ST.parScan = false; pave('badge', ST.classe, 6); return; }
   const a = t.dataset.act;
   if (a === 'scan') scan();
-  else if (a === 'back') { if (ST.step === 'pinNew' || ST.step === 'pinNew2') { $('idwarning').hidden = true; $('profil').hidden = false; $('barre').hidden = false; $('main').className = ''; } else idClasses(); }
+  else if (a === 'back') idClasses();
+  else if (a === 'tape') { camStop(); ST.parScan = false; pave('badge', 'N° DE BADGE', 6); }
+  else if (a === 'retry') demarrer();
   else if (a === 'oui') apresConfirm();
-  else if (a === 'non') { if (ST.parScan) scan(); else pave('badge', ST.classe, 6); }
+  else if (a === 'non') { if (ST.parScan) scan(); else pave('badge', 'N° DE BADGE', 6); }
 });
 
 // =====================================================================
@@ -349,7 +313,7 @@ const SECTIONS = [
   { t: 'Mon trajet', i: 'route', c: '#0d9488', q: [
     { f: 'transports', l: 'Pour venir au lycée le matin', m: 1, t: [['À pied', '', 'pied'], ['Vélo', '', 'velo'], ['Trottinette', '', 'trott'], ['Bus', '', 'bus'], ['Tram', '', 'tram'], ['Train', '', 'train'], ['Scooter / moto', '', 'moto'], ['Voiture', '', 'voiture']] },
     { f: 'trajet', l: 'Temps de trajet maison → lycée', s: 1, t: [['Moins de 15 min'], ['15 à 30 min'], ['30 à 45 min'], ['45 min à 1 h'], ['Plus d’1 h']] },
-    { f: 'regime', l: 'Pendant la semaine', s: 1, t: [['Externe'], ['Demi-pensionnaire'], ['Interne'], ['Logement en ville']] }] },
+    { f: 'regime', l: 'Pendant la semaine', s: 1, t: [['Externe'], ['Interne'], ['Logement en ville']] }] },
   { t: 'Mon PAP', i: 'pap', c: '#db2777', aide: 'Plan d’Accompagnement Personnalisé', q: [
     { f: 'pap', l: 'J’ai un PAP', s: 1, t: [['Non'], ['Oui']] },
     { f: 'amenag', l: 'J’ai besoin de', m: 1, si: ['pap', 'Oui'], large: 1, t: [
@@ -357,12 +321,6 @@ const SECTIONS = [
       ['Un casque anti-bruit', 'en classe'], ['Des consignes lues à voix haute', 'version audio, avec écouteurs'], ['Des documents en gros caractères'],
       ['Des fiches résumé', 'claires et colorées, une page A4']] },
     { f: 'amenagAutre', l: 'Autre besoin', si: ['pap', 'Oui'], txt: 'Si tu as un autre besoin, écris-le ici' }] },
-  { t: 'En classe', i: 'classe', c: '#ea580c', q: [
-    { f: 'classe2', l: 'C’est utile à savoir', m: 1, large: 1, t: [['Je vois mal de loin', 'mieux vaut être devant'], ['J’entends mal', 'mieux vaut être devant'], ['Je suis gaucher / gauchère'], ['Je préfère ne pas passer au tableau']] },
-    { f: 'maison', l: 'À la maison, j’ai', m: 1, t: [['Un ordinateur'], ['Internet'], ['Une imprimante'], ['Un endroit calme', 'pour travailler']] }] },
-  { t: 'Mon projet', i: 'projet', c: '#16a34a', q: [
-    { f: 'option', l: 'Option envisagée en terminale STI2D', m: 1, codes: 1, t: [['EE', 'Énergies et environnement'], ['AC', 'Architecture et construction'], ['ITEC', 'Innovation technologique et éco-conception'], ['SIN', 'Systèmes d’information et numérique']] },
-    { f: 'apres', l: 'Après le bac, je pense à', m: 1, t: [['BTS'], ['BUT'], ['École d’ingénieurs'], ['Prépa'], ['Apprentissage'], ['Travailler'], ['Je ne sais pas encore']] }] },
   { t: 'Ma santé', i: 'sante', c: '#dc2626', prive: 1, q: [
     { f: 'sante', l: 'J’ai un problème de santé à signaler', s: 1, t: [['Non'], ['Oui']] },
     { f: 'santeQuoi', l: 'Lequel ?', si: ['sante', 'Oui'], txt: 'Ex. : asthme, allergie, diabète, épilepsie…', court: 1 },
@@ -388,13 +346,13 @@ const versFR = d => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(d || '')
 function afficherProfil(P, photo) {
   camStop(); ST.P = Object.assign({}, P); delete ST.P.majLe; delete ST.P.majPar; ST.sauve = JSON.stringify(ST.P);
   const w = ST.who, ini = ((w.prenom || ' ')[0] + (w.nom || ' ')[0]).toUpperCase();
-  $('profil').innerHTML = (ST.jeton ? `<div class="ens"><span>🔒 Espace enseignant</span><span class="sp"></span>${ST.aPin ? '<button type="button" id="btPin">Remettre à zéro son code secret</button>' : ''}<button type="button" id="btListe">← Liste des élèves</button></div>` : '') +
+  $('profil').innerHTML = (ST.jeton ? `<div class="ens"><span>🔒 Espace enseignant</span><span class="sp"></span><button type="button" id="btListe">← Liste des élèves</button></div>` : '') +
     `<div class="hero" style="background:${grad(w.classe)}"><div class="ph"${photo ? ` style="background-image:url('${photo}')"` : ''}>${photo ? '' : esc(ini)}</div>
       <div class="who"><div class="nom">${esc(w.nom)}</div><div class="pre">${esc(w.prenom)}</div><span class="cl">${esc(w.classe)}</span></div></div>
     <div class="prog"><span id="pgTxt"></span><span class="bar"><i id="pgBar"></i></span></div>` +
     SECTIONS.map(s => `<section class="sec" style="--c:${s.c}"><h2><i>${ico(s.i)}</i>${esc(s.t)}</h2>${s.aide ? `<p class="aide">${esc(s.aide)}</p>` : ''}${s.prive ? '<span class="prive">🔒 Seul ton professeur peut lire ces informations</span>' : ''}${s.q.map(q => qHTML(q, s.c)).join('')}</section>`).join('') +
     (P.majLe ? `<p style="text-align:center;color:var(--muted);font-size:.85rem;margin:16px 0 0">Dernière mise à jour : ${esc(P.majLe)}${P.majPar ? ' · ' + esc(P.majPar) : ''}</p>` : '');
-  $('idwarning').hidden = true; $('codewarning').hidden = true; $('profil').hidden = false; $('barre').hidden = false; $('main').className = '';
+  $('idwarning').hidden = true; $('profil').hidden = false; $('barre').hidden = false; $('main').className = '';
   scrollTo(0, 0); majEtat(); actif();
 }
 function majEtat() {
@@ -415,28 +373,19 @@ $('profil').addEventListener('click', e => {
     majEtat(); return;
   }
   if (e.target.id === 'btListe') { quitterSiModifie(() => ensListe()); return; }
-  if (e.target.id === 'btPin') ensPinZero();
 });
 $('profil').addEventListener('input', e => { const f = e.target.dataset.in; if (!f) return; ST.P[f] = e.target.type === 'date' ? versFR(e.target.value) : e.target.value; majEtat(); });
 function quitterSiModifie(f) { if (JSON.stringify(ST.P) !== ST.sauve && !confirm('Tes modifications ne sont pas enregistrées. Quitter quand même ?')) return; f(); }
 
-// Enregistrer : la 1re fois, l'élève choisit son code secret (4 chiffres)
-const PIN_NEW_TXT = '<h3>Choisis ton code secret</h3><p class="idsous">4 chiffres, pour protéger ton profil. Garde-le pour toi : il te sera demandé pour le modifier.</p>';
-$('btSave').onclick = () => {
-  if (ST.jeton || ST.aPin) { enregistrer(); return; }
-  $('profil').hidden = true; $('barre').hidden = true; $('idwarning').hidden = false; $('main').className = 'centre';
-  pave('pinNew', 'CODE SECRET', 4, '', false, PIN_NEW_TXT);
-};
-async function enregistrer(nouveauPin) {
+$('btSave').onclick = () => enregistrer();
+async function enregistrer() {
   const b = $('btSave'); b.disabled = true;
-  let o = null; try { o = await attente('Enregistrement…', prof(Object.assign({ quoi: 'ecrire', profil: ST.P }, nouveauPin ? { nouveauPin } : {}))); } catch (e) {}
+  let o = null; try { o = await attente('Enregistrement…', prof({ quoi: 'ecrire', profil: ST.P })); } catch (e) {}
   b.disabled = false;
-  if (nouveauPin) { $('idwarning').hidden = true; $('profil').hidden = false; $('barre').hidden = false; $('main').className = ''; }
-  if (!o || !o.ok) { toast(o && o.err === 'code' ? 'Code d’accès expiré : redemande-le à ton professeur' : 'Enregistrement impossible : réessaie', 3500); return; }
-  if (nouveauPin) { ST.pin = nouveauPin; ST.aPin = true; }
+  if (!o || !o.ok || o.ouvert === false) { toast(o && o.ouvert === false ? 'Profils fermés : enregistrement impossible' : 'Enregistrement impossible : réessaie', 3500); return; }
   ST.sauve = JSON.stringify(ST.P); ST.dejaSauve = true; majEtat(); toast('✓ Profil enregistré');
 }
-$('btFin').onclick = () => quitterSiModifie(() => { if (ST.jeton) ensListe(); else { $('profil').hidden = true; $('barre').hidden = true; $('profil').innerHTML = ''; ST.P = {}; $('idwarning').hidden = false; $('main').className = 'centre'; idClasses(); toast('À bientôt !'); } });
+$('btFin').onclick = () => quitterSiModifie(() => { if (ST.jeton) ensListe(); else { retourCode(); toast('À bientôt !'); } });
 // Ordinateur partagé : sans activité pendant 10 minutes, le profil se ferme tout seul
 let tInactif = 0;
 function actif() { clearTimeout(tInactif); if ($('profil').hidden || ST.jeton) return; tInactif = setTimeout(() => { if ($('profil').hidden) return; $('profil').hidden = true; $('barre').hidden = true; $('profil').innerHTML = ''; ST.P = {}; $('idwarning').hidden = false; $('main').className = 'centre'; idClasses(); }, 10 * 60000); }
@@ -477,17 +426,18 @@ function ensMdp() {
   m.addEventListener('click', ev => { if (ev.target === m) { fermer(); return; } const k = ev.target.closest('[data-k]'); if (k) { saisie += k.dataset.k; msg.textContent = ''; return; } if (ev.target.closest('.ok')) valider(); });
 }
 $('dtbX').addEventListener('click', ensScan);
+demarrer();
 async function ensListe() {
   ST.who = null;
-  $('barre').hidden = true; $('codewarning').hidden = true; $('idwarning').hidden = true; $('main').className = '';
+  camStop(); $('barre').hidden = true; $('idwarning').hidden = true; $('main').className = '';
   let o = null; try { o = await attente('Chargement des élèves…', prof({ quoi: 'liste' })); } catch (e) {}
-  if (!o || !o.ok) { toast(o && o.err === 'carte' ? 'Carte refusée' : 'Connexion impossible', 3500); ST.jeton = ''; retourCode(); return; }
-  ST.liste = o.classes || []; if (!ST.ensClasse || !ST.liste.some(c => c.nom === ST.ensClasse)) ST.ensClasse = (ST.liste[0] || {}).nom || '';
+  if (!o || !o.ok) { toast(o && o.err === 'carte' ? 'Carte refusée' : 'Connexion impossible', 3500); ST.jeton = ''; retourCode(); demarrer(); return; }
+  ST.liste = o.classes || []; ST.ouvert = !!o.ouvert; if (!ST.ensClasse || !ST.liste.some(c => c.nom === ST.ensClasse)) ST.ensClasse = (ST.liste[0] || {}).nom || '';
   ensDessin();
 }
 function ensDessin() {
   const c = ST.liste.find(x => x.nom === ST.ensClasse) || { eleves: [] }, n = c.eleves.filter(e => e.maj).length;
-  $('profil').innerHTML = `<div class="ens"><span>🔒 Espace enseignant · profils des élèves</span><span class="sp"></span><button type="button" id="btQuit">Quitter</button></div>
+  $('profil').innerHTML = `<div class="ens"><span>🔒 Espace enseignant · profils des élèves</span><span class="sp"></span><button type="button" id="btOuv" class="${ST.ouvert ? 'on' : ''}">${ST.ouvert ? '● Profils ouverts aujourd’hui' : '○ Profils fermés : ouvrir pour aujourd’hui'}</button><button type="button" id="btQuit">Quitter</button></div>
     <div class="cls">${ST.liste.map(x => `<button type="button" data-cl="${esc(x.nom)}" class="${x.nom === ST.ensClasse ? 'on' : ''}" style="background:${grad(x.nom)}">${esc(x.nom)}</button>`).join('')}</div>
     <p style="color:var(--muted);font-weight:700;margin:0 0 10px">${n} profil${n > 1 ? 's' : ''} rempli${n > 1 ? 's' : ''} sur ${c.eleves.length}</p>
     <div class="lst">${c.eleves.map((e, i) => `<button type="button" data-i="${i}"><i class="${e.bloque ? 'blq' : e.maj ? 'ok' : ''}"></i><div><b>${esc(e.nom)}</b><span>${esc(e.prenom)}${e.bloque ? ' · verrouillé' : e.maj ? ' · ' + esc(String(e.maj).slice(0, 10)) : ' · pas encore rempli'}</span></div></button>`).join('')}</div>`;
@@ -496,18 +446,14 @@ function ensDessin() {
 document.addEventListener('click', async e => {
   if (!ST.jeton || $('profil').hidden) return;
   const cl = e.target.closest('[data-cl]'); if (cl) { ST.ensClasse = cl.dataset.cl; ensDessin(); return; }
-  if (e.target.id === 'btQuit') { ST.jeton = ''; ST.who = null; $('profil').innerHTML = ''; retourCode(); return; }
+  if (e.target.id === 'btOuv') { let r = null; try { r = await attente('…', prof({ quoi: 'ouvrirJour', ouvert: !ST.ouvert })); } catch (x) {} if (r && r.ok) { ST.ouvert = !!r.ouvert; ensDessin(); toast(ST.ouvert ? 'Profils ouverts jusqu’à ce soir' : 'Profils fermés'); } return; }
+  if (e.target.id === 'btQuit') { ST.jeton = ''; ST.who = null; $('profil').innerHTML = ''; retourCode(); demarrer(); return; }
   const b = e.target.closest('.lst [data-i]'); if (!b) return;
   const el = (ST.liste.find(x => x.nom === ST.ensClasse) || { eleves: [] }).eleves[+b.dataset.i]; if (!el) return;
   let o = null; try { o = await attente('Ouverture du profil…', prof({ quoi: 'lire', classe: ST.ensClasse, nom: el.nom, prenom: el.prenom })); } catch (x) {}
   if (!o || !o.ok) { toast('Ouverture impossible', 3000); return; }
   ST.who = o.eleve; ST.aPin = !!o.pin; ST.dejaSauve = false; afficherProfil(o.profil || {}, o.photo || '');
 });
-async function ensPinZero() {
-  if (!confirm('Remettre à zéro le code secret de ' + ST.who.prenom + ' ? Il en choisira un nouveau au prochain enregistrement.')) return;
-  let o = null; try { o = await attente('Remise à zéro…', appel({ action: 'profil', jeton: ST.jeton, quoi: 'pinZero', classe: ST.who.classe, nom: ST.who.nom, prenom: ST.who.prenom })); } catch (e) {}
-  if (o && o.ok) { ST.aPin = false; const b = $('btPin'); if (b) b.remove(); toast('Code secret remis à zéro'); } else toast('Impossible', 3000);
-}
 </script>
 </body>
 </html>
