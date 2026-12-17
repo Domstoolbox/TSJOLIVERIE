@@ -115,7 +115,7 @@ input[type=date].in{max-width:240px}
 /* Espace enseignant */
 .ens{background:#ede9fe;border:1px solid #ddd6fe;color:#5b21b6;border-radius:14px;padding:10px 14px;font-weight:700;margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .ens .sp{flex:1}
-.ens button{border:0;border-radius:10px;background:#fff;color:#5b21b6;font-weight:800;padding:8px 12px;cursor:pointer}.ens #btOuv.on{background:#16a34a;color:#fff}
+.ens button{border:0;border-radius:10px;background:#fff;color:#5b21b6;font-weight:800;padding:8px 12px;cursor:pointer}.ens .switch{height:42px;min-width:118px;border-radius:12px;border:0;display:inline-flex;align-items:center;gap:10px;padding:0 14px 0 8px;color:#fff;box-shadow:var(--sh)}.ens .switch.on{background:#16a34a}.ens .switch.off{background:#dc2626}.switch .knob{flex:none;width:46px;height:26px;border-radius:999px;background:rgba(255,255,255,.3);position:relative}.switch .knob::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25);transition:left .2s}.switch.on .knob::after{left:23px}.switch b{font:700 19px/1 var(--fh);letter-spacing:.04em}
 .cls{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 14px}
 .cls button{border:0;border-radius:999px;color:#fff;font-weight:800;padding:9px 18px;cursor:pointer;opacity:.55}
 .cls button.on{opacity:1;box-shadow:0 4px 12px rgba(16,24,40,.2)}
@@ -151,7 +151,7 @@ input[type=date].in{max-width:240px}
 <main id="main" class="centre">
   <div id="idwarning"><div id="idStep"><div class="idload"></div></div></div>
   <div id="profil" hidden></div>
-  <p id="credit">By Domstoolbo<span class="dtbX" id="dtbX">x</span> pour La Joliverie<br><small>Version du 17/12/2026 - 09h00</small></p>
+  <p id="credit">By Domstoolbo<span class="dtbX" id="dtbX">x</span> pour La Joliverie<br><small>Version du 17/12/2026 - 09h20</small></p>
 </main>
 <div class="barre" id="barre" hidden><div>
   <span class="etat" id="etat"></span>
@@ -437,7 +437,7 @@ async function ensListe() {
 }
 function ensDessin() {
   const c = ST.liste.find(x => x.nom === ST.ensClasse) || { eleves: [] }, n = c.eleves.filter(e => e.maj).length;
-  $('profil').innerHTML = `<div class="ens"><span>🔒 Espace enseignant · profils des élèves</span><span class="sp"></span><button type="button" id="btOuv" class="${ST.ouvert ? 'on' : ''}">${ST.ouvert ? '● Profils ouverts aujourd’hui' : '○ Profils fermés : ouvrir pour aujourd’hui'}</button><button type="button" id="btQuit">Quitter</button></div>
+  $('profil').innerHTML = `<div class="ens"><span>🔒 Espace enseignant · profils des élèves</span><span class="sp"></span><span>Profils élèves aujourd’hui</span><button type="button" id="btOuv" class="switch ${ST.ouvert ? 'on' : 'off'}" aria-pressed="${ST.ouvert}"><span class="knob"></span><b>${ST.ouvert ? 'ON' : 'OFF'}</b></button><button type="button" id="btQuit">Quitter</button></div>
     <div class="cls">${ST.liste.map(x => `<button type="button" data-cl="${esc(x.nom)}" class="${x.nom === ST.ensClasse ? 'on' : ''}" style="background:${grad(x.nom)}">${esc(x.nom)}</button>`).join('')}</div>
     <p style="color:var(--muted);font-weight:700;margin:0 0 10px">${n} profil${n > 1 ? 's' : ''} rempli${n > 1 ? 's' : ''} sur ${c.eleves.length}</p>
     <div class="lst">${c.eleves.map((e, i) => `<button type="button" data-i="${i}"><i class="${e.bloque ? 'blq' : e.maj ? 'ok' : ''}"></i><div><b>${esc(e.nom)}</b><span>${esc(e.prenom)}${e.bloque ? ' · verrouillé' : e.maj ? ' · ' + esc(String(e.maj).slice(0, 10)) : ' · pas encore rempli'}</span></div></button>`).join('')}</div>`;
@@ -446,7 +446,7 @@ function ensDessin() {
 document.addEventListener('click', async e => {
   if (!ST.jeton || $('profil').hidden) return;
   const cl = e.target.closest('[data-cl]'); if (cl) { ST.ensClasse = cl.dataset.cl; ensDessin(); return; }
-  if (e.target.id === 'btOuv') { let r = null; try { r = await attente('…', prof({ quoi: 'ouvrirJour', ouvert: !ST.ouvert })); } catch (x) {} if (r && r.ok) { ST.ouvert = !!r.ouvert; ensDessin(); toast(ST.ouvert ? 'Profils ouverts jusqu’à ce soir' : 'Profils fermés'); } return; }
+  if (e.target.closest('#btOuv')) { let r = null; try { r = await attente('…', prof({ quoi: 'ouvrirJour', ouvert: !ST.ouvert })); } catch (x) {} if (r && r.ok) { ST.ouvert = !!r.ouvert; ensDessin(); toast(ST.ouvert ? 'Profils ouverts jusqu’à ce soir' : 'Profils fermés'); } else toast('Impossible : ' + ((r && (r.err || r.detail)) || 'connexion'), 3500); return; }
   if (e.target.id === 'btQuit') { ST.jeton = ''; ST.who = null; $('profil').innerHTML = ''; retourCode(); demarrer(); return; }
   const b = e.target.closest('.lst [data-i]'); if (!b) return;
   const el = (ST.liste.find(x => x.nom === ST.ensClasse) || { eleves: [] }).eleves[+b.dataset.i]; if (!el) return;
