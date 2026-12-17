@@ -2227,7 +2227,9 @@ async function profilsClasse(classe, attendre) {
   return PROFILS[classe].p || null;
 }
 async function profilVoir(classe, nom, prenom, photo) {
-  const LP = await profilsClasse(classe, true);
+  const c0 = PROFILS[classe], pret = c0 && c0.p && Date.now() - c0.t < 120000;
+  let att = null; if (!pret) { att = document.createElement('div'); att.id = 'att4'; att.innerHTML = '<div>Ouverture du profil…</div>'; document.body.appendChild(att); }   // roue d'attente, même si la lecture d'avance est en cours
+  const LP = await profilsClasse(classe, true).finally(() => { if (att) att.remove(); });
   if (!LP) { toast('Profils illisibles : connexion', 3500); return; }
   const o = { photo: photo || '' };
   const P = LP[kNP(nom, prenom)] || {}, v = k => String(P[k] || '').trim(), L = (t, x) => x ? `<div class="pvl"><span>${t}</span><b>${esc(x)}</b></div>` : '';
@@ -2539,7 +2541,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '17/12/2026 - 20h00';
+const VERSION_PAGE = '17/12/2026 - 20h15';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
