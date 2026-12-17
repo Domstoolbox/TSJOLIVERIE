@@ -151,7 +151,7 @@ input[type=date].in{max-width:240px}
 <main id="main" class="centre">
   <div id="idwarning"><div id="idStep"><div class="idload"></div></div></div>
   <div id="profil" hidden></div>
-  <p id="credit">By Domstoolbo<span class="dtbX" id="dtbX">x</span> pour La Joliverie<br><small>Version du 17/12/2026 - 09h25</small></p>
+  <p id="credit">By Domstoolbo<span class="dtbX" id="dtbX">x</span> pour La Joliverie<br><small>Version du 17/12/2026 - 09h30</small></p>
 </main>
 <div class="barre" id="barre" hidden><div>
   <span class="etat" id="etat"></span>
@@ -325,8 +325,7 @@ const SECTIONS = [
     { f: 'sante', l: 'J’ai un problème de santé à signaler', s: 1, t: [['Non'], ['Oui']] },
     { f: 'santeQuoi', l: 'Lequel ?', si: ['sante', 'Oui'], txt: 'Ex. : asthme, allergie, diabète, épilepsie…', court: 1 },
     { f: 'santeFaire', l: 'S’il m’arrive quelque chose en cours, il faut', si: ['sante', 'Oui'], txt: 'Ex. : me laisser prendre mon inhalateur dans mon sac, appeler l’infirmerie…' },
-    { f: 'santeEviter', l: 'Il ne faut surtout pas', si: ['sante', 'Oui'], txt: 'Ex. : me laisser seul(e), me donner à manger…' }] },
-  { t: 'Libre', i: 'bulle', c: '#0891b2', q: [{ f: 'libre', l: 'Message pour mon professeur', txt: 'Ce que tu veux : une passion, une difficulté, une info utile…' }] }
+    { f: 'santeEviter', l: 'Il ne faut surtout pas', si: ['sante', 'Oui'], txt: 'Ex. : me laisser seul(e), me donner à manger…' }] }
 ];
 const QS = SECTIONS.flatMap(s => s.q);
 const valeurs = f => String(ST.P[f] || '').split(/\s*,\s*/).filter(Boolean);
