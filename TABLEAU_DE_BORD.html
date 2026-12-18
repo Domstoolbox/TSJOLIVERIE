@@ -1088,11 +1088,43 @@ const triEleves = l => l.sort((a, b) => String(a.nom).localeCompare(String(b.nom
 function setSync(cls, txt) { $('sync').className = 'sync ' + cls; if (txt !== undefined) $('syncTxt').textContent = txt; $('sync').title = $('syncTxt').textContent; }
 // Une réponse ne repeint l'écran que si elle est plus récente que la dernière modification faite ici
 // (sinon une mise à jour automatique partie juste avant un appui remettait l'ancien état quelques secondes)
-let SEQ = 0, DERNIERE_MODIF = 0, MODIFS_EN_COURS = 0;
+let SEQ = 0, DERNIERE_MODIF = 0, MODIFS_EN_COURS = 0, FRAIS = false;
+// Mémoire de l'appareil (IndexedDB) : dernier état du tableau de bord et photos, affichés instantanément au lancement
+// pendant que le Google Sheet est relu (comme un logiciel installé). Effacée si le mot de passe est refusé.
+const MEM = (() => {
+  let dbp = null;
+  const db = () => dbp || (dbp = new Promise((ok, ko) => { const r = indexedDB.open('tdb_cache', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); }));
+  const tx = (m, f) => db().then(d => new Promise((ok, ko) => { const t = d.transaction('kv', m), q = f(t.objectStore('kv')); t.oncomplete = () => ok(q && q.result); t.onerror = () => ko(t.error); }));
+  return { get: k => tx('readonly', st => st.get(k)).catch(() => null), set: (k, v) => tx('readwrite', st => st.put(v, k)).catch(() => {}), vider: () => tx('readwrite', st => st.clear()).catch(() => {}) };
+})();
 // Encart d'attente (même style que les tests) pour les opérations que le professeur attend ; jamais pour l'actualisation automatique ni l'appel
 // Seulement les opérations longues qu'on attend vraiment (ouvrir le relevé, chercher les copies, enregistrer les classes, remise à zéro) ; jamais pour un clic rapide (statut d'un élève, suppression d'une ligne…)
 const ATT_TXT = { profil: 'Ouverture du profil…', connexions: 'Chargement de l’historique…', carnet: 'Chargement du relevé de notes…', recherche: 'Recherche des copies…', classes: 'Enregistrement des classes…', raz: 'Remise à zéro…', donneesLire: 'Chargement…', recapAppels: 'Chargement des absences…', msgLire: 'Ouverture du message…', msgEcrire: 'Enregistrement du message…', msgSuppr: 'Suppression du message…', msgClasse: 'Message de la classe…' };
+// Lectures lourdes (relevé de notes, copies, appels, météo) : gardées 2 min et relues d'avance en arrière-plan,
+// pour que les fenêtres s'ouvrent instantanément. Toute modification faite ici les fait relire.
+const VITE = ['carnet', 'recherche', 'recapAppels', 'meteoLire'], VITE_MS = 150000, VCACHE = new Map();
+const cleVite = (a, x) => a + '|' + JSON.stringify(Object.keys(x || {}).filter(k => k !== 'sansAttente').sort().map(k => [k, x[k]]));
 async function call(action, extra) {
+  if (VITE.includes(action)) {
+    const k = cleVite(action, extra), c = VCACHE.get(k);
+    if (c && c.o && Date.now() - c.t < VITE_MS) return c.o;
+    if (c && c.p) { const o = await c.p; if (o) return o; }
+    const p = callReseau(action, extra); VCACHE.set(k, Object.assign({}, c, { p }));
+    const o = await p; if (o) VCACHE.set(k, { t: Date.now(), o }); else VCACHE.delete(k);
+    return o;
+  }
+  const o = await callReseau(action, extra);
+  if (o && ['carnetNote', 'carnetSuppr', 'carnetRegle', 'carnetFait', 'retirer', 'effacer', 'raz', 'ramasser', 'classes', 'eleve', 'retard', 'appel', 'appelFin', 'appelSuppr', 'appelDebut', 'appelSync', 'chronoBonus'].includes(action) || (action === 'importGF' && o && o.ajouts)) { VCACHE.clear(); setTimeout(prechargerVite, 3000); }   // notes, copies ou appels modifiés ici : relectures fraîches
+  return o;
+}
+function prechargerVite() {   // en arrière-plan, l'une après l'autre (n'encombre pas le script)
+  if (!S || !mdp || document.hidden || prechargerVite.en) return; prechargerVite.en = true;
+  thmCharger().catch(() => {});
+  const L = [['recherche', {}]].concat(...(S.classes || []).map(c => [['carnet', { classe: c.nom }], ['recapAppels', { classe: c.nom }]]));
+  (async () => { try { for (const [a, x] of L) { const c = VCACHE.get(cleVite(a, x)); if (c && c.o && Date.now() - c.t < VITE_MS - 30000) continue; await call(a, Object.assign({ sansAttente: 1 }, x)); } } finally { prechargerVite.en = false; } })();
+}
+setInterval(prechargerVite, 60000);
+async function callReseau(action, extra) {
   const attT = extra && extra.sansAttente ? '' : ATT_TXT[action] || (action === 'admin' && !S ? 'Connexion…' : '');
   let attEl = null; const attTm = attT ? setTimeout(() => { attEl = document.createElement('div'); attEl.id = 'att4'; attEl.innerHTML = '<div></div>'; attEl.firstChild.textContent = attT; document.body.appendChild(attEl); }, 300) : 0;
   busy++; setSync('busy');
@@ -1102,7 +1134,7 @@ async function call(action, extra) {
     const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action, mdp, nbCopies: 300 }, extra || {})), redirect: 'follow' });
     const o = await r.json();
     if (!o.ok) {
-      if (o.err === 'mdp') { S = null; render(); askLogin(mdp ? 'Mot de passe refusé.' : ''); setSync('ko', 'Non connecté'); }
+      if (o.err === 'mdp') { S = null; MEM.vider(); render(); askLogin(mdp ? 'Mot de passe refusé.' : ''); setSync('ko', 'Non connecté'); }
       else if (o.err === 'action') { setSync('ko', 'Script à redéployer'); if (!call.avert) { call.avert = 1; toast('Le script du Google Sheet est trop ancien : redéployez-le (Gérer les déploiements → Nouvelle version)'); } }   // action inconnue du script en ligne
       else if (o.err === 'occupe') setSync('ko', 'Google occupé');
       else setSync('ko', 'Erreur : ' + o.err);
@@ -1114,7 +1146,7 @@ async function call(action, extra) {
     // on affiche quand même la réponse (avant : elle était jetée et « Le Google Sheet ne répond pas » s'affichait à tort).
     const perime = !S && action === 'admin' ? false : lecture ? (MODIFS_EN_COURS > 0 || seq < DERNIERE_MODIF) : seq < DERNIERE_MODIF;
     if (perime && action === 'admin') console.info('Tableau de bord : lecture ignorée (une modification était en cours)');
-    if (!perime) { (o.classes || []).forEach(c => triEleves(c.eleves)); S = o; render(); }
+    if (!perime) { (o.classes || []).forEach(c => triEleves(c.eleves)); S = o; render(); if (action === 'admin') { const prem = !FRAIS; FRAIS = true; MEM.set('etat', { t: Date.now(), o }); if (prem) setTimeout(prechargerVite, 1500); } }
     if (S && FIND_DEMANDE) { const q = FIND_DEMANDE; FIND_DEMANDE = ''; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} setTimeout(() => ouvrirFind(q), 0); }
     if (window.apFusion && o.appels) window.apFusion(o.appels);
     if (!perime) try { jpRender(); } catch (e) {}   // appels faits sur un autre appareil
@@ -1263,7 +1295,7 @@ async function kpCarteLue(t) {
 }
 $('kpCarte').onclick = () => { if ($('kpCam').hidden) kpCamStart(); else kpCamStop(); };
 $('kpSw').onclick = () => { KP_FACE = KP_FACE === 'environment' ? 'user' : 'environment'; try { localStorage.setItem('tdb_login_cam', KP_FACE); } catch (e) {} kpCamStart(); };
-$('btnLock').onclick = () => { try { localStorage.removeItem(PW_KEY); } catch (e) {} mdp = ''; S = null; render(); setSync('', 'Déconnecté'); askLogin(''); };
+$('btnLock').onclick = () => { try { localStorage.removeItem(PW_KEY); } catch (e) {} mdp = ''; S = null; FRAIS = false; MEM.vider(); VCACHE.clear(); render(); setSync('', 'Déconnecté'); askLogin(''); };
 
 // ---------- Affichage ----------
 const JOURS = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
@@ -1436,7 +1468,7 @@ function semBornes(sem) {   // [début, fin[ en ms pour l'année scolaire en cou
 }
 const ymdMs = t => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(t)); return m ? new Date(+m[1], m[2] - 1, +m[3]).getTime() : 0; };
 const DON_CACHE = {};
-async function donLire(cles, silencieux) { if (cles.every(k => DON_CACHE[k] && Date.now() - DON_CACHE[k].t < 120000)) { const r = {}; cles.forEach(k => { r[k] = JSON.parse(JSON.stringify(DON_CACHE[k].v)); }); return r; }
+async function donLire(cles, silencieux) { if (cles.every(k => DON_CACHE[k])) { if (cles.some(k => Date.now() - DON_CACHE[k].t >= 120000) && !donLire.fond) { donLire.fond = true; call('donneesLire', { cles, sansAttente: 1 }).then(o => { if (o && o.valeurs) cles.forEach(k => { if (!DON_T[k]) { let v = null; try { v = o.valeurs[k] ? JSON.parse(o.valeurs[k]) : null; } catch (e) {} DON_CACHE[k] = { t: Date.now(), v }; } }); }).finally(() => { donLire.fond = false; }); }   /* déjà lu : tout de suite, vérifié en arrière-plan */ const r = {}; cles.forEach(k => { r[k] = JSON.parse(JSON.stringify(DON_CACHE[k].v)); }); return r; }
   const o = await call('donneesLire', silencieux ? { cles, sansAttente: 1 } : { cles }); if (!o || !o.valeurs) { if (call.err === 'action') toast('Redéployez le script du tableau de bord (version 12h30) pour utiliser cet outil'); return null; } const r = {}; cles.forEach(k => { try { r[k] = o.valeurs[k] ? JSON.parse(o.valeurs[k]) : null; } catch (e) { r[k] = null; } DON_CACHE[k] = { t: Date.now(), v: r[k] }; }); return JSON.parse(JSON.stringify(r)); }
 const DON_T = {};
 function donEcrire(cle, obj, now) { DON_CACHE[cle] = { t: Date.now(), v: JSON.parse(JSON.stringify(obj)) }; clearTimeout(DON_T[cle]); DON_T[cle] = setTimeout(async () => { const o = await call('donneesEcrire', { cle, valeur: JSON.stringify(obj) }); if (!o) toast('Non enregistré (script à redéployer ?)'); }, now ? 0 : 900); }
@@ -2541,7 +2573,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '17/12/2026 - 20h15';
+const VERSION_PAGE = '18/12/2026 - 08h45';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
@@ -3065,10 +3097,12 @@ const HDC = {};
 async function photoHD(classe, nom, prenom) {
   const k = classe + '|' + cleNom(nom, prenom); if (k in HDC) return HDC[k] || photoDe(classe, nom, prenom);
   const r = photoLigne(classe, nom, prenom); if (!r) return '';
+  const m = await MEM.get('hd|' + k);
+  if (m) { HDC[k] = m; call('photoHD', { classe: r.classe, nom: r.nom, prenom: r.prenom, sansAttente: 1 }).then(o => { if (o && o.hd && o.hd !== m) { HDC[k] = o.hd; MEM.set('hd|' + k, o.hd); } }); return m; }   // mémoire de l'appareil, vérifiée en arrière-plan
   const o = await call('photoHD', { classe: r.classe, nom: r.nom, prenom: r.prenom }); if (!o) return photoDe(classe, nom, prenom);
   let h = String(o.hd || '');
   try { const b = atob(h.slice(h.indexOf(',') + 1).slice(-8)); if (b.charCodeAt(b.length - 2) !== 0xFF || b.charCodeAt(b.length - 1) !== 0xD9) h = ''; } catch (e) { h = ''; }   // photo tronquée (cellule coupée) : on garde la petite
-  HDC[k] = h; return h || photoDe(classe, nom, prenom);
+  HDC[k] = h; if (h) MEM.set('hd|' + k, h); return h || photoDe(classe, nom, prenom);
 }
 function photoDe(classe, nom, prenom) { const f = photoLigne(classe, nom, prenom); return f ? f.photo : ''; }
 function photoLigne(classe, nom, prenom) {
@@ -3078,10 +3112,12 @@ function photoLigne(classe, nom, prenom) {
   return f || null;
 }
 const phImg = (classe, nom, prenom, cls) => { const u = photoDe(classe, nom, prenom); return u ? `<img class="ph${cls ? ' ' + cls : ''}" src="${u}" alt="">` : ''; };
-async function chargerPhotos() {
-  if (PHOTOS || PHOTOS_ESSAI || !S) return; PHOTOS_ESSAI = true;
-  const o = await call('photos');
-  if (o && Array.isArray(o.photos) && o.photos.length) { PHOTOS = o.photos; render(); try { if (!$('ovClass').hidden) renderClass(); } catch (e) {} }
+async function chargerPhotos() {   // photos de la mémoire de l'appareil tout de suite, puis celles du Google Sheet
+  if (PHOTOS_ESSAI || !S) return; PHOTOS_ESSAI = true;
+  const peindre = () => { render(); try { if (!$('ovClass').hidden) renderClass(); } catch (e) {} };
+  if (!PHOTOS) { const m = await MEM.get('photos'); if (Array.isArray(m) && m.length && !PHOTOS) { PHOTOS = m; peindre(); } }
+  const o = await call('photos', { sansAttente: 1 });
+  if (o && Array.isArray(o.photos) && o.photos.length) { PHOTOS = o.photos; MEM.set('photos', o.photos); peindre(); }
 }
 async function appelDebut(groupe, x) {   // x : le cours de l'agenda pour lequel on fait l'appel
   const c = S && S.classes[curCls]; if (!c) return;
@@ -4747,18 +4783,23 @@ render();
 // Démarrage : jusqu'à 5 essais rapprochés si le script ne répond pas du premier coup (réveil du script Google, réseau du lycée lent…),
 // avec un seul encart qui reste affiché pendant tous les essais
 async function demarrer() {
-  let att = null; const tm = setTimeout(() => { att = document.createElement('div'); att.id = 'att4'; att.innerHTML = '<div>Connexion…</div>'; document.body.appendChild(att); }, 300);
+  let att = null; const tm = S ? 0 : setTimeout(() => { att = document.createElement('div'); att.id = 'att4'; att.innerHTML = '<div>Connexion…</div>'; document.body.appendChild(att); }, 300);
   try {
-    for (let i = 0; i < 5 && mdp && !S; i++) {
+    for (let i = 0; i < 5 && mdp && !FRAIS; i++) {
       if (i && att) att.firstChild.textContent = 'Connexion… (nouvel essai ' + (i + 1) + '/5)';
-      call.detail = ''; const o = await call('admin', { sansAttente: 1 }); if (S || !mdp || call.err === 'mdp') break;
+      call.detail = ''; const o = await call('admin', { sansAttente: 1 }); if (FRAIS || !mdp || call.err === 'mdp') break;
       if (call.detail) console.warn('Tableau de bord : essai ' + (i + 1) + '/5 sans réponse —', call.detail);
       await new Promise(r => setTimeout(r, [2000, 4000, 6000, 8000][i] || 8000));
     }
   } finally { clearTimeout(tm); if (att) att.remove(); }
-  if (!S && mdp) { setSync('ko', 'Pas de réponse'); toast('Le Google Sheet ne répond pas' + (call.detail ? ' — ' + call.detail : '') + '. Nouvel essai automatique dans 20 s (ou bouton ⟳)', 9000); }
+  if (!FRAIS && mdp) { setSync('ko', S ? 'Hors ligne · dernier affichage' : 'Pas de réponse'); toast('Le Google Sheet ne répond pas' + (call.detail ? ' — ' + call.detail : '') + '. Nouvel essai automatique dans 20 s (ou bouton ⟳)', 9000); }
 }
-if (mdp) demarrer(); else { setSync('', 'Non connecté'); askLogin(''); }
+if (mdp) {   // affichage immédiat du dernier état connu, puis actualisation automatique
+  MEM.get('etat').then(c => {
+    if (c && c.o && !S) { (c.o.classes || []).forEach(x => triEleves(x.eleves)); S = c.o; render(); setSync('busy', 'Actualisation…'); try { chargerPhotos(); } catch (e) {} }
+    demarrer();
+  });
+} else { setSync('', 'Non connecté'); askLogin(''); }
 </script>
 <script>
 // ===== Tuile « Scanner » : la webcam lit les QR codes des copies, comme l'application Scanner-copies =====
