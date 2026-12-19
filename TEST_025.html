@@ -192,7 +192,7 @@ body.online-blocked #calc,body.need-fs #calc,body.need-split #calc,body.fraud-de
 body.need-rules #test-content,body.need-rules #calc{display:none!important}
 #codewarning h2,#papwarning h2,#fswarning h2,#netwarning h2,#papwarning{container-type:inline-size}
 #papwarning h2#papTitle{padding:0 40px;font-size:clamp(1rem,2.9cqw,1.45rem)}
-@media(min-width:560px){#papwarning h2#papTitle{white-space:nowrap}}
+#papwarning h2#papTitle{text-wrap:balance}
 #rulewarning h2{padding:0 44px;box-sizing:border-box;text-wrap:balance}
 .sayBtn{position:absolute;top:10px;right:10px;width:38px;height:38px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:#fff;color:#1c2333;border:0;border-radius:50%;box-shadow:0 1px 4px rgba(0,0,0,.25)}
 .sayBtn svg{width:20px;height:20px;fill:currentColor}
@@ -502,14 +502,14 @@ function attente4(txt) {
     <div class="res ko" id="codeMsg" hidden style="background:#fde8e6;color:#b42318;margin-top:10px;max-width:300px;margin-left:auto;margin-right:auto;">Code incorrect.</div>
   </div>
 
-  <div id="codeCredit">By Domstoolbox pour La Joliverie<br><small>Version du 16/12/2026 - 14h00</small></div>
+  <div id="codeCredit">By Domstoolbox pour La Joliverie<br><small>Version du 19/12/2026 - 04h20</small></div>
 
   <div id="idwarning" hidden>
     <div id="idStep"></div>
   </div>
 
   <div id="papwarning" hidden>
-    <h2 id="papTitle">Si vous avez un PAP, souhaitez‑vous un test plus court ?</h2>
+    <h2 id="papTitle">Si tu bénéficies d’un PAP qui te permet de faire un test plus court, le souhaites-tu ?</h2>
     <div class="pap-choices">
       <label class="pap-opt"><input type="checkbox" id="papYes"> Oui</label>
       <label class="pap-opt"><input type="checkbox" id="papNo"> Non</label>
@@ -3421,6 +3421,7 @@ function idValide(nom, prenom, classe, mode) {
   logIncident(`Identité (${mode === 'badge' ? 'badge' : mode === 'autre' ? 'AUTRE' : 'non vérifiée'}) : ${IDENT.who.nom} ${prenom} — ${classe}`);
   document.getElementById('idwarning').hidden = true;
   idActivite('encours');
+  { const t = document.getElementById('papTitle'); if (t) t.textContent = papEleve ? 'Tu bénéficies d’un PAP qui te permet de faire un test plus court. Le souhaites-tu ?' : 'Si tu bénéficies d’un PAP qui te permet de faire un test plus court, le souhaites-tu ?'; }   // badge avec « 1/3 temps » : phrase affirmative
   if (mode === 'badge' && !papEleve) { choosePap(false); return; }   // élève identifié sans PAP : la question n'est pas posée (AUTRE et identité saisie à la main : on la pose)
   checkNetworkState();
 }
