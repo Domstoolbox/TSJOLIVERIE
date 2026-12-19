@@ -502,7 +502,7 @@ function attente4(txt) {
     <div class="res ko" id="codeMsg" hidden style="background:#fde8e6;color:#b42318;margin-top:10px;max-width:300px;margin-left:auto;margin-right:auto;">Code incorrect.</div>
   </div>
 
-  <div id="codeCredit">By Domstoolbox pour La Joliverie<br><small>Version du 19/12/2026 - 04h20</small></div>
+  <div id="codeCredit">By Domstoolbox pour La Joliverie<br><small>Version du 19/12/2026 - 04h45</small></div>
 
   <div id="idwarning" hidden>
     <div id="idStep"></div>
@@ -2717,7 +2717,8 @@ function generateAnswerKeyPDF() {
       const tH = Math.max(5, qLines.length * 3.9), qH = tH;
       const oH = opts.reduce((s, l) => s + l.length * LH2 + 1.6, 0);
       const wide = !!q.img;   // question à image : texte et réponses à gauche, image à droite
-      return { k, q, qLines, opts, tH, qH, wide, h: Math.max(3.5 + qH + 2 + oH + 1.5, wide ? imgW * q.imgR + 7 : 0) };
+      font(7.6, false, C.mut); const eL = q.e ? pdfRichSplit(doc, 'Explication : ' + q.e, colW - 9) : [], eH = eL.length ? eL.length * 3.3 + 1.2 : 0;   // explication / calcul détaillé (champ e de la banque)
+      return { k, q, qLines, opts, tH, qH, oH, eL, wide, h: Math.max(3.5 + qH + 2 + oH + eH + 1.5, wide ? imgW * q.imgR + 7 : 0) };
   });
   const ROWS = packPdfRows(CARDS, y, M, BOTTOM, 3.5);
   ROWS.flatMap(r => r.cards).forEach((c, i) => { c.k = i; });   // numérotation dans l'ordre d'affichage (comme la copie papier)
@@ -2737,6 +2738,7 @@ function generateAnswerKeyPDF() {
       doc.text(`Q${String(c.k + 1).padStart(2, '0')}`, x + 8.5, y + 7, { align: 'center' });
       font(8.8, true, C.dark);
       c.qLines.forEach((l, n) => pdfRichLine(doc, l, x + 17, y + 7 + n * 3.9));
+      if (c.eL.length) { font(7.6, false, C.mut); const ey = y + 3.5 + c.qH + 2 + c.oH + 0.4; c.eL.forEach((l, n) => pdfRichLine(doc, l, x + 4.5, ey + 2.6 + n * 3.3)); }
 
       // Lettre de la bonne réponse (lecture rapide)
       fill(C.green);
@@ -3711,7 +3713,8 @@ function generatePDF() {
         const tH = Math.max(5, qLines.length * 3.9), qH = tH;
         const oH = opts.reduce((s, l) => s + l.length * LH2 + 1.6, 0);
         const wide = !!q.img;   // question à image : texte et réponses à gauche, image à droite
-        return { k, q, rO, noAns, qLines, opts, tH, qH, wide, h: Math.max(3.5 + qH + 2 + oH + (noAns ? 4.4 : 0) + 1.5, wide ? imgW * q.imgR + 7 : 0) };
+        font(7.6, false, C.mut); const eL = q.e ? pdfRichSplit(doc, 'Explication : ' + q.e, colW - 10) : [], eH = eL.length ? eL.length * 3.3 + 1.2 : 0;   // explication / calcul détaillé (champ e de la banque)
+        return { k, q, rO, noAns, qLines, opts, tH, qH, oH, eL, wide, h: Math.max(3.5 + qH + 2 + oH + (noAns ? 4.4 : 0) + eH + 1.5, wide ? imgW * q.imgR + 7 : 0) };
     });
     const ROWS = packPdfRows(CARDS, y, M, BOTTOM, 3.5);
     ROWS.flatMap(r => r.cards).forEach((c, i) => { c.k = i; });   // numérotation dans l'ordre d'affichage (comme la copie papier)
@@ -3739,6 +3742,7 @@ function generatePDF() {
         doc.text(`Q${String(c.k + 1).padStart(2, '0')}`, x + 10.5, y + 7, { align: 'center' });
         font(8.8, true, C.dark);
         c.qLines.forEach((l, n) => pdfRichLine(doc, l, x + 19, y + 7 + n * 3.9));
+        if (c.eL.length) { font(7.6, false, C.mut); const ey = y + 3.5 + c.qH + 2 + c.oH + (c.noAns ? 4.4 : 0) + 0.4; c.eL.forEach((l, n) => pdfRichLine(doc, l, x + 5, ey + 2.6 + n * 3.3)); }
 
         // Verdict global : disque plein avec ✓ (juste) ou ✗ (faux) — lisible en noir et blanc
         fill(acc);
