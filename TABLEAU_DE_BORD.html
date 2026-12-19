@@ -933,6 +933,7 @@ img.ph{object-fit:cover;border-radius:50%;flex:none;background:#e2e8f0}
       <div class="stg" id="stEp">
         <div class="stt fr"><b>Fraude</b><span class="frB" id="frB" role="group" aria-label="Tentatives de fraude tolérées"><button type="button" data-fr="0">0</button><button type="button" data-fr="1">1</button><button type="button" data-fr="2">2</button><button type="button" data-fr="3">3</button><button type="button" data-fr="4">4</button><button type="button" data-fr="5">5</button></span><small id="frI"></small></div>
         <div class="stt tlb"><b>Tests sans code</b><button type="button" class="switch autre unk" id="swTl" aria-pressed="false"><span class="knob"></span><b id="tlB">…</b></button><span class="frB tlN" id="tlN" role="group" aria-label="Nombre de questions"><button type="button" data-n="10">10</button><button type="button" data-n="20">20</button><button type="button" data-n="30">30</button></span><button type="button" class="stbtn" id="tlSpec">Réglages par test</button><small id="tlI"></small></div>
+        <div class="stt ce"><b>Copie : erreurs seulement</b><button type="button" class="switch autre unk" id="swCe" aria-pressed="false"><span class="knob"></span><b id="ceB">…</b></button><small id="ceI"></small></div>
         <div class="stt mt"><b>Météo du jour</b><button type="button" class="switch autre unk" id="swMeteo" aria-pressed="false"><span class="knob"></span><b id="mtB">…</b></button><small id="mtI"></small></div>
         <div class="stt dp"><b>Téléphones déposés</b><button type="button" class="switch autre unk" id="swDepot" aria-pressed="false"><span class="knob"></span><b id="dpB">…</b></button><small id="dpI"></small></div>
         <div class="stt es"><b>Mes essais du jour</b><button type="button" class="stbtn rouge" id="btnRaz" title="Effacer mes copies d’essai d’aujourd’hui (faites avec un code enseignant). Les copies et les notes des élèves ne sont jamais effacées.">Effacer</button><small>Copies faites avec un code enseignant</small></div>
@@ -2290,7 +2291,7 @@ const mailBad = v => !!String(v || '').trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$
 $('btnGear').onclick = async () => {
   if (!S) { askLogin(''); return; }
   if (!JOLI || Date.now() - JOLI_T > 120000) { await chargerJoli(true); if (!S) return; }   // badges Joliverie relus s'ils datent de plus de 2 min (sinon : ouverture immédiate)
-  draft = JSON.parse(JSON.stringify(S.classes)); draft.forEach(c => c.eleves.forEach(e => { e.joliverie = (JOLI && JOLI[joliCle(c.nom, e)]) || ''; })); curTab = 0; $('setInfo').textContent = ''; $('setVer').innerHTML = 'Page : ' + VERSION_PAGE + '<br>Script : ' + esc(S.version || 'ancienne version'); frAff(); mtAff(); dpAff(); tlAff(); renderSet(); stOng(localStorage.getItem('tdb_reglages') || 'ep'); $('ovSet').hidden = false;
+  draft = JSON.parse(JSON.stringify(S.classes)); draft.forEach(c => c.eleves.forEach(e => { e.joliverie = (JOLI && JOLI[joliCle(c.nom, e)]) || ''; })); curTab = 0; $('setInfo').textContent = ''; $('setVer').innerHTML = 'Page : ' + VERSION_PAGE + '<br>Script : ' + esc(S.version || 'ancienne version'); frAff(); mtAff(); dpAff(); tlAff(); ceAff(); renderSet(); stOng(localStorage.getItem('tdb_reglages') || 'ep'); $('ovSet').hidden = false;
 };
 // Réglages : deux onglets (Épreuves : réglages enregistrés tout de suite ; Classes : élèves, avec Annuler / Enregistrer)
 function stOng(o) {
@@ -2374,6 +2375,20 @@ function tlFenetre() {
   };
 }
 $('tlSpec').onclick = tlFenetre;
+// ---------- Roue dentée : « Copie : erreurs seulement » (copie PDF des tests : seulement les questions fausses ou sans réponse) ----------
+function ceAff() {
+  const on = !!(S && S.copieErreurs), b = $('swCe');
+  b.className = 'switch autre ' + (!S || S.copieErreurs == null ? 'unk' : on ? 'on' : 'off'); b.setAttribute('aria-pressed', on);
+  $('ceB').textContent = on ? 'ON' : 'OFF';
+  $('ceI').textContent = !S || S.copieErreurs == null ? 'Script à redéployer pour que ce réglage s’applique.' : on ? 'Copie des tests : questions fausses uniquement' : 'Copie des tests : toutes les questions';
+}
+$('swCe').onclick = async () => {
+  if (!S || S.copieErreurs == null) return;
+  const avant = !!S.copieErreurs; S.copieErreurs = !avant; ceAff(); $('swCe').disabled = true;
+  const o = await call('copieErreurs', { valeur: S.copieErreurs }); $('swCe').disabled = false;
+  if (!o || !o.ok) { S.copieErreurs = avant; toast('Réglage non enregistré : Google ne répond pas'); } else toast(S.copieErreurs ? 'Copie : seulement les questions fausses' : 'Copie : toutes les questions');
+  ceAff();
+};
 // ---------- Roue dentée : « Dépôt des téléphones » (encart sur ordinateur après le code d'accès, l'élève confirme) ----------
 function dpAff() {
   const on = !!(S && S.depot), b = $('swDepot');
@@ -2607,7 +2622,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '19/12/2026 - 05h00';
+const VERSION_PAGE = '19/12/2026 - 05h15';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');

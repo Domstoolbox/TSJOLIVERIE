@@ -497,7 +497,7 @@ function attente4(txt) {
     <div class="res ko" id="codeMsg" hidden style="background:#fde8e6;color:#b42318;margin-top:10px;max-width:300px;margin-left:auto;margin-right:auto;">Code incorrect.</div>
   </div>
 
-  <div id="codeCredit">By Domstoolbox pour La Joliverie<br><small>Version du 19/12/2026 - 04h45</small></div>
+  <div id="codeCredit">By Domstoolbox pour La Joliverie<br><small>Version du 19/12/2026 - 05h15</small></div>
 
   <div id="idwarning" hidden>
     <div id="idStep"></div>
@@ -3689,8 +3689,9 @@ function generatePDF() {
         font(7.6, false, C.mut); const eL = q.e ? pdfRichSplit(doc, 'Explication : ' + q.e, colW - 10) : [], eH = eL.length ? eL.length * 3.3 + 1.2 : 0;   // explication / calcul détaillé (champ e de la banque)
         return { k, q, rO, noAns, qLines, opts, tH, qH, oH, eL, wide, h: Math.max(3.5 + qH + 2 + oH + (noAns ? 4.4 : 0) + eH + 1.5, wide ? imgW * q.imgR + 7 : 0) };
     });
-    const ROWS = packPdfRows(CARDS, y, M, BOTTOM, 3.5);
-    ROWS.flatMap(r => r.cards).forEach((c, i) => { c.k = i; });   // numérotation dans l'ordre d'affichage (comme la copie papier)
+    const ERR_SEUL = !!window.__copieErreurs && !REGEN;   // réglage « Copie : erreurs seulement » (tableau de bord) : questions fausses ou sans réponse, avec leur numéro d'origine
+    const ROWS = packPdfRows(ERR_SEUL ? CARDS.filter(c => !c.rO.ok) : CARDS, y, M, BOTTOM, 3.5);
+    ROWS.flatMap(r => r.cards).forEach((c, i) => { if (!ERR_SEUL) c.k = i; });   // numérotation dans l'ordre d'affichage (comme la copie papier)
     ROWS.forEach(r => {
       if (r.br) newPage();
       const row = r.cards, rowH = r.h;
@@ -4239,7 +4240,7 @@ window.pfAvert = (raison, relancer) => {
       try { const o = await idCall({ action: 'ramasserTest', jeton, test: NOM }); suiviAff(o); m.textContent = o && o.ok ? (o.ramasses ? o.ramasses + ' copie(s) seront validées dans les 10 s (téléphones avec Internet).' : 'Personne en cours.') : 'Refusé'; m.style.color = '#166534'; }
       catch (x) { m.textContent = 'Pas de réponse (Internet ?)'; m.style.color = '#b91c1c'; }
     };
-    { const n0 = SEQ; idCall({ action: 'libreEtat', test: NOM }).then(o => { if (o) window.pfFraudeSet(o.fraude); if (o) { window.pfDepotSet(o.depot); if (window.pfDureeSet) window.pfDureeSet(o.duree); } if (n0 === SEQ) etatLibre(o); }).catch(() => { if (n0 === SEQ) etatLibre(null); }); }   // ignoré si un réglage a été fait entre-temps
+    { const n0 = SEQ; idCall({ action: 'libreEtat', test: NOM }).then(o => { if (o) window.pfFraudeSet(o.fraude); if (o) { window.pfDepotSet(o.depot); window.__copieErreurs = !!o.copieErreurs; if (window.pfDureeSet) window.pfDureeSet(o.duree); } if (n0 === SEQ) etatLibre(o); }).catch(() => { if (n0 === SEQ) etatLibre(null); }); }   // ignoré si un réglage a été fait entre-temps
     suivre(); clearInterval(SUIVI); SUIVI = setInterval(() => { if (!document.getElementById('pfOv')) { clearInterval(SUIVI); return; } suivre(); }, 10000);
   }
   if (location.hash === '#essai') {
@@ -4275,7 +4276,7 @@ window.pfAvert = (raison, relancer) => {
     const visible = () => TYPE === 'test' ? !G.hidden && !(typeof codeValidated !== 'undefined' && codeValidated) : document.body.classList.contains('need-code');
     const aff = v => { G.classList.toggle('pf-libre', v); if (v) sous.innerHTML = T_LIBRE; else sous.textContent = T_CODE; };
     const verif = async () => {
-      try { if (!visible() || navigator.onLine === false) return; const o = await idCall({ action: 'libreEtat', test: NOM }); if (o) window.pfFraudeSet(o.fraude); if (o) { window.pfDepotSet(o.depot); if (window.pfDureeSet) window.pfDureeSet(o.duree); } if (o && o.ok) aff(!!o.ouvert); } catch (e) {}
+      try { if (!visible() || navigator.onLine === false) return; const o = await idCall({ action: 'libreEtat', test: NOM }); if (o) window.pfFraudeSet(o.fraude); if (o) { window.pfDepotSet(o.depot); window.__copieErreurs = !!o.copieErreurs; if (window.pfDureeSet) window.pfDureeSet(o.duree); } if (o && o.ok) aff(!!o.ouvert); } catch (e) {}
       finally { if (!window.pfInitOk) { window.pfInitOk = true; window.dispatchEvent(new Event('pf-init')); } }   // 1re réponse reçue : fin de « Initialisation en cours… »
     };
     setTimeout(verif, 300); setInterval(verif, 30000);
@@ -4284,7 +4285,7 @@ window.pfAvert = (raison, relancer) => {
     MSG('Vérification…', true);
     const att = (t, pr) => window.attenteReelle ? window.attenteReelle(t, pr) : pr;   // encart d'attente (si la page l'a)
     let o = null; try { o = await att(TYPE === 'ds' ? 'Ouverture du DS…' : TYPE === 'cert' ? 'Ouverture du certificat…' : 'Ouverture du test…', idCall({ action: 'libreEtat', test: NOM })); } catch (e) {}
-    if (o) window.pfFraudeSet(o.fraude); if (o) { window.pfDepotSet(o.depot); if (window.pfDureeSet) window.pfDureeSet(o.duree); }
+    if (o) window.pfFraudeSet(o.fraude); if (o) { window.pfDepotSet(o.depot); window.__copieErreurs = !!o.copieErreurs; if (window.pfDureeSet) window.pfDureeSet(o.duree); }
     if (o && o.ok && o.ouvert) { MSGOFF(); window.__libre = true; window.__codeInterne = B2() + (/^[ABC]W?X?$/.test(o.niveau || '') ? (TYPE === 'ds' || TYPE === 'test' ? o.niveau : o.niveau.replace('X', '')) : 'AW'); BTN().click(); }
     else MSG(o && o.ok && o.acces === false ? (TYPE === 'ds' ? 'Ce DS' : TYPE === 'cert' ? 'Ce certificat' : 'Ce test') + ' n’est pas ouvert pour le moment.' : o ? 'Entre le code d’accès donné par ton professeur.' : 'Entre le code d’accès (ou vérifie ta connexion Internet).', false);
   };
