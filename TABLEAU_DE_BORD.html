@@ -705,6 +705,9 @@ table.nt .acts button.ntmail{width:auto!important;padding:0 8px!important;backgr
 #thOv .thb{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}#thOv .thb button{border:0;border-radius:10px;padding:10px 16px;font:700 14px var(--f);cursor:pointer;background:#f1f5f9;color:#334155}#thOv .thb .go{background:#0f766e;color:#fff}
 .frRow{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;padding:10px 12px;margin:0 0 12px;border:1px solid #fecaca;background:#fff5f5;border-radius:14px}
 .frT{font:800 14px var(--f);color:#7f1d1d}.frB{display:inline-flex;border-radius:10px;overflow:hidden;border:1px solid #fca5a5}
+.frB.tlN{display:grid;grid-template-columns:repeat(3,1fr);width:100%;border-color:#93c5fd}.frB.tlN button{width:auto;height:42px;color:#1e3a8a;border-left-color:#bfdbfe}.frB.tlN button.on{background:#2563eb;color:#fff}.frB.tlN.off{opacity:.45}
+.lbl{display:flex;flex-direction:column;gap:6px}.lbr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:#fff}.lbr b{min-width:90px;font:800 14px var(--fh)}.lbr i{font-style:normal;font-size:12.5px;font-weight:700;border-radius:999px;padding:3px 10px}
+.lbr .g{background:#dcfce7;color:#166534}.lbr .r{background:#fee2e2;color:#991b1b}.lbr .o{background:#ffedd5;color:#9a3412}.lbr .v{background:#ede9fe;color:#5b21b6}.lbr .b{background:#dbeafe;color:#1e40af}
 .frB button{border:0;background:#fff;color:#7f1d1d;font:800 15px var(--f);width:38px;height:34px;cursor:pointer;border-left:1px solid #fecaca}.frB button:first-child{border-left:0}
 .lvdp{font-style:normal;font-size:.85em;margin-left:6px;white-space:nowrap}
 .lvtl{display:inline-block;padding:0 7px;border-radius:999px;background:#ede9fe;color:#5b21b6;font-variant-numeric:tabular-nums;cursor:pointer}.lvtl:hover{background:#ddd6fe}.lvtl.fin{background:#fee2e2;color:#b91c1c}
@@ -929,6 +932,7 @@ img.ph{object-fit:cover;border-radius:50%;flex:none;background:#e2e8f0}
     <div class="wbody">
       <div class="stg" id="stEp">
         <div class="stt fr"><b>Fraude</b><span class="frB" id="frB" role="group" aria-label="Tentatives de fraude tolérées"><button type="button" data-fr="0">0</button><button type="button" data-fr="1">1</button><button type="button" data-fr="2">2</button><button type="button" data-fr="3">3</button><button type="button" data-fr="4">4</button><button type="button" data-fr="5">5</button></span><small id="frI"></small></div>
+        <div class="stt tlb"><b>Tests sans code</b><button type="button" class="switch autre unk" id="swTl" aria-pressed="false"><span class="knob"></span><b id="tlB">…</b></button><span class="frB tlN" id="tlN" role="group" aria-label="Nombre de questions"><button type="button" data-n="10">10</button><button type="button" data-n="20">20</button><button type="button" data-n="30">30</button></span><button type="button" class="stbtn" id="tlSpec">Réglages par test</button><small id="tlI"></small></div>
         <div class="stt mt"><b>Météo du jour</b><button type="button" class="switch autre unk" id="swMeteo" aria-pressed="false"><span class="knob"></span><b id="mtB">…</b></button><small id="mtI"></small></div>
         <div class="stt dp"><b>Téléphones déposés</b><button type="button" class="switch autre unk" id="swDepot" aria-pressed="false"><span class="knob"></span><b id="dpB">…</b></button><small id="dpI"></small></div>
         <div class="stt es"><b>Mes essais du jour</b><button type="button" class="stbtn rouge" id="btnRaz" title="Effacer mes copies d’essai d’aujourd’hui (faites avec un code enseignant). Les copies et les notes des élèves ne sont jamais effacées.">Effacer</button><small>Copies faites avec un code enseignant</small></div>
@@ -2286,7 +2290,7 @@ const mailBad = v => !!String(v || '').trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$
 $('btnGear').onclick = async () => {
   if (!S) { askLogin(''); return; }
   if (!JOLI || Date.now() - JOLI_T > 120000) { await chargerJoli(true); if (!S) return; }   // badges Joliverie relus s'ils datent de plus de 2 min (sinon : ouverture immédiate)
-  draft = JSON.parse(JSON.stringify(S.classes)); draft.forEach(c => c.eleves.forEach(e => { e.joliverie = (JOLI && JOLI[joliCle(c.nom, e)]) || ''; })); curTab = 0; $('setInfo').textContent = ''; $('setVer').innerHTML = 'Page : ' + VERSION_PAGE + '<br>Script : ' + esc(S.version || 'ancienne version'); frAff(); mtAff(); dpAff(); renderSet(); stOng(localStorage.getItem('tdb_reglages') || 'ep'); $('ovSet').hidden = false;
+  draft = JSON.parse(JSON.stringify(S.classes)); draft.forEach(c => c.eleves.forEach(e => { e.joliverie = (JOLI && JOLI[joliCle(c.nom, e)]) || ''; })); curTab = 0; $('setInfo').textContent = ''; $('setVer').innerHTML = 'Page : ' + VERSION_PAGE + '<br>Script : ' + esc(S.version || 'ancienne version'); frAff(); mtAff(); dpAff(); tlAff(); renderSet(); stOng(localStorage.getItem('tdb_reglages') || 'ep'); $('ovSet').hidden = false;
 };
 // Réglages : deux onglets (Épreuves : réglages enregistrés tout de suite ; Classes : élèves, avec Annuler / Enregistrer)
 function stOng(o) {
@@ -2340,6 +2344,36 @@ $('swMeteo').onclick = async () => {
   if (!o || !o.ok) { S.meteo = avant; toast('Réglage non enregistré : Google ne répond pas'); } else toast(S.meteo ? 'Météo du jour activée' : 'Météo du jour désactivée');
   mtAff();
 };
+// ---------- Roue dentée : « Tests sans code » (tous les tests, réseau autorisé, 10 / 20 / 30 questions) + réglages par test ----------
+function tlAff() {
+  const G = S && S.testsLibres, on = !!(G && G.actif), b = $('swTl'), L = (S && S.libres) || [];
+  b.className = 'switch autre ' + (!G ? 'unk' : on ? 'on' : 'off'); b.setAttribute('aria-pressed', on);
+  $('tlB').textContent = on ? 'ON' : 'OFF';
+  $('tlN').classList.toggle('off', !on); $('tlN').querySelectorAll('[data-n]').forEach(x => x.classList.toggle('on', !!G && +x.dataset.n === G.nb));
+  $('tlSpec').textContent = 'Réglages par test' + (L.length ? ' (' + L.length + ')' : '');
+  $('tlI').textContent = !G ? 'Script à redéployer pour que ce réglage s’applique.' : on ? 'Tous les tests sans code, réseau autorisé' : 'Code d’accès demandé (sauf réglage par test)';
+}
+async function tlEnvoyer(o, msg) {
+  const avant = JSON.stringify(S.testsLibres); Object.assign(S.testsLibres, o.actif != null ? { actif: o.actif } : {}, o.nb ? { nb: o.nb } : {}); tlAff();
+  const r = await call('testsLibres', o);
+  if (!r || !r.ok) { S.testsLibres = JSON.parse(avant); toast('Réglage non enregistré : Google ne répond pas'); } else toast(msg);
+  tlAff();
+}
+$('swTl').onclick = () => { if (!S || !S.testsLibres) return; const v = !S.testsLibres.actif; tlEnvoyer({ actif: v }, v ? 'Tous les tests sans code (' + S.testsLibres.nb + ' questions)' : 'Tests sans code : désactivé'); };
+$('tlN').addEventListener('click', e => { const b = e.target.closest('[data-n]'); if (!b || !S || !S.testsLibres || +b.dataset.n === S.testsLibres.nb) return; tlEnvoyer({ nb: +b.dataset.n }, 'Tests sans code : ' + b.dataset.n + ' questions'); });
+function tlFenetre() {
+  const L = (S && S.libres) || [], hm = t => new Date(t).toLocaleString('fr-FR', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  const nq = n => ({ A: 10, B: 20, C: 30 }[String(n || 'A')[0]] || 10) + ' q.';
+  const corps = !L.length ? '<p class="mts">Aucun réglage spécifique : tous les tests suivent le réglage général.</p>'
+    : '<div class="lbl">' + L.map(x => `<div class="lbr"><b>${esc(x.test)}</b>${x.libre ? `<i class="g">Sans code · ${nq(x.libre.niveau)} · jusqu’à ${esc(hm(x.libre.fin))}</i>` : ''}${x.force === 'bloque' ? '<i class="r">Bloqué</i>' : x.force === 'ouvert' ? '<i class="b">Forcé ouvert</i>' : ''}${x.duree ? `<i class="v">Temps limité : ${x.duree} min</i>` : ''}${x.mobile ? '<i class="o">Téléphones interdits</i>' : ''}</div>`).join('') + '</div>'
+      + '<div style="display:flex;justify-content:flex-end;margin-top:14px"><button type="button" class="stbtn rouge" id="lbRaz" style="width:auto;padding:0 26px;background:#fee2e2;color:#991b1b;border:1px solid #fca5a5">RAZ</button></div>';
+  const w = fenetre('lbOv', '⚙️ Réglages par test', corps);
+  const b = w.querySelector('#lbRaz'); if (b) b.onclick = async () => {
+    if (!(await confirmer('Effacer les réglages spécifiques de tous les tests ? Ils suivront le réglage général. Les copies et les notes ne sont pas touchées.'))) return;
+    const r = await call('libresRaz'); if (r && r.ok) { toast('Réglages par test effacés'); w.remove(); tlAff(); } else toast('RAZ impossible : Google ne répond pas');
+  };
+}
+$('tlSpec').onclick = tlFenetre;
 // ---------- Roue dentée : « Dépôt des téléphones » (encart sur ordinateur après le code d'accès, l'élève confirme) ----------
 function dpAff() {
   const on = !!(S && S.depot), b = $('swDepot');
@@ -2573,7 +2607,7 @@ function confirmer(txt, liste) {   // liste (facultative) : détail des changeme
 }
 function confirmTwice(btn, txt) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const old = btn.textContent; btn.textContent = txt; setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return false; }
 // RAZ du jour : 1er clic = « Confirmer ? » pendant 4 s, 2e clic = effacement
-const VERSION_PAGE = '18/12/2026 - 07h55';
+const VERSION_PAGE = '19/12/2026 - 05h00';
 let razT = 0;
 $('btnRaz').onclick = async () => {
   const b = $('btnRaz');
