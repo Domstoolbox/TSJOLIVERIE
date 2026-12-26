@@ -507,7 +507,39 @@ function attente4(txt) {
     <div class="res ko" id="codeMsg" hidden style="background:#fde8e6;color:#b42318;margin-top:10px;max-width:300px;margin-left:auto;margin-right:auto;">Code incorrect.</div>
   </div>
 
-  <div id="codeCredit">By Domstoolbox pour La Joliverie<br><small>Version du 19/12/2026 - 05h15</small></div>
+  <div id="testInfo" hidden></div>
+<style>
+#testInfo{max-width:560px;margin:16px auto 24px;background:#fff;border-radius:22px;box-shadow:0 6px 24px rgba(0,0,0,.10);padding:20px clamp(16px,3.5vw,26px) 22px;text-align:left;font-family:inherit;box-sizing:border-box}
+#codewarning[hidden] ~ #testInfo{display:none!important}
+#testInfo .tiH{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px}
+#testInfo .tiH b{font-size:1.05rem;font-weight:800;color:#0f2a5c}
+#testInfo .tiN{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;font-weight:700;font-size:.85rem;white-space:nowrap}
+#testInfo .tiN i{font-style:normal;letter-spacing:1px}
+#testInfo .tiN.n1{background:#dcfce7;color:#166534}#testInfo .tiN.n2{background:#fef3c7;color:#92400e}#testInfo .tiN.n3{background:#fee2e2;color:#991b1b}
+#testInfo .tiG{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#testInfo .tiT{border-radius:14px;padding:11px 12px 12px;background:var(--bg);border-left:5px solid var(--c)}
+#testInfo .tiT b{display:block;color:var(--c);font-weight:800;font-size:.9rem;margin:0 0 7px;line-height:1.25}
+#testInfo .tiT span{display:inline-block;background:#fff;color:#334155;border-radius:999px;padding:3px 9px;margin:0 4px 5px 0;font-size:.78rem;font-weight:600;line-height:1.3}
+@media (max-width:560px){#testInfo .tiG{grid-template-columns:1fr}#testInfo{margin:12px 10px 20px}}
+</style>
+<script>
+// Contenu du test affiché sous l'encart du code (mots-clés du programme de physique-chimie de 1re STI2D)
+const TEST_INFO = { niveau: 2, themes: [
+  ['Énergie mécanique', 'o', ['Énergie cinétique', 'Énergie potentielle de pesanteur', 'Influence de la vitesse']],
+  ['Description d’un mouvement', 'b', ['Vitesse', 'Accélération', 'Mouvement rectiligne uniforme', 'Équation horaire']],
+  ['Grandeurs et unités', 'v', ['Conversions h, min, s', 'km/h et m/s', 'Masse volumique']],
+  ['Transformations chimiques', 'g', ['Oxydation et combustion', 'Masse molaire', 'Quantité de matière']]
+] };
+(() => {
+  const el = document.getElementById('testInfo'); if (!el || !TEST_INFO) return;
+  const C = { o: ['#c2410c', '#fff3e8'], b: ['#1d4ed8', '#eaf1ff'], v: ['#6d28d9', '#f3edff'], g: ['#15803d', '#eafaf0'], r: ['#b91c1c', '#fdeeee'] };
+  const N = ['', 'Facile', 'Moyen', 'Difficile'], n = TEST_INFO.niveau;
+  el.innerHTML = '<div class="tiH"><b>Ce que tu vas travailler</b><span class="tiN n' + n + '"><i>' + '★'.repeat(n) + '☆'.repeat(3 - n) + '</i>' + N[n] + '</span></div><div class="tiG">'
+    + TEST_INFO.themes.map(([t, c, m]) => '<div class="tiT" style="--c:' + C[c][0] + ';--bg:' + C[c][1] + '"><b>' + t + '</b>' + m.map(x => '<span>' + x + '</span>').join('') + '</div>').join('') + '</div>';
+  el.hidden = false;
+})();
+</script>
+  <div id="codeCredit">By Domstoolbox pour La Joliverie<br><small>Version du 26/12/2026 - 10h20</small></div>
 
   <div id="idwarning" hidden>
     <div id="idStep"></div>
