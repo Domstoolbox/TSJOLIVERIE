@@ -534,12 +534,12 @@ const TEST_INFO = { niveau: 2, themes: [
   const el = document.getElementById('testInfo'); if (!el || !TEST_INFO) return;
   const C = { o: ['#c2410c', '#fff3e8'], b: ['#1d4ed8', '#eaf1ff'], v: ['#6d28d9', '#f3edff'], g: ['#15803d', '#eafaf0'], r: ['#b91c1c', '#fdeeee'] };
   const N = ['', 'Facile', 'Moyen', 'Difficile'], n = TEST_INFO.niveau;
-  el.innerHTML = '<div class="tiH"><b>Ce que tu vas travailler</b><span class="tiN n' + n + '"><i>' + '★'.repeat(n) + '☆'.repeat(3 - n) + '</i>' + N[n] + '</span></div><div class="tiG">'
+  el.innerHTML = '<div class="tiH"><b>Notions évaluées</b><span class="tiN n' + n + '"><i>' + '★'.repeat(n) + '☆'.repeat(3 - n) + '</i>' + N[n] + '</span></div><div class="tiG">'
     + TEST_INFO.themes.map(([t, c, m]) => '<div class="tiT" style="--c:' + C[c][0] + ';--bg:' + C[c][1] + '"><b>' + t + '</b>' + m.map(x => '<span>' + x + '</span>').join('') + '</div>').join('') + '</div>';
   el.hidden = false;
 })();
 </script>
-  <div id="codeCredit">By Domstoolbox pour La Joliverie<br><small>Version du 26/12/2026 - 10h20</small></div>
+  <div id="codeCredit">By Domstoolbox pour La Joliverie<br><small>Version du 26/12/2026 - 10h25</small></div>
 
   <div id="idwarning" hidden>
     <div id="idStep"></div>
