@@ -528,9 +528,9 @@ function attente4(txt) {
 <script>
 // Contenu du test affiché sous l'encart du code (mots-clés du programme de physique-chimie de 1re STI2D)
 const TEST_INFO = { niveau: 3, themes: [
-  ['Révision : combustions', 'g', ['Combustible et comburant', 'Équations ajustées', 'Alcanes, alcènes, alcools', 'Biocarburants']],
-  ['Révision : quantité de matière', 'g', ['Mole', 'Masse molaire', 'Écriture en chimie', 'Atome, molécule, ion']],
-  ['Applications', 'o', ['Moteur de fusée', 'Panneaux solaires', 'Mesure par écho']]
+  ['Combustions', 'g', ['Combustible et comburant', 'Équations ajustées', 'Alcanes, alcènes, alcools', 'Biocarburants']],
+  ['Quantité de matière', 'g', ['Mole', 'Masse molaire', 'Écriture en chimie', 'Atome, molécule, ion']],
+  ['Énergie et ondes', 'o', ['Moteur de fusée', 'Panneaux solaires', 'Mesure par écho']]
 ] };
 (() => {
   const el = document.getElementById('testInfo'); if (!el || !TEST_INFO) return;
@@ -551,7 +551,7 @@ const TEST_INFO = { niveau: 3, themes: [
   addEventListener('resize', ajuster); ajuster(); setTimeout(ajuster, 300); window.addEventListener('pf-init', () => setTimeout(ajuster, 50));
 })();
 </script>
-  <div id="codeCredit">By Domstoolbox pour La Joliverie<br><small>Version du 26/12/2026 - 11h00</small></div>
+  <div id="codeCredit">By Domstoolbox pour La Joliverie<br><small>Version du 26/12/2026 - 13h00</small></div>
 
   <div id="idwarning" hidden>
     <div id="idStep"></div>
