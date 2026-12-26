@@ -497,7 +497,55 @@ function attente4(txt) {
     <div class="res ko" id="codeMsg" hidden style="background:#fde8e6;color:#b42318;margin-top:10px;max-width:300px;margin-left:auto;margin-right:auto;">Code incorrect.</div>
   </div>
 
-  <div id="codeCredit">By Domstoolbox pour La Joliverie<br><small>Version du 19/12/2026 - 05h15</small></div>
+  <div id="testInfo" hidden></div>
+<style>
+/* Carte du code + « Notions évaluées » : lisible et sans défilement, du téléphone au grand écran */
+#codewarning:has(#testInfo):not([hidden]){display:flex!important;flex-direction:column;overflow:hidden;max-width:min(780px,94vw)!important;margin:10px auto!important;padding:clamp(14px,3.2vh,34px) clamp(16px,3vw,36px) 0!important}
+#codewarning:has(#testInfo) h2{font-size:clamp(1.25rem,3.6vh,2rem)!important;margin-bottom:clamp(4px,1vh,10px)!important}
+#codewarning:has(#testInfo) .pfsous{margin-bottom:clamp(8px,1.8vh,18px)!important}
+#codewarning:has(#testInfo) #codeCredit{margin-top:clamp(8px,1.4vh,14px)!important}
+#codewarning[hidden] ~ #testInfo{display:none!important}
+#codewarning:has(#testInfo) #codeCredit{color:#fff;opacity:.75;text-align:center;font-size:.78rem;margin-left:0;margin-right:0}
+#testInfo{order:9;font-size:clamp(13px,1.85vh,19px);margin:clamp(12px,2.2vh,22px) calc(-1 * clamp(16px,3vw,36px)) 0;background:#fff;color:#0f2a5c;padding:1em clamp(14px,3vw,30px) 1.1em;text-align:left;box-sizing:border-box}
+#testInfo .tiH{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 .65em}
+#testInfo .tiH b{font-size:1.12em;font-weight:800;color:#0f2a5c}
+#testInfo .tiN{display:inline-flex;align-items:center;gap:.4em;padding:.25em .8em;border-radius:999px;font-weight:700;font-size:.95em;white-space:nowrap}
+#testInfo .tiN i{font-style:normal;letter-spacing:1px}#testInfo .tiN i u{text-decoration:none;opacity:.28}
+#testInfo .tiN.n1{background:#dcfce7;color:#166534}#testInfo .tiN.n2{background:#fef3c7;color:#92400e}#testInfo .tiN.n3{background:#fee2e2;color:#991b1b}
+#testInfo .tiG{display:grid;gap:.45em}
+#testInfo .tiT{display:grid;grid-template-columns:minmax(9.5em,30%) 1fr;gap:.8em;align-items:baseline;border-radius:.7em;padding:.5em .85em;background:var(--bg);border-left:4px solid var(--c)}
+#testInfo .tiT b{color:var(--c);font-weight:800;font-size:1em;line-height:1.3}
+#testInfo .tiT p{margin:0;color:#1e293b;font-size:1em;font-weight:600;line-height:1.45}
+#testInfo .tiT p span{white-space:nowrap}
+#testInfo .tiG.c2{grid-template-columns:1fr 1fr}#testInfo .tiG.c2 .tiT{grid-template-columns:1fr;gap:.15em}
+@media (max-width:600px){#codewarning:has(#testInfo) .code-input-group{flex-wrap:nowrap!important}#codewarning:has(#testInfo) #accessCodeInput{min-width:0!important;width:auto!important;flex:1 1 auto}#codewarning:has(#testInfo) #accessCodeBtn{flex:0 0 auto;padding-left:16px!important;padding-right:16px!important}#codewarning:has(#testInfo) .pfsous{font-size:.95rem!important}#testInfo .tiT{grid-template-columns:1fr;gap:.1em}#testInfo{font-size:clamp(12.5px,1.75vh,15px)}}
+</style>
+<script>
+// Contenu du test affiché sous l'encart du code (mots-clés du programme de physique-chimie de 1re STI2D)
+const TEST_INFO = { niveau: 2, themes: [
+  ['États de la matière', 'k', ['Agitation moléculaire', 'Température (°C et K)', 'Changement d’état (fusion)']],
+  ['Grandeurs physiques', 'v', ['Masse volumique', 'Énergie massique de fusion', 'Conversions de surfaces']]
+] };
+(() => {
+  const el = document.getElementById('testInfo'); if (!el || !TEST_INFO) return;
+  const C = { o: ['#c2410c', '#fff3e8'], b: ['#1d4ed8', '#eaf1ff'], v: ['#6d28d9', '#f3edff'], g: ['#15803d', '#eafaf0'], r: ['#b91c1c', '#fdeeee'], t: ['#0f766e', '#e6f6f4'], k: ['#be185d', '#fdeef5'] };
+  const N = ['', 'Facile', 'Moyen', 'Difficile'], n = TEST_INFO.niveau;
+  el.innerHTML = '<div class="tiH"><b>Notions évaluées</b><span class="tiN n' + n + '"><i>' + '★'.repeat(n) + '☆'.repeat(3 - n) + '</i>' + N[n] + '</span></div><div class="tiG">'
+    + TEST_INFO.themes.map(([t, c, m]) => '<div class="tiT" style="--c:' + C[c][0] + ';--bg:' + C[c][1] + '"><b>' + t + '</b>' + '<p>' + m.map((x, i) => '<span>' + x + (i < m.length - 1 ? ' ·' : '') + '</span>').join(' ') + '</p></div>').join('') + '</div>';
+  el.hidden = false; const cw = document.getElementById('codewarning'); cw.appendChild(el);
+  addEventListener('DOMContentLoaded', () => { const cc = document.getElementById('codeCredit'); if (cc && cc.parentNode !== cw) cw.appendChild(cc); });   // anciens tests : crédit dans la carte bleue
+  // Beaucoup de notions : 2 colonnes sur grand écran, puis texte réduit (12 px au moins) jusqu'à tenir sans défilement
+  const g = el.querySelector('.tiG');
+  const ajuster = () => {
+    if (cw.hidden) return;
+    el.style.fontSize = ''; g.classList.toggle('c2', TEST_INFO.themes.length > 4 && innerWidth >= 900);
+    let f = parseFloat(getComputedStyle(el).fontSize);
+    while (document.documentElement.scrollHeight > innerHeight + 1 && f > 12) { f -= 0.5; el.style.fontSize = f + 'px'; }
+  };
+  addEventListener('resize', ajuster); ajuster(); setTimeout(ajuster, 300); window.addEventListener('pf-init', () => setTimeout(ajuster, 50));
+})();
+</script>
+  <div id="codeCredit">By Domstoolbox pour La Joliverie<br><small>Version du 26/12/2026 - 11h00</small></div>
 
   <div id="idwarning" hidden>
     <div id="idStep"></div>
